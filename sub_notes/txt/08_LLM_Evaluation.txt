@@ -1,0 +1,345 @@
+# LLM Evaluation (09:22:55 - 10:30:25)
+
+middleware and then PII middleware two okay then human in the loop middleware this you can go ahead and check it out and finally for the model based output safety you can use safety guard middleware and finally one more bonus that I've actually given uh it is in the section 8 real world use cases healthcare chatbot we have created this okay you just go ahead and explore it Okay, I want you all to explore it. Um, this is a very good project uh that has been created and here you can also see the output how it has basically come up, right? Just try to understand it how we have combined all the middle wares properly. Right? Then I'll make a separate video where I discuss about this healthcare chatbot.
+
+Okay? But that will be in the later stages. First of all, you try to understand it then I'll try to create it. Okay? Uh but I hope you have understood about this particular video.
+
+Uh this was it from my side. I'll see you in the next video. Have a great day. Thank you and all. Take care.
+
+Bye. Another amazing crash course for everyone of you out here. In this video, we are going to discuss about LLM chatbot and rag evaluation techniques. Now, this is one of the most important videos that was requested by everyone and the reason is very simple. Nowadays, people are focusing on how to probably use different evaluation metrics uh for any kind of applications that you specifically develop.
+
+Let it be a chatbot or a rag application or an agentic workflow anything as such LLM evaluation technique is must. So what we are going to do in this particular crash course I think it'll be for a 1 hour uh you know completely we'll discuss about different different evaluation techniques. Now for this we are definitely going to use lang chain we going to use langsmith already. If you know uh in my previous videos I have covered many things with respect to lang lang graph and langmith. Langsmith is a kind of cloud where you'll be able to you know do all these evaluation stuffs you can probably go ahead and see the reports of various evaluation techniques over there.
+
+If you're developing agentic workflows you'll be able to see the entire flow how the data how how each and every node is basically getting executed. So uh we will be referring this uh here our focus will be on four different things AI judge evaluation gold gold standard evaluation functional test human evaluations and here we'll be doing something like data construction regression testing we'll also try to do human annotations um I know this will be like a uh series of videos right now we are just getting started and this will be something amazing to get started with right so please make sure that you watch this video till the end u please make sure that you implement everything is given with respect to code with respect to written materials. Uh I'll be sharing in the description of this particular video. So let's go ahead and enjoy this particular video. Hello guys, welcome to this new amazing module on understanding about evaluation of chatbots and rag application.
+
+So this is one of the most important module in this entire uh course that we are specifically studying and our main aim over here is basically to understand like how do we go ahead and evaluate a chatbot application or a rag application itself. Inside this module again there will be a series of videos wherein we will be seeing examples for both chatbot and different kind of rag applications itself. Okay. So let's let's consider this simple chatbot that you are able to see in front of you right inside this chatbot I'm just giving an input and the chatbot is generating a kind of output now when we see this kind of chat bots right there are many question that may come in your mind okay the first thing is that which LLM models to use okay which LLM models to use because they are different different models right you may use open AI models you can use Google generative AI Google Germany models you can go ahead and probably even use Grock opensource LLM models. So yes cost is one of the factor which will actually help you to decide but more important than cost is how accurate your output is basically getting generated for a specific use case.
+
+Right? So this is one of the most important question. Now the second thing is that the input and the output that is basically getting generated. How do we decide this LLM is absolutely fine for this particular use case? So here also we need to have some ground truth for the output.
+
+Right? So here whatever response is basically getting generated we should be able to compare both of this specific response along with the groundput ground truth from this specific input. Right? And then we should probably go ahead and decide that we how we are going to probably compare the LLM models. Right?
+
+So this comparison of the output that is getting generated is also really really important. Okay. So for this data generation you need to really know how to create the data. Right? Now when I say data it should be something like this.
+
+For this particular input this should be my output. Right? This should be the sample of data that should be present with you right and based on this whatever output is there and whatever the LLM model is basically getting generated or whatever LLM model is generating the output you should be able to compare it and then you should decide on some important evaluation metrics. Okay. So third is you should basically go ahead and decide on the evaluation metrics.
+
+Now the question arises in the evaluation metrics who is basically going to do this comparison and all right. So here in this particular video I will be showing you a specific approach which is called as LLM as a judge. The LLM will be specifically deciding because if we use LLM with a specific prompt and then we try to compare the output then definitely you should be able to see some of the performance metrics and this is for a chatbot for rag application. I will be showing you some other way. Okay.
+
+So here clearly you can see that what are the steps we are basically going to follow. Okay the first step is that we definitely need to gather data points. So if I say step-by-step implementation the first step is that we will be gathering some data points. Gathering some data points. When I say data points it should be based on a specific input.
+
+It should be there should be some kind of output. Right? Now the question arises how this data point should be you know and again for this we will design one kind of schema where I have some kind of input and output okay output data points then after having the specific data points what we are going to do is that second step right to understand the correct next we will use LLM as a judge okay LLM as a judge so this step also So I will be showing you how we can go ahead and implement it. Coming to the third most important step is based on the evaluation metrics. Then we'll see that how can we go ahead and apply evaluation metrics.
+
+Then fourth we will be doing the comparison with multiple uh multiple LLA models. So we will do the comparison with multiple LLM models and whichever gives the best evaluation metric result we may select that LLM model. Okay. So these are the steps that we are going to do and for this we are going to use lang. Now why I'm using lang because we will be able to do the entire tracking in the langraph cloud on the lang cloud itself.
+
+Okay. So let's go ahead and do this step by step and see that how these things can be implemented. Okay. So here you can see chatbot and rag evaluation. I've just put some definition for rag you know you can just go ahead and read it.
+
+So first of all what I will do I will go ahead and write chatbot evaluation. Okay chatbot evaluation. Now inside this chatbot evaluation the first thing that you actually required I'll open my command prompt. Okay. And quickly I will go ahead and add my library which is called as lang because I require lang and one more library which is called as openai.
+
+Okay so I'll be using both this specific libraries to do the installation. Okay because I will be requiring it. Okay so here you can see that because okay my spelling is long. Langsmith. Okay, UV add Langsmith and OpenAI.
+
+You can see that I have installed both of them. So again, please remember this name UV add lang and open AAI. Now the first thing is that if I'm using Langsmith, okay, I need to go ahead and create an API key for Langmith. Okay, so go to or just go ahead and search for Langsmith. Okay, so here you'll be getting the first page.
+
+And from this lang I will just go ahead and click on sign up. And if you know about lang uh it is a unified observability and eval platforms a team can debug test and monitor AI app performance whether building with lang or not. Okay. So that is the reason we are specifically using this. Now once I go ahead and sign up this is how it looks like.
+
+Okay. Um and I hope uh from this entire course you may have seen about lang or you should know about lang itself. Okay. So inside this you have so many different tracing projects. You can go ahead and trace do each and everything whatever you want.
+
+Okay. Now to get the API key I will go to settings. Inside this settings I will go ahead and create an API key. So let's say I will go ahead and write evaluation. Okay.
+
+Then I will create the API key. So I'll copy this API key. Then I'll go back over here. Open my env file and I'll paste it over here. See I'm pasting it over here in front of you.
+
+I'd have to create a key called as langsmith API key. Okay. So I can go ahead and just use this. So for my purpose I will be using this. Okay.
+
+Langsmith API key. Perfect. Uh now the next thing is that once I have this key now it's time that we go ahead and import all the specific libraries. So first of all I will go ahead and write import OS and then from env import load env and I will go ahead and initialize this two two keys that I want to really really import right so here I will write osen environ one is the lang api key so I will just go ahead and set up the environment for lang lang API key and I'll write os.get get get env and then I will go ahead and use lang smmith API key. Okay.
+
+Now once I've done this uh the next thing is that I will just go ahead and write os.environ for the same open AI API key because I will be requiring an open AI API key. So I'll just go ahead and write OS dot get envi API key. So once I initialize both of them u then I can also go ahead and use langid tracing so that I will be able to trace each and everything. So I'll write environment and here we will go ahead and set this lang tracing is equal to and I'll make it as true. Okay.
+
+So these are the basic environment variables that I have uh loaded it right. I means I have to load it. Now the next step is that I will first of all create the data points. Now create the data points. Now see for creating the data points basically means for a specific input what will be the output.
+
+And for this what we will do I will go ahead and import from langmmith import client. Now see if I go back to langmmith. Okay if I go back over here. Okay here you'll be able to see that in lang you will be able to do the observability where you can trace the project monitor it. Here you can also evaluate.
+
+So inside the evaluation you'll be able to see that there is something called as data sets and experiments. There is something called as annotation NQ and you can also do prompt engineering and finally if you want to do deployment you can go ahead with langraph dep platform deployment uh platforms right where we have already seen langraph studio now here I'm planning to use this evaluation now inside evaluation you will be having something called as data sets and experiment so the main aim of this particular section in the lang is that you can go ahead and create your new data over here and you can also evaluate it directly over here by performing some experiments. Okay. So we are going to go ahead and use this specific module itself. Okay.
+
+Now the first step is that I want to go ahead and create some data and store it over here. Okay. So let's go ahead and do that. I will go ahead and store it directly over here. So I'll go over here and I'll import from langmmit import client.
+
+I will quickly go ahead and initialize my client. So it'll be like client of client. Okay. um this will basically be my variable. So I'm initializing a client.
+
+This client will be responsible in uploading the data set. So I will say define the data set and these are like these are your test data. Test data. Okay. Now I will go ahead and write data set name is equal to let's say uh it's a simple chatbot evaluation.
+
+I'm just going to go ahead and write like this. Okay. Now the question arises how do we go ahead and create a data set. So data set is equal to client dot create there's a there's a method which is called as client do.create data set and I will give the data set name. Okay.
+
+Now this will be an empty data set but inside this what? See this is the function. If you see this function, it creates a data set in Langsmith API. But inside this, I need to insert some examples, right? So here I can go ahead and write client dot create examples.
+
+See, there are so many different different examples. U there are so many different different inbuilt functions like this create commit, create chart example, create annotation Q, create data set, right? Create data set we have used. I'll just go ahead and write create examples. Okay.
+
+Now create examples. Here you can see you can give the input, data set ID, data set name. All these are parameters. Create a data set example in the lang API. Examples are row in a data set containing the input and the expected output.
+
+Only it requires an input or expected output. So here I will just go ahead and write something like data set ID. First of all, I need to go ahead and give the ID. So for this I will say data set dot id. Okay.
+
+So if I'm directly giving this do ID, right? Whatever variable this is, this will by default initialize some kind of id as the data is getting inserted. Now the next thing is that we will go ahead and set up our examples. Now this is where we will be putting our data set. Now with the help of chart GPT and when I was seeing the documentation I've created some data set over here.
+
+You can see over here. So inside this data set you have like input and output. So if you see it is like this is input this is output it should be in the form of key value pairs like question is what is lang chain answer is a framework for building lm application then question what is lang then output a platform for observing this then similarly like this we have done this and it should be like a uh in inside a list of examples so guys now once we have created this as an examples all I will do is that I will just go ahead and execute this code. Okay. Now after this code is executed, right?
+
+So what will happen is that directly this all records will directly get created inside lang. So let's see that. So I'm just going to erode this. So it is giving me an error. Let's say conflict for data set.
+
+Uh okay, data set name. I'll just go ahead and give some other data set name. Just a second. I think I have created something like this. Okay.
+
+So I'll say chatbot evaluation. I think I earlier I created this. So let me just go ahead and execute this now. Now here you can clearly see that my five records has got inserted. Now it's time that we go ahead and see this specific data set over here.
+
+So here you can see simple chatbot uh see simple chatbot evaluation. I earlier I had created it. So that was an error. So I got this chatbot evaluation. See all the five records are there.
+
+So whatever name you are specifically giving you will be able to see that specific record and you can see just now it has got updated. Uh right now it's 3:31 p.m. Right? So all these specific records has got updated. So if you see over here this is my input.
+
+This is my reference output. So this is my ground truth. Okay. I'm just considering this as my ground truth. So this is how you go ahead and insert the data.
+
+Okay. And here you can clearly see what I have actually done. I have created a client. I've given a data set name. We have created a empty data set and then we are adding any number of examples as we want.
+
+Okay. So you can also automate this particular process. Let's say if there are specific data set some team are actually working they are doing the annotation putting inputs and outputs. You can also directly read that particular data set from a CSV file from an Excel file and directly go ahead and insert it over here. Right?
+
+So this is the first step wherein we specifically discussed that we need to go ahead and gather some data points and create it for us. Okay. Now in the next step what we are going to do is that as I told you right we are going to use LLM as a judge. Right. So if you're using LLM as a judge, LLM will probably whatever the LLM model is generating the output, we will go ahead and see the correctness for that specific output and we'll build up a second step and that is what we are going to discuss in the next video.
+
+So yes, this was it from my side. I'll see you in the next video. Thank you. Hello guys. So we are going to continue the discussion with respect to evaluation of chatbot.
+
+Already in our previous video we have seen that how we can go ahead and directly create a data points and insert even in the lang cloud right so we have done that both step and you could see that inside my langsmith cloud we are also able to see this particular data set now we can apply different different evaluation metrics now already I have said that the kind of evaluation metrics that I'm actually going to apply is that I will create LLM as a judge who will be responsible in evaluating ing the output that is generated by any LLM itself. Right? So for this what I will do I will quickly go back to my coding file and here I will go ahead and write um we are going to go ahead and define the metrics and as I said for this we will be using LLM lm as a judge. Okay. Now for this quickly what I am actually going to do I will just go ahead and import.
+
+So I'll write import open AI. Now see when I say uh I'm using LLM as a judge I will create a function wherein I will say that hey this is the prompt what LLM should basically follow based on the output that is generated by any LLM that we are using. We need to go ahead and judge whether those response based on the input is correct or not. Okay. Now along with this I will go ahead and import from lang import rappers.
+
+Okay. Then I will go ahead and define my open AI_client. This client will be my openi model. So here I will say openai client is equal to rappers dot wrap openai. Now if you see this wrappers this module provides a convenient tracing wrappers for popular libraries.
+
+See in langu since we also want to make sure to trace each and every call that is specifically happening in the LLM we can directly use this particular wrappers and with the help of this wrap open AI it will patch the open AI client to make it traceable that's it okay we are just using the specific inbuilt function over here it supports chat and responses API sync and a sync opai clients and all so you'll just understand why I'm actually making it as wrap open AI. Okay. And here we will go ahead and call our OpenAI do. OpenAI for using any specific models. Okay.
+
+Now the next thing is that we will go ahead and use some kind of instructions. Okay. So instructions over here will be evalore instruction. I'm saying that you are a expert professor specializing in grading student answer to the question. Okay.
+
+So this is the evaluation instruction. So now I'm just going to go ahead and use one evaluation matrix that is correctness. I'll be defining this as my own custom one. Here we will be giving our inputs. The inputs will be in the form of dictionary, the output will also be in the form of dictionary.
+
+Then there will also be a reference output. Okay, reference outputs. And this output reference output is the ground truth output. Okay, so this will also be in the dictionary and this function should return a boolean value. Okay, saying that how accurate or how whether it is correct or not.
+
+That's it. Okay, now what we are going to do over here is that I will go ahead and define a variable. Inside this variable, I'm just saying that hey uh let me see this output spelling is wrong. Okay, so inside this I'm defining a prompt which is saying you are grading the following question. So this is my input.
+
+So here I will go ahead and define this as outputs. Okay, you are grading the following question. Here is the input of question. Here is the real answer. You are grading the following predicted answer.
+
+Okay. And this answer will be generated by the chatbot. Respond with correct or incorrect grade colon. Okay. So here it will either respond correct or incorrect and it should be a boolean value as the return right and that grade is equal to that specific value will come automatically.
+
+Now inside this particular function what we are going to quickly do is that we are going to go ahead and define our response variable and here I'm going to use my open_client dot chat completion chat dot completions dotcreate okay create and here we going to use model is equal to GPT 40 mini okay temperature is equal to zero comma messages is equal to here I will be defining two important keys. So here one comma and the another comma in the first we are going to define the role. So ro will be nothing but system ro col colon system and then my content should be whatever content we have specifically given in the eval instruction. So this is a system prompt. You can just consider that I'm providing a system prompt to my U LLM model saying that hey you are an expert professor specialized in grading students and all right then the role next role will be for the user because user will be supplying the message.
+
+So here uh I will just go ahead and give my user and content will be nothing but it will be user_c content. Okay, whatever user content is basically given over here. So this is what is the user giving as a message over here itself. Okay. So once this is done uh then after this you can just go ahead and write dot choices of zerooth and you just read the last messages message.content content.
+
+Okay, so this is how you specifically return it and uh it will just return see here it is responding either correct or incorrect. Right. So what I will do if it should definitely return a boolean value. So here what I will do I will write something like this. Okay, correct.
+
+If the response is correct, it is just going to give as true. Okay, if the response is correct, it is going to give true. Otherwise, it will give false. Okay. So this is what we have basically done with respect to defining metrics.
+
+Okay. Now along with this I can also define one more metric. See this is just one of the metric wherein this is the system prompt. This is the user question. We are just comparing it and uh this particular open AAI client is basically making the decisions out there.
+
+Right now what we'll do we will go ahead and create one more metric. And this metric is something called as concision. Okay, I'll talk about this. But this metric is very simple. It is just checking over here.
+
+I'll just go ahead and give it checks whether there's just like one kind of metrics I have applied it from my end. So here what we are doing is that here we are checking whether the actual output is less than two times the length of the expected results. That's it. Okay. So here you can see I have the output I have the ref reference output.
+
+I'm just comparing. Okay. If the length of output response is less than 2 into length of this. So if both this satisfaction uh if both this criteria has been satisfied that basically means it has passed both this particular metrics. Okay.
+
+So this is my first metric and this is my second metric. Now u the third important step will be like how to go ahead and run the evaluation. Okay. and understand this specific evaluation should directly run in the lang also and it should should you should be able to see the answer. Okay.
+
+Now that specific thing we will try to see in the next video. So finally guys we are into the run evaluation step wherein we are going to specifically run the evaluations for this particular chatbot and uh if you remember we have created two different metrics. One is this correctness function and the other one was the concision function. Okay. So based on both these functions we are going to define the evaluations now.
+
+Okay. We have we have to run uh I can basically say that these are my evaluation metrics and based on this we need to run every evaluations. So first of all before I go ahead and start running any evaluation first of all what I will do is that I will just go ahead and create a default instruction. So this is my default instruction. It responds to the user question in a short concise manner.
+
+One short sentences. This is what you need to generate with respect to the LLM. And then I will define one function which is called as my app. Now inside this my app I give my model like GPT4 mini there will be a question and there will be an instruction based on this because my LLA needs to generate an output and then for that particular output we will go ahead and run both this particular metrics. Right?
+
+So here you can see I'm returning open AI client.comp completion.create. I have model I have this message instruction question and we are basically giving this. Okay. So once I execute this here you can actually see this particular function will be called. Okay.
+
+Now uh now this function needs to be called for every question inside my data set. So what I will do since this and this function is nothing but it is basically my chatbot function you can just say right my app chatbot what it is doing it is basically taking the question model instruction and it is generating some kind of output so I will go ahead and call this for every input question right so I will call my app for every data points and then we will compare Okay. So for this what I will do I will go ahead and write I will create a function called as ls target. Input is equal to str. Whenever I give an input so that input question needs to be mapped over here.
+
+Okay. And this function needs to be called for every input. Okay. U input of question is basically every questions over there and this my app will be called and for that every response will be generated. So once you have both these functions now we can go ahead and run our evaluation.
+
+So run our evaluation. Okay. So for this I will go ahead and write experimental or experiment results is equal to client dot evaluate and here I'm going to specifically use ls target. So this is the function that is basically going to take every inputs. uh so I'm giving this this is my uh I'll say your AI system which will be generating the response then I have my data I need to provide my data set so data set name um this data is the same data that we had actually worked on right the third important parameter is something called as evaluators now inside this we have created two function one is correctness concision okay and then fourth is I will Just go ahead and write experiment is equal to or experiment prefix like what should be the name of the experiment if see for this particular data we need to run an experiment right so I will just go ahead and write this as my name so this will be nothing but open AI 40 mini okay prefix name for my experiment so once I go ahead and execute this now see the magic or I'll say hey uh open AAI4 mini I'll say this is for my chatbot and let's see whether this will run or not.
+
+Okay. So, as soon as I run this, you see this. Okay. It'll take some time based on all the input question. And here you can see you can view the v uh evaluation results for the experiment in this specific uh uh URL.
+
+Okay. Now, what I will do, please remember this name openai 40 mini chartbot. Okay. I will go back to my langsmith quickly and I will go to data sets and experiments. So, here you can see chartbot evaluation name is there.
+
+Okay. uh and here you can see this concision and correctness and this is my experiment name right so for correctness it is somewhere around60 for concision it is somewhere around 040 okay and if you see for the examples over here uh it is there evaluators pair-wise experiments also there are multiple options over here but I think I will just go ahead and click this now you'll be able to see your input your reference output and your output so this is the output that is here. You can see reference output is over here. Okay, this is the output that has got generated. Okay, and we are basically comparing it and based on this concision and correctness some information you're able to get.
+
+Isn't it just amazing? Now there may be scenarios that you also want to use different different models, right? So for this also you can go ahead and try different different models. So here what I will do, I will go back to my code and I will rebuild this specific function. See this function over here takes input right and here I will go ahead and call this function for every data points I'm giving response my input so in my my input right you can also go ahead and give your uh model name so here by default it was GPT4 mini let's try some other model so here I will go ahead and say after question model is equal to and let's try GPT4 turbo 4 turbo okay and Let's call this.
+
+And now my list target is done. Now I'll call the same experiment. And this time I'll write four turbo turbo chatbot. Okay. And let's execute this.
+
+Now this will be my second experiment that will get created. So once I go ahead and see here in my chatbot evaluation, this will take some time. So this is my second experiment and here the accuracy is very good. correctness is one. Okay, I think it is one only.
+
+So, it's still things are getting generated. It is taking some time. Yeah, now it is there. And here you can see that correctness is one and based on this the concision is less. Okay, correctness.
+
+Okay, it was 6. I thought it was one. I think it just got reduced because 6 and2. So if you get an option whether I should go ahead with OpenAI 4 mini or OpenAI 4 Turbo definitely the option will be OpenAI 4 mini right. So guys I hope you like this particular video.
+
+Now what you can do is that you can even try with different different models different GPT versions specifically with respect to OpenAI and you can just go ahead and see with respect to that particular CC and you can also observe them in the uh langu. But I hope you were able to understand this particular video. This was about rag evaluation for a chatbot. Okay. And here all the steps that we specifically followed.
+
+We created data points. Uh we made LLM as a judge. We created multiple metrics evaluation metrics and we compared multiple LM models. Now based on this you can go ahead and select any of the model that you like. Now what we going to do in the next video in the upcoming videos we are going to see for a rag application.
+
+Now see for rag application what should be the usual metrics and how we can use LLM as a judge to probably go ahead and create this because see at the end of the day rag you have third party datas you have company data you may have internal data so for this how we can go ahead and apply the evaluation metrics that is what we are going to discuss in the next video so I hope you like this particular video I will see you all in the next video thank you take care hello guys so we are going to continue the discussion with respect to evaluation metrics in this particular video and in the upcoming series of videos we are going to discuss about rag evaluation. Now in rag evaluation we are going to specifically talk about topics like how to create test data sets, how to run rag app with those specific test data sets, how to measure rag performance again by using different different evaluation metrics. So all these things we will discuss it step by step. Okay. And again here we are going to use langsmith since uh in the back end you will be able to see that particular data you'll be able to run experiments right so we will be specifically doing all these things okay so in order to make you understand like how we are going to go ahead with the rag evaluation uh there are some things and I I'll just show you workflow to understand which all evaluation metrics also we will be discussing about okay so So let's consider this particular diagram.
+
+This diagram was actually given in the documentation of Langsmith itself. Okay. And with respect to this particular documentation here you can see that here is my search retriever. Okay. It can be a document search it can be a web search or anything as such.
+
+So here when we give the question and with respect to this particular search when we get this relevant documents the first important performance metric is that should we not check whether this documents are really relevant or not. Okay, based on this particular input question. So this can be one of the metrics. The other metrics is that once we generate the output by taking this particular relevance documents to and uh integrating it with LM or giving it to the LLM in the form of context once we generate the answer their second important metrics is that is the answer grounded in the documents. Okay.
+
+So we basically go ahead and find out groundness. We go ahead and find out retrieval relevance. The third important thing is that once we get the output we try to find out the correctness. Correctness basically means does the answer match the ground truth answer. Okay.
+
+So because we should also have some kind of ground oath right and with respect to correctness the answer that is generated is it similar to the ground truth answer or not? Okay. One more very important thing is that with respect to the answer relevance does the answer addresses the question. So here are some few metrics that you should be able to see based on which you can actually go ahead and run a evaluation metrics on top of a rag to check the performance of the rag itself because accuracy is the main key thing but if I just consider by seeing this particular flow they can be four amazing metrics that we can go ahead and implement it and we'll do it step by step as we go ahead but this we'll still discuss and we'll we'll we'll implement each and everything step by step. Okay.
+
+Now how we are going to go ahead and do the rag emulation. So first of all what we will do the first step the first and the most important step is that so here what all steps we are going to follow. The first step is that we will go ahead and create a rag. Okay retrieval augmented generation where there should be a retriever there should be some data set. So when I say rag there we will follow this entire cycle.
+
+We will go from data injection to creating retriever and then we will also be creating this generation. Now after doing this inside this retriever you know that we will be putting some kind of document. Now based on that document we will the second step will be that we will go ahead and create our test data and here also the test data will be created in such a way that we will be able to see that based on a specific answer what is the oh sorry based on a specific question based on a specific question what is the answer okay what is the answer so this answer will be our ground truth okay and then third the most important thing we will go ahead and create different evaluation metrics. This evaluation metrics will be based on this will be based on all these things that we discussed 1 2 3 4 and here if you really want to implement all these things we will again consider LLM as a judge because LLM are really good they are improving day by day you have such a powerful models then why not use LLM as a judge in order to find all this or in order to implement all this evaluation metrics. So we'll go step by step.
+
+So first of all in this particular video let's go ahead and finish this step okay where we'll create a D where we have data injection retriever and generation. So this step must be easy now for you all because we have implemented it many number of times. Okay many many number of times. So quickly uh let's see this. Okay, here what we are going to basically do is that I'll be taking three important blogs article.
+
+Okay, and I will try to create this particular rag. So, first of all, we will go ahead and create a rag. So, for rag, you'll be able to see that I'm using web- based loader. We have inmemory vector store, openAI embeddings, recursive character text. I've used lang open AI and this time we have used inmemory vector store.
+
+Okay, so these are my list of URLs. So blogs URL you can see rel related to agent prompt engineering advisor attack LLM. This was available even in the documentation. So I thought of giving this particular example. You can go ahead and apply with any number of examples that you like.
+
+Then we load all the documents from the uh URL. Okay. We get all the documents. We initialize the text splitter. Then we have recursive character text splitter.
+
+Then once we do this, we split the specific documents. We get the vector store and we finally get the retriever. So this is my retriever. So the rag part that you will be able to see we are able to implement this. Okay.
+
+So this will take some time to execute because there are so many content over here. But I think it should be now with respect to retriever I can just go ahead and use this and write dot invoke. If I ask a question what is agents? I should be able to see the answer. Okay.
+
+So I'm getting all this particular context. Okay. Now this is done. So here you can see I've also got this lang rate limit exceeded because uh we have limited number of requests that we can do for lang but it's okay uh we'll try to do this. Okay now the next thing is that what we are going to do is we are going to define the u generative pipeline.
+
+Okay because we need to go ahead and generate it. So for this what I will do already you know I have my llm. So this is uh my LLM was not defined. Let's see on the top somewhere I should have defined LLM. Okay.
+
+Uh here it is. Oh uh let's see where is the okay lm is not defined. No worries I will go ahead and define it again. Okay. So first of all I will go ahead and write import OS and with respect to OS I will uh okay I already have loaded the environment variable right.
+
+So I will say init so let me go ahead and write from lang chain under uh lang chain dot chat models we are going to specifically use chat models import init model init chat model. And here we're going to go ahead and use init chart model and specifically we're going to use the model like open AI GPT 40 mini. Okay, let's use this specific model and this is what is my LLM looks like. Okay, now once I have this LLM model over here. Okay, it looks good.
+
+Now what I'm actually going to do is that I will go ahead and create that rag part. See rag part I have the retriever right but I also need to have the uh the generation part right. So I will first of all import from langmmith lang import retrie import for lang import traceable. Okay once we are using this traceable that basically means I also want to trace everything of this in the lang itself. Okay.
+
+So for this I will go ahead and add this decorator. So on any function that you add this decorator the tracing will automatically start. So here I can go ahead and write traceable and here I will go ahead and write definition rag_bot. So this will basically be my bot and here I will go ahead and write my question as str. Okay.
+
+So here we specifically give a question and in return we get a dictionary. Okay. Now rag_bot should be very very simple. What it should happen? I should be using this retriever dot invoke.
+
+I should be giving the question over here. So the once I give this question based on this I will be getting the relevant context. So here you can see that I will be getting the relevant context. So first of all I really want to go ahead and define my entire rag itself. So this rag_bot will be my generation part.
+
+Right? Then what we'll do we will go ahead and use a dock string and we'll combine all the documents that we have. Right? So here you can see I have written like this empty space dot join with respect to all the page content from all the documents that I'm getting. Now the next thing is that we will go ahead and create a prompt because at the end of the day inside this prompt only we'll give this documents right.
+
+So you are a helpful assistant with good at analyzing source information answering the question. Use the following so and so. Use three sentences maximum. Keep the answer concise. And this is what is my document string.
+
+Okay. Document string means what is the relevant context that we are getting. Right. And then finally we will go ahead and use llm lm invoke over here. Okay.
+
+So let me quickly go ahead and write lm.invoke. And here we are going to specifically give based on our roles that we have decided right. So roles instruction and all the information is over here. Okay. So here you can see that I've given role system user instructions content is equal to question.
+
+Okay. So here you can basically see based on this whatever instruction is there whatever question is basically coming in we are getting the invoke statement we are doing it and this becomes my AI message or response. Okay. And we are going to go ahead and return this return this as answer colon AI message dot content content. Okay.
+
+And then we also going to go ahead and give out documents whatever documents were there right which is our relevant documents itself. I mean retrieve documents. So this becomes my generation function. Very simple right? So I have created this as very important.
+
+We had created this entire rag. Now what we can actually do this rag bot can basically go ahead and answer with respect to any questions that we specifically ask and automatically we should be able to get the AI message.content and answer. So let's say if I go ahead and ask over here uh AI sorry I'll go ahead and just call this particular function ragbot with the question. So here if I go ahead and ask what is agents okay then I should be able to get the answer over here with the message content and documents with respect to the other. So agent refers to autonomous entity particularly in this and this answer is there and this is my entire context with respect to the documents.
+
+Okay now you know that we have used this three important article as our retriever. Okay. So here if you go ahead and see we have created this entire rag from data injection to retriever to generation. Now it's time that we go ahead and create a test data for question answering. Okay.
+
+So in order to create the test data. So let's go ahead and create our data set and we'll make sure that this data set will be available in the um you know we we go ahead and import this directly in the lang. Okay. So for creating this particular data set again we will go ahead and write from lang import client okay client we will go ahead and initialize our client is equal to client inclient okay and then first of all we will go ahead and create our examples of the data set where I'll be having the inputs and outputs see so input question is how does the reagent react using self-reflection and this is the answer so this is my ground truth okay ground truth Okay, with respect to the inputs and outputs. So this is how you should basically go ahead and uh uh keep it right.
+
+So here inside you have questions and answers also. Okay, now I will go ahead and create the data set data set and examples in lang. Okay, lang. Now how do you do that? If you remember previously I will just go ahead and write something like this.
+
+Okay. So here you can see data set client dot create data set. I will just go ahead and use the data set name. So let me go ahead and write rag test evaluation. Okay.
+
+So this is my data set and this is based on the data that I have right my my external data from that blog. So based on this I created this three input data itself and we'll try to test on basis of this. This output is my ground truth right when the LLM generates an output we'll compare with this output. Okay. So once we do this and once we execute it.
+
+So here you'll be able to see that this data has got created. So let's see in our lang chain whether that data will be available or not. So if I go back to data and experiments. So uh where is it? Uh rag test evaluation.
+
+See three records may be there. Oh yeah. Okay. So how does react is there? How does react?
+
+Uh this question is there. Agent uses self-reflection. And this is the answer. So I have all my data sets right now. It's time that we start working on our evaluators.
+
+See this step is very simple. Whatever we have done the couple of steps. Now we have to go ahead and start creating our evaluators. Now evaluators are something really important. We are going to go ahead and use four different evaluators.
+
+Okay. So for this I will just go ahead and write some comments also for you. Okay. So it's okay in the next video I will show you. Before that I will just go ahead and write it down.
+
+So here I will say that from the next video we are going to go ahead and work with the evaluators. Okay evaluators or metrics like what all metrics we have to specifically work on. So here quickly you could see that from this particular diagram we implemented the first step second step. Now the third step is that we will go ahead and create all the evaluation metrics. four evaluation metrics 1 2 3 4 one one by one okay and then we will start working on it so I hope you like this particular video this was it from my side I'll see you in the next video where we talk more about evaluation metrics and I'll show you how we can use LLM as a judge okay so yeah I'll see you in the next video thank you guys so we are going to continue the discussion with respect to evaluation metrics the first evaluation metrics that we are going to discuss about is correctness that is nothing but response versus reference reference answer.
+
+Now already in our previous video we have done this two steps right creation of rag and also creation of the test data and we inserted even in the lang. Now we have to go ahead and design evaluation metrics which all eval evaluation common metrics we can discuss with respect to rag are four. Okay. So here is the entire diagram. The first evaluation metrics we will go ahead and discuss about correctness.
+
+Now what does correctness basically mean? Since you know that we already have the ground truth answer available in the lang right for every question that we specifically ask or with respect to the question that we have designed right so that actually becomes a ground trthro answer and correctness basically means that whatever lm is generating we are going to compare that with our ground truth answer. So that is the reason we have written something called as response versus reference answer. Response basically means it has been generated by the LLM and reference answer is actually your ground truth value. So here the goal is measure how similar or correct is the rack chain answer relative to a ground truth answer mode.
+
+It requires a ground truth reference answer supplied through a data set evaluator. Here we are going to use LLM as a judge to assess answer correctness. That basically means LLM will make sure to compare the ground truth answer and the reference answer sorry and the response answer. So we'll go ahead and implement this already. In our previous video we have done all these things.
+
+So let's go ahead and do this. So for this I will go ahead and write for typing extension. First of all I'm going to go ahead and import annotated type date. Okay. So why we are doing this?
+
+Because we actually require this. Now the first thing what we are going to do is that um see when LLM is basically comparing the ground truth answer and the response it needs to provide you the output in some specific format right so for that what we will do we will go ahead and write okay this will be my correctness output schema okay so this is how my output is going to come okay now how the output will going to come I will go ahead and define class and I will write class correct correctness grade. [snorts] Okay. So this will basically be my class. It will be of type date.
+
+So my LLM should provide a response based on this specific class. Okay. Now in this we will define two different variables. One is explanation. This explanation is nothing but it will be an annotated type.
+
+Here I'm going to go ahead and write string. Along with that I will also go ahead and provide some description. I'll say explain your reasoning for the score that you generate by comparing. Okay. So this basically becomes my description.
+
+Second, I'll say I'll also define a variable called as correct which will also be a type of annotated. It will be a boolean variable and here we will say true if the answer is correct or false otherwise. Okay, false otherwise. So this two we are going and defining it. Right now the next thing is that we will go ahead and write the correctness prompt.
+
+So what specific prompt we will be using? We will basically go ahead and write correctness prompt. So for this we will go ahead and create a prompt. The prompt looks something like this. Okay.
+
+Because this prompt will be used by the LM. See I'm saying that you're a teacher grading a quiz. You will be given an answer. You'll be given a question. the ground truth and the answer.
+
+So these three things will be given and the student answer will be given. When we say student answer that basically means we are considering it as a LLM answer. Here is the great criteria to follow. Grade the student answer based on only the factual accuracy relative to the ground truth answer. Ensure that student does not contain any conflicting statements.
+
+It's okay if the student answer contains more information than the ground truth as long as as long as it is accurate. Okay. Correctness. So this will be the score. A correctness value of true means student answer meet all the criteria.
+
+False means it does not meet all the criteria. Explain your reasoning in step-by-step manner. All this information I've given it over here. Okay. Now it's time that we go ahead and create our LLM.
+
+Right. So now my LLM I will use a init chart model. So let's say over here my model name will be nothing but open AI or instead of using this what I'll do since I'm going to also go ahead and use this. So I will go ahead and import from langchain openai or lang chain uh open AI import chat open AI. Let's go ahead and use chat openai instead of initi because here I will try to give my structured output.
+
+Okay. So here I will be using open AI model. So my model name will be nothing but here I will go ahead and say model is equal to GPT4 mini. Okay. And then you'll be able to see that I will also give my temperature value.
+
+Let's say okay let's go ahead and set up some temperature value. Temperature value is equal to zero. Okay. And then this I will go ahead and write with structured output with structured output because L&M needs to provide the based on output based on this particular class that is correctness grade. Okay.
+
+And then uh we will also make sure to provide the response in the form of schema. So here I will go ahead and write comma method is equal to and let's go ahead and select this as JSON schema. Okay. And here we are going to make it strict is equal to true. So I'm just saying that follow this specific structured output only.
+
+Okay. So these are the parameters that we are specifically using in order to create the ll. Now the next step is that we will go ahead and define our correctness uh response right the how the evaluator will be. So here I will go ahead and define a function. So here you can see that uh let me change it to greater llm.
+
+So here you can see in the correctness uh function it is a independent function because this function is nothing but my evaluator. It takes the input output reference output in the form of dictionary and gives you a boolean value. So here uh you can see I have given this particular answer uh question first of all see this is how we are going to give the entire context to my LLM. So question will be here input of question ground truth will be here reference output of answer student answer will be the output of answer right and then we are using this greater llm to invoke all the specific things based on correctness instruction. Correctness instruction is nothing but the prompt that we are giving to the LLM and this is my user uh answer.
+
+User answer basically means this will be my LLM answer. Right? And then finally we return grade of correct whether it is true or false. So this becomes my correctness uh grade. Okay.
+
+So this is what we have defined for this. Okay. So this you can see correctness. Right. Now the second thing is that we can also go ahead and see the relevance part.
+
+Answer relevance. Does the answer address the question? Okay. It can be input versus output. So if we are able to create this the next step which is there after this evaluator we'll just go ahead and execute it.
+
+The next evaluator that we are going to go ahead and create is relevance versus response input. Okay. So here I will just go ahead and give a marker for you. Now it's very easy for you because you know how to basically go ahead and do correctness. If you know this it's all about playing with LLM and prompt.
+
+Okay. So here you got relevance response versus input. This time we are going to check response versus input. The flow is similar to above but we look at the input and output without needing the reference output. Without a reference answer we can't grade accuracy but still grade relevance.
+
+So here we are trying to find out the relevance. So for relevance again I will create a separate class, separate function and separate evaluator. See something like this. So this will be my relevance grade explanation and relevant. These are my information.
+
+This is my prompt. Okay. Then this is my relevance LLM. Okay. With structured output, method, JSON, schema everything.
+
+And here inside this you'll be able to see that we are going to go ahead and do this. Here we are just comparing input and the output. This output is basically generated by the LLM. This input is given by us. And here you can see a prompt.
+
+You are a teacher grading a quiz. You'll be given a question and a student answer. Ensure the student answer concise and relevant to the question. Ensure the student answer helps to answer the question. And relevance value of true means the student answer meet all the criteria.
+
+Here it does not meet all the criteria. If it is false, explain your reasoning step by step. All this information. And finally, we get the grade of relevant values. Okay.
+
+So this becomes my second important metric that is nothing but relevance. This is my first evaluation metric that is nothing but correctness. So this is also a evaluator. Okay. Evaluator metric eval evaluator.
+
+Okay perfect. Now once this is done uh with respect to relevance now again let's go back to the diagram. Relevance is done. Now we will also focus on groundness right so groundness is that is the answer grounded in the document. Okay is the answer grounded in the document that basically means this we are going to compare between response versus retrieve documents.
+
+Okay. Whatever answer is there we are going to compare with the retrieve documents. Okay. So for this I will again go ahead and write one statement for you. You can just go ahead and ex observe this.
+
+Now since we have discussed so many things of this I think it'll be easy for you to just go ahead and so here we are generate seeing the response versus the retrieve documents we're comparing it with the retriever output okay so here again I have created a class of grounded data grounded instruction is like this this is the prompt okay here is a great criteria to follow ensure the student answer is in the facts ensure the student does not contain hallucinated information outside the scope of facts all these things then grounded LLM is there which structured output everything is over here and then you can see this is my another evaluator which is called as groundness. The same thing we taking the retrieent and we are comparing it with the uh with the generated response. Okay. So this becomes my third evaluator. Finally the fourth evaluator if you see in the diagram it is nothing but retrieval relevance that is retrieved documents versus the input.
+
+Okay, whatever input is there versus the uh retrieve documents from this. So for that I will just go ahead and mark another one. I'll write retrieval relevance uh retrieved docs versus input and now I think you can do this guys just go and see the code just see the prompt right this is my greater llm again I've created another llms with respect to this retrieval relevance and then we have created this okay so here I'm getting this so here also you can see the prompt you are a teaching grading you'll be given in a question and set of facts provided by student your goal is to identify facts that are completely unrelated to the question and this is what is the prompt it's all about since you are using LLM as a judge so you can actually do this now finally you run the evaluation okay uh run the evaluation over here okay now for running the evaluation It's very simple. I'll create a function called as target rag bots of input of questions. And here is my experimental results.
+
+I given my target data set name. Target. If you see what is target, what is target? Let's see. Target is this specific function right here.
+
+We are giving the inputs over here. And here is my data set name. And this is the most important thing. What all evaluators we are using. So I have created all custom correctness, groundness, relevance and retrieval relevance.
+
+Ive created rag doctor relevance over here. Version I've given some LCL context. Let's say GPT40.125 preview we have done it. And now if you also want to display it here also you can go ahead and display it okay to pandas. So now let's go ahead and execute this.
+
+I think we should be now this will get executed. If pandas is not there then I have to install pandas. I think pandas is not there. Um, invalid schema incorrectness grade. Let's see what is that correctness.
+
+Correctness. Uh, correctness. Correctness. Invalid schema. Okay.
+
+Okay. Okay. I made one mistake because this we need to provide a parameter with descriptions. Okay. So true if that this this we have to keep it as empty because this comes at the last.
+
+Okay. And once we go ahead and execute now I think it should work. Now let's execute this evaluation again. So guys finally let's go ahead and uh run the evaluation. Now you can see over here I've kept up all the evaluator metrics which we have actually created in a custom way.
+
+And here we are also going to display this in the form of pandas. Okay. So let me quickly go ahead and execute this. So here you can see that the evaluation matrix has been sent to lang. It is going to take some time based on the number of input and output questions that we have.
+
+Uh and it is going to do one thing that it is also going to check with respect to all these evaluators. So there will be a graph that will be created in the lang with respect to all this evaluator metrics. Okay. So here you can see it took 15 seconds 15.42 seconds. It is almost completed.
+
+So let's see whether it is getting updated or not over here. So here you can see beautifully this got up uh updated. Now you have this correctness, groundness, relevance, all the specific values. Okay. So here you can see with respect to relevance uh you are able to find out the accuracy of one.
+
+Correctness is also one. Groundness is somewhere around 0.5. If you see inside this you'll also be able to see more information. Okay. And uh with respect to this you can see that this is my input this is my reference output the ground truth and this is the output that is generated by the uh LLM right and then here you can see correctness groundness relevance retrieval all the specific information is basically over here which is really really good and you can also see the accuracy uh how much latency it is with respect to this what is the token cost and many more things right and this is how you go ahead and decide it you know and At the end of the day, we are playing up with amazing techniques, metrics over here.
+
+Considering LLM as a judge over here, we again based on our diagram that we have specifically used, we found out all the important metrics that is correctness, groundness, retrieval, relevance and answer relevance. Now, there may be scenarios that you may try to add some more different techniques in your entire rack pipeline. So you can also make those kind of necessary changes and implement more additional metrics. But here uh in this particular video my main aim is aim was to show you that how you can go ahead and perform some kind of evaluation for uh rag uh you know by applying or by creating your own custom metrics. So I hope you like this particular video.
+
+Uh this was it from my side. uh this was about uh evaluation with the help of langra uh langchin and I hope uh you got an idea like how to go ahead and do the evaluation with respect to chatbot and even rag. So yes, this was it. I will see you in the next video. Thank you.
+
+Take care. Hello everyone. So in this video we are going to discuss about a very important topic if you are specifically building an agentic AI application or AI agents or any kind of generative AI applications and that topic is all about LLM gateways. So we will be having multiple sections of the specific videos. The first section will be that we'll try to understand what are LLM gateways, why it is necessary, why you should integrate
