@@ -39,8 +39,9 @@ i do not want to learn the syntax of langchain instead i want to learn what is l
 
 Always try to explain me things through real life example and storytelling. 
 
+when i ask you to teach me anything i need you to look at the reference of that topic in the `sub_notes/txt` folder. and find the related material across the repo by name only.  and make that material for me to read and understand with real life example or storytelling. 
 
-
-
-
+try to use a lot of real life example and storytelling.
+ 
+always try to make me understand stuff as fast as you can. remember that I do not want to code line by line here but i do want to understand the system of how it works at a high level so i can manipulate it as i want.
 
