@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LangChain Readiness Quiz (10 MCQs) — Before LangGraph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --muted: #57534E;
+      --accent: #C2410C;
+      --accent-soft: #FFF7ED;
+      --border: rgba(20, 20, 19, 0.12);
+      --border-strong: rgba(20, 20, 19, 0.28);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .masthead-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .brand span { color: var(--accent); }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--muted);
+    }
+    .nav-links a:hover { border-color: var(--ink); color: var(--ink); }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 44px 24px 96px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5vw, 3.4rem);
+      font-weight: 400;
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { color: var(--muted); max-width: 64ch; margin-bottom: 28px; }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      margin-bottom: 28px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .progress-track {
+      flex: 1;
+      min-width: 160px;
+      height: 8px;
+      background: #EBEAE6;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+    .q-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .q-text {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .opt-btn {
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 18px;
+    }
+    .opt-btn.correct {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .opt-btn.correct .opt-letter { color: #FDBA74; }
+    .opt-btn.wrong {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .opt-btn.wrong .opt-letter { color: var(--accent); }
+
+    .explain {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+      display: none;
+    }
+    .explain strong { color: var(--ink); }
+    .explain.show { display: block; }
+
+    .result-box {
+      display: none;
+      margin-top: 32px;
+      padding: 28px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+    }
+    .result-box.show { display: block; }
+    .result-box h2 {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .result-box p { color: var(--muted); margin-bottom: 18px; }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangChain <span>Readiness Check</span> · 10 MCQs</div>
+      <div class="nav-links">
+        <a href="01_foundations_and_agents.html">← Back to Guides</a>
+        <a href="06_clinic_triage_project_guide.html">Capstone Guide</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="kicker">Pre-LangGraph Checkpoint</div>
+    <h1>Are you ready to move to <em>LangGraph</em>?</h1>
+    <p class="lead">
+      Ten scenario-based questions with closely matched distractors. Both the question order and every answer choice are randomized each time you retake the quiz. Aim for <strong>8/10 or higher</strong> before starting LangGraph.
+    </p>
+
+    <div class="status-bar">
+      <span id="answered-count">Answered: 0 / 10</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <span id="score-count">Score: 0</span>
+      <button class="btn" id="shuffle-btn" type="button">Shuffle &amp; Retake</button>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div class="result-box" id="result-box">
+      <h2 id="result-title">Result</h2>
+      <p id="result-desc"></p>
+      <button class="btn primary" id="retake-btn" type="button">Shuffle &amp; Retake Quiz</button>
+    </div>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        topic: "Agents vs. Plain LLMs",
+        q: "A hospital triage nurse asks: 'Is Bed P-101 free right now in Pediatrics?' Why does a plain LLM fail while a LangChain agent succeeds?",
+        options: [
+          { t: "The agent uses a connected tool to fetch live database state before synthesizing the answer.", ok: true },
+          { t: "The agent runs on a newer model whose training cutoff automatically includes real-time hospital data.", ok: false },
+          { t: "The agent uses .stream() so it can query the hospital database continuously inside the prompt.", ok: false },
+          { t: "The agent converts the question into a Pydantic schema, which exposes the bed count directly.", ok: false }
+        ],
+        why: "Plain LLMs are frozen at their training cutoff. An agent succeeds because it emits a tool call to read live data, then answers using the returned observation."
+      },
+      {
+        topic: "Model Integration",
+        q: "You want to switch your school tutoring app from OpenAI (gpt-6-luna) to a free OpenRouter model without rewriting agent logic. Which component gives you that single contract?",
+        options: [
+          { t: "init_chat_model(), configured with the provider/model identifier from environment variables.", ok: true },
+          { t: "bind_tools(), which translates tool schemas into provider-specific API keys automatically.", ok: false },
+          { t: "InMemorySaver(), which caches model weights locally so providers become interchangeable.", ok: false },
+          { t: "SummarizationMiddleware(), which routes long prompts across cheaper providers by default.", ok: false }
+        ],
+        why: "init_chat_model() acts as a universal adapter across providers so .invoke(), .stream(), and .batch() stay identical."
+      },
+      {
+        topic: "Execution Modes",
+        q: "At 7 PM, a school district needs rubric feedback for 500 student essays overnight. No student is watching the screen. Which execution method fits best?",
+        options: [
+          { t: ".batch() with max_concurrency capped to respect provider rate limits.", ok: true },
+          { t: ".stream() so each essay prints word by word to reduce total API latency.", ok: false },
+          { t: ".invoke() inside a single-threaded loop so the model shares memory across all 500 essays.", ok: false },
+          { t: "HumanInTheLoopMiddleware() so all 500 prompts execute simultaneously inside one interrupt.", ok: false }
+        ],
+        why: ".batch() executes independent prompts in parallel while capping concurrency to avoid hitting rate limits. .stream() is for live UX when a human is watching."
+      },
+      {
+        topic: "Tools & Binding",
+        q: "What actually happens immediately when you call model.bind_tools([check_ward_beds]) and invoke the model?",
+        options: [
+          { t: "The model can emit an AIMessage containing tool_calls, but your app or create_agent must execute the function.", ok: true },
+          { t: "LangChain immediately runs check_ward_beds() inside the model server and returns the final string.", ok: false },
+          { t: "The model reads the Python source code inside check_ward_beds() and copies its logic into memory.", ok: false },
+          { t: "The tool is locked behind HumanInTheLoopMiddleware until a user calls Command(resume=...).", ok: false }
+        ],
+        why: "bind_tools() only teaches the model the tool menu (name, type hints, docstring). It does NOT execute the function automatically."
+      },
+      {
+        topic: "Tool Design",
+        q: "Your counseling agent keeps calling get_prerequisites() when students actually ask for open seat counts. What is the first thing you should improve?",
+        options: [
+          { t: "Rewrite the tool names and docstrings so each tool's purpose and arguments are unambiguous.", ok: true },
+          { t: "Increase max_concurrency in .batch() so both tools race and return the faster answer.", ok: false },
+          { t: "Switch from Pydantic BaseModel to TypedDict so the model skips argument validation.", ok: false },
+          { t: "Lower the SummarizationMiddleware trigger to 2 messages so old tool calls are erased.", ok: false }
+        ],
+        why: "The model never reads your tool's internal code — its name, type hints, and docstring are the entire UI it uses to choose a tool."
+      },
+      {
+        topic: "Message Roles",
+        q: "When a tool finishes running, which message links its returned observation back to the exact tool request the AI made?",
+        options: [
+          { t: "ToolMessage, matched using the request's tool_call_id.", ok: true },
+          { t: "SystemMessage, matched using the model's usage_metadata.", ok: false },
+          { t: "HumanMessage, matched using the user's thread_id.", ok: false },
+          { t: "AIMessage, matched using the docstring hash inside bind_tools.", ok: false }
+        ],
+        why: "A ToolMessage carries the tool output and references the AIMessage's tool_call_id so the model knows which request produced which result."
+      },
+      {
+        topic: "Structured Output",
+        q: "You are inserting AI-extracted patient allergies and age into a hospital EHR database. Which schema type gives strict runtime validation and nested models?",
+        options: [
+          { t: "Pydantic BaseModel passed via response_format.", ok: true },
+          { t: "TypedDict, because it automatically throws a ValidationError on bad types at runtime.", ok: false },
+          { t: "@dataclass, because it enforces strict JSON schema validation over HTTP automatically.", ok: false },
+          { t: "A SystemMessage asking the model 'please reply only in valid JSON format.'", ok: false }
+        ],
+        why: "Only Pydantic BaseModel provides strict runtime validation, defaults, and nested model enforcement. TypedDict and @dataclass do not validate at runtime."
+      },
+      {
+        topic: "Short-Term Memory",
+        q: "Two students (Anaya and Kabir) chat with the same tutor agent at the same time. What keeps Anaya's conversation from leaking into Kabir's?",
+        options: [
+          { t: "A checkpointer (like InMemorySaver) combined with a unique thread_id per student session.", ok: true },
+          { t: "Passing model.profile=True so each model instance isolates memory automatically.", ok: false },
+          { t: "Setting include_raw=True so raw AIMessages are stored separately from parsed dicts.", ok: false },
+          { t: "Using .stream() instead of .invoke() so each student gets a stateless token generator.", ok: false }
+        ],
+        why: "Short-term memory requires both a checkpointer to save state and a unique thread_id in config to isolate each session."
+      },
+      {
+        topic: "Context Compression",
+        q: "A patient has exchanged 22 messages with your pharmacy assistant. Which configuration summarizes older history automatically while keeping the 4 latest turns verbatim?",
+        options: [
+          { t: "SummarizationMiddleware with trigger=('messages', 10) and keep=('messages', 4) plus a checkpointer.", ok: true },
+          { t: "HumanInTheLoopMiddleware with interrupt_on={'messages': 10} and allowed_decisions=['keep'].", ok: false },
+          { t: "init_chat_model with max_concurrency=4 so old messages are dropped after 10 calls.", ok: false },
+          { t: "response_format=TriageDecision with include_raw=False to strip older SystemMessages.", ok: false }
+        ],
+        why: "SummarizationMiddleware triggers by ('messages', N), ('tokens', N), or ('fraction', f) and preserves the newest turns via keep=..."
+      },
+      {
+        topic: "Human-in-the-Loop",
+        q: "In our clinic_triage_agent capstone, what happens when the agent decides to call assign_patient_bed?",
+        options: [
+          { t: "HumanInTheLoopMiddleware pauses execution with __interrupt__ until a human resumes via Command(resume=...).", ok: true },
+          { t: "SummarizationMiddleware blocks the write action and deletes the bed from mock_db.py safely.", ok: false },
+          { t: "The agent runs assign_patient_bed immediately, then asks for approval before printing the summary.", ok: false },
+          { t: "Pydantic rejects the tool call because write actions cannot be represented inside TriageDecision.", ok: false }
+        ],
+        why: "HumanInTheLoopMiddleware intercepts the tool call before execution, freezes state in the checkpointer, emits __interrupt__, and waits for Command(resume=...)."
+      }
+    ];
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let answered = 0;
+    let score = 0;
+    const LETTERS = ["A", "B", "C", "D"];
+
+    function renderQuiz() {
+      answered = 0;
+      score = 0;
+      document.getElementById("answered-count").textContent = "Answered: 0 / 10";
+      document.getElementById("score-count").textContent = "Score: 0";
+      document.getElementById("progress-fill").style.width = "0%";
+      document.getElementById("result-box").classList.remove("show");
+
+      const container = document.getElementById("quiz-container");
+      container.innerHTML = "";
+
+      const shuffledQs = shuffle(QUESTIONS);
+
+      shuffledQs.forEach((item, qIndex) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        meta.innerHTML = `<span>Question ${qIndex + 1} of 10</span><span>${item.topic}</span>`;
+
+        const qText = document.createElement("div");
+        qText.className = "q-text";
+        qText.textContent = item.q;
+
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "options";
+
+        const explain = document.createElement("div");
+        explain.className = "explain";
+        explain.innerHTML = `<strong>Why:</strong> ${item.why}`;
+
+        const shuffledOpts = shuffle(item.options);
+        shuffledOpts.forEach((opt, oIndex) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.innerHTML = `<span class="opt-letter">${LETTERS[oIndex]}</span><span>${opt.t}</span>`;
+          btn.addEventListener("click", () => {
+            const allBtns = optsWrap.querySelectorAll(".opt-btn");
+            allBtns.forEach(b => (b.disabled = true));
+
+            if (opt.ok) {
+              btn.classList.add("correct");
+              score += 1;
+            } else {
+              btn.classList.add("wrong");
+              shuffledOpts.forEach((candidate, cIdx) => {
+                if (candidate.ok) allBtns[cIdx].classList.add("correct");
+              });
+            }
+
+            answered += 1;
+            explain.classList.add("show");
+            document.getElementById("answered-count").textContent = `Answered: ${answered} / 10`;
+            document.getElementById("score-count").textContent = `Score: ${score}`;
+            document.getElementById("progress-fill").style.width = `${answered * 10}%`;
+
+            if (answered === 10) {
+              const box = document.getElementById("result-box");
+              const title = document.getElementById("result-title");
+              const desc = document.getElementById("result-desc");
+              if (score >= 8) {
+                title.textContent = `${score} / 10 — Ready for LangGraph`;
+                desc.textContent = "Your LangChain system-design mental model is solid. You can move straight into LangGraph workflows, state machines, and multi-agent routing.";
+              } else {
+                title.textContent = `${score} / 10 — Quick review recommended`;
+                desc.textContent = "Skim the explanations above (or check the matching guide in visual_guides/langchain_mastery/), then shuffle and retake once before moving to LangGraph.";
+              }
+              box.classList.add("show");
+            }
+          });
+          optsWrap.appendChild(btn);
+        });
+
+        card.appendChild(meta);
+        card.appendChild(qText);
+        card.appendChild(optsWrap);
+        card.appendChild(explain);
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("shuffle-btn").addEventListener("click", renderQuiz);
+    document.getElementById("retake-btn").addEventListener("click", renderQuiz);
+    renderQuiz();
+  </script>
+</body>
+</html>

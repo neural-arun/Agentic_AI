@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 · Structured Output &amp; Memory — LangChain Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --muted: #57534E;
+      --accent: #C2410C;
+      --accent-soft: #FFF7ED;
+      --border: rgba(20, 20, 19, 0.12);
+      --border-strong: rgba(20, 20, 19, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; }
+    a { color: inherit; text-decoration: none; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 20; }
+    .masthead-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 12px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1180px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 230px minmax(0, 820px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 24px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.8rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 68ch; margin-bottom: 40px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .box.accent { border-color: var(--accent); background: var(--accent-soft); }
+    .box-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    .box.accent .box-label { color: var(--accent); }
+    pre { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; white-space: pre-wrap; color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--bg); }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 16px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .prompt-box { background: var(--ink); color: #FAFAFA; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 18px 0; }
+    .prompt-box .label { color: #FDBA74; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: block; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangChain <span>Mastery</span> · 04 / 05</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_and_agents.html">01 Agents</a>
+        <a href="02_models_streaming_batching.html">02 Models</a>
+        <a href="03_tools_and_messages.html">03 Tools &amp; Messages</a>
+        <a href="04_structured_output_and_memory.html" class="active">04 Schema &amp; Memory</a>
+        <a href="05_middleware_hitl_and_system_map.html">05 Middleware &amp; Map</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. ER intake form story</a></li>
+        <li><a href="#transform">2. Messy note → Valid JSON</a></li>
+        <li><a href="#schemas">3. Pydantic vs. TypedDict vs. dataclass</a></li>
+        <li><a href="#memory">4. Short-term memory &amp; thread_id</a></li>
+        <li><a href="#prompt">5. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Focus: Reliability &amp; State<br />
+        Domain: Healthcare &amp; Tutoring<br />
+        Concepts: response_format, InMemorySaver
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Part 04 · Data Contracts &amp; State</div>
+      <h1>Turning messy prose into <em>trusted</em> records</h1>
+      <p class="lead">
+        Hospital EHRs and school gradebooks cannot swallow a chatty paragraph. They need guaranteed fields, exact types, and memory that remembers who is talking across every turn.
+      </p>
+
+      <section id="story">
+        <h2>1. Story: The ER nurse's voice note</h2>
+        <div class="story">
+          <div class="story-tag">Healthcare Story · Emergency Intake</div>
+          <p>
+            A busy ER nurse dictates: <em>"Asha Patel, 42, allergic to penicillin, fever 102.4 since last night, needs urgent triage."</em>
+          </p>
+          <p>
+            If your AI returns free text, downstream software has to guess where the age or allergy sits using fragile string parsing. With LangChain's <strong>Structured Output</strong> (<code>response_format</code> or <code>with_structured_output</code>), you hand the model an exact form. If a required field is missing or the wrong type, validation catches it immediately.
+          </p>
+        </div>
+      </section>
+
+      <section id="transform">
+        <h2>2. Before &amp; After: Free text vs. Structured schema</h2>
+        <div class="split">
+          <div class="box">
+            <div class="box-label">Unstructured Input (Voice Note)</div>
+            <p style="font-size: 14px; margin-bottom: 0;">"Asha Patel, 42, allergic to penicillin, fever 102.4 since last night, needs urgent triage."</p>
+          </div>
+          <div class="box accent">
+            <div class="box-label">Validated Structured Output</div>
+            <pre>{
+  "patient_name": "Asha Patel",
+  "age": 42,
+  "allergies": ["penicillin"],
+  "temperature_f": 102.4,
+  "priority": "urgent"
+}</pre>
+          </div>
+        </div>
+        <p style="font-size: 14px; color: var(--muted);">
+          <strong>Pro tip:</strong> When debugging, use <code>include_raw=True</code> to inspect both the parsed object and the raw <code>AIMessage</code> / any parsing error side by side.
+        </p>
+      </section>
+
+      <section id="schemas">
+        <h2>3. Choosing the right schema blueprint</h2>
+        <p>You have three ways to define the "form" in LangChain. As a system designer, pick based on how strict your system must be:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Schema Type</th>
+              <th>Runtime Validation?</th>
+              <th>When to choose it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pydantic <code>BaseModel</code></strong></td>
+              <td>Yes (strict)</td>
+              <td><strong>Default for production.</strong> Healthcare records, nested lists, optional defaults, strict error catching.</td>
+            </tr>
+            <tr>
+              <td><strong><code>TypedDict</code></strong></td>
+              <td>No</td>
+              <td>Lightweight internal pipelines passing plain JSON dictionaries with minimal overhead.</td>
+            </tr>
+            <tr>
+              <td><strong><code>@dataclass</code></strong></td>
+              <td>No</td>
+              <td>Simple typed objects when you want zero extra validation dependencies.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="memory">
+        <h2>4. Short-term memory: <code>checkpointer</code> + <code>thread_id</code></h2>
+        <p>
+          By default, every call to an AI model is completely stateless — like a tutor with total amnesia after every sentence.
+        </p>
+        <p>
+          To give an agent short-term memory, LangChain attaches a <strong>checkpointer</strong> (such as <code>InMemorySaver</code> for demos, or a real database in production) and tags every conversation with a unique <strong><code>thread_id</code></strong>.
+        </p>
+
+        <div class="diagram-box">
+          <div class="diagram-caption">Memory Isolation · Separate Threads Never Mix</div>
+          <svg viewBox="0 0 760 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Separate thread_id lanes keep student conversations isolated">
+            <rect x="12" y="14" width="220" height="44" rx="5" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.4"/>
+            <text x="122" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#C2410C">thread_id: "student-anaya"</text>
+            <text x="122" y="49" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#141413">Turn 1 → Turn 2 → Turn 3</text>
+
+            <rect x="12" y="72" width="220" height="44" rx="5" fill="#FFFFFF" stroke="#141413" stroke-width="1.1"/>
+            <text x="122" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#141413">thread_id: "student-kabir"</text>
+            <text x="122" y="107" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">Turn 1 → Turn 2</text>
+
+            <line x1="232" y1="36" x2="310" y2="56" stroke="#C2410C" stroke-width="1.3"/>
+            <line x1="232" y1="94" x2="310" y2="74" stroke="#141413" stroke-width="1.1"/>
+
+            <rect x="312" y="32" width="190" height="66" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="407" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#141413">Checkpointer</text>
+            <text x="407" y="80" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">Saves &amp; reloads state</text>
+
+            <line x1="502" y1="65" x2="554" y2="65" stroke="#141413" stroke-width="1.4"/>
+            <polygon points="554,60 564,65 554,70" fill="#141413"/>
+
+            <rect x="566" y="32" width="182" height="66" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="657" y="60" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600" fill="#141413">Remembers Context</text>
+            <text x="657" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#57534E">No data leakage</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="prompt">
+        <h2>5. Template: Directing a coding agent for schema &amp; memory</h2>
+        <div class="prompt-box">
+          <span class="label">Copyable System Brief</span>
+          Add structured output and session memory to our LangChain v1 agent.<br />
+          - Schema: Use a Pydantic <code>BaseModel</code> named <code>PatientIntake</code> with name, age, allergies list, temperature_f, and priority.<br />
+          - Pass <code>response_format=PatientIntake</code> to <code>create_agent</code> and read <code>result["structured_response"]</code>.<br />
+          - Attach <code>InMemorySaver()</code> as the checkpointer and require a unique <code>thread_id</code> per patient session.
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="03_tools_and_messages.html">← 03 · Tools &amp; Messages</a>
+        <a href="05_middleware_hitl_and_system_map.html">Next: 05 · Middleware, HITL &amp; Map →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

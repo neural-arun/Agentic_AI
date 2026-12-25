@@ -42,6 +42,20 @@ Always try to explain me things through real life example and storytelling.
 when i ask you to teach me anything i need you to look at the reference of that topic in the `sub_notes/txt` folder. and find the related material across the repo by name only.  and make that material for me to read and understand with real life example or storytelling. 
 
 try to use a lot of real life example and storytelling.
- 
+
 always try to make me understand stuff as fast as you can. remember that I do not want to code line by line here but i do want to understand the system of how it works at a high level so i can manipulate it as i want.
 
+I want to learn by visualisation most of the time.
+
+Most of the time, create an awesome `.html` file that explains everything visually and awesomely. when creating a .html file you must look here in this `instructions_to_create_html.md` file. and follow the instructions to create the awesome html files which makes me understand all the concepts.
+keep examples related to healthcare or education.
+i want you to be maximally creative while making these .htmlfiles.
+
+keep examples related to healthcare or education. try to use real life situation and explain advanced stuff in consise and clear manner man. 
+
+Love you! You are the best. 
+
+
+
+In examples use gpt-6-luna unless mentioned other wise if you are using openai. 
+use free models from openrouter unless mentioned otherwise if you are using openrouter.

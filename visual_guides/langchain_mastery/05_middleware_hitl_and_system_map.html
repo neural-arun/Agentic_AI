@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 · Middleware, HITL &amp; System Blueprint — LangChain Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --muted: #57534E;
+      --accent: #C2410C;
+      --accent-soft: #FFF7ED;
+      --border: rgba(20, 20, 19, 0.12);
+      --border-strong: rgba(20, 20, 19, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; }
+    a { color: inherit; text-decoration: none; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 20; }
+    .masthead-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 12px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1180px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 230px minmax(0, 820px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 24px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.8rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 68ch; margin-bottom: 40px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 16px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    /* Interactive HITL approval gate */
+    .hitl { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .hitl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .hitl-status { font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); font-weight: 600; }
+    .hitl-status.done { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn { font-family: var(--font-mono); font-size: 12px; padding: 7px 14px; border-radius: 4px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; margin-right: 8px; }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .hitl-log { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 12.5px; color: var(--ink); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .card-kicker { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card h3 { font-size: 15px; margin-bottom: 6px; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 0; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--bg); }
+
+    .prompt-box { background: var(--ink); color: #FAFAFA; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 18px 0; }
+    .prompt-box .label { color: #FDBA74; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: block; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangChain <span>Mastery</span> · 05 / 05</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_and_agents.html">01 Agents</a>
+        <a href="02_models_streaming_batching.html">02 Models</a>
+        <a href="03_tools_and_messages.html">03 Tools &amp; Messages</a>
+        <a href="04_structured_output_and_memory.html">04 Schema &amp; Memory</a>
+        <a href="05_middleware_hitl_and_system_map.html" class="active">05 Middleware &amp; Map</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. Pharmacy safety gate story</a></li>
+        <li><a href="#hooks">2. Where middleware hooks sit</a></li>
+        <li><a href="#summary">3. SummarizationMiddleware</a></li>
+        <li><a href="#hitl">4. HITL Approval Simulator</a></li>
+        <li><a href="#blueprint">5. Complete LangChain Blueprint</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Focus: Production Safety<br />
+        Domain: Healthcare Pharmacy<br />
+        Concepts: Middleware, Summarization, HITL
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Part 05 · Safety, Control &amp; Big Picture</div>
+      <h1>Putting <em>checkpoints</em> around autonomous actions</h1>
+      <p class="lead">
+        In healthcare and education, an AI that can read data is helpful — an AI that can silently modify prescriptions or send parent emails without supervision is a liability. LangChain v1's <strong>Middleware</strong> lets you insert exact checkpoints around every step.
+      </p>
+
+      <section id="story">
+        <h2>1. Story: The hospital pharmacy guardrail</h2>
+        <div class="story">
+          <div class="story-tag">Healthcare Story · Prescription Renewal</div>
+          <p>
+            A patient chats with an AI assistant for 25 messages about their asthma inhaler. Two problems appear in real life:
+          </p>
+          <p>
+            <strong>Problem 1 (Context bloat):</strong> After 25 turns, the conversation history gets expensive and slow. <strong><code>SummarizationMiddleware</code></strong> compresses the oldest messages into a crisp summary while keeping the latest 4 turns intact.
+          </p>
+          <p>
+            <strong>Problem 2 (High-stakes action):</strong> The agent decides to call <code>send_prescription_refill()</code>. Before it fires, <strong><code>HumanInTheLoopMiddleware</code></strong> freezes the agent, emits an <code>__interrupt__</code>, and waits for a licensed doctor to click <strong>Approve</strong> or <strong>Reject</strong>.
+          </p>
+        </div>
+      </section>
+
+      <section id="hooks">
+        <h2>2. The 6 middleware checkpoints around the agent loop</h2>
+        <div class="diagram-box">
+          <div class="diagram-caption">Execution Pipeline · Composable Hooks</div>
+          <svg viewBox="0 0 760 126" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Middleware hooks wrapping model calls and tool executions">
+            <rect x="8" y="34" width="112" height="58" rx="5" fill="#FFFFFF" stroke="#141413" stroke-width="1.1"/>
+            <text x="64" y="59" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#57534E">HOOK 1</text>
+            <text x="64" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#141413">before_agent</text>
+
+            <line x1="120" y1="63" x2="138" y2="63" stroke="#141413" stroke-width="1.2"/>
+
+            <rect x="140" y="34" width="112" height="58" rx="5" fill="#FFFFFF" stroke="#141413" stroke-width="1.1"/>
+            <text x="196" y="59" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#57534E">HOOK 2</text>
+            <text x="196" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#141413">before_model</text>
+
+            <line x1="252" y1="63" x2="270" y2="63" stroke="#141413" stroke-width="1.2"/>
+
+            <rect x="272" y="24" width="112" height="78" rx="5" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.5"/>
+            <text x="328" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#C2410C" font-weight="600">LLM CALL</text>
+            <text x="328" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#141413">wrap_model_call</text>
+            <text x="328" y="86" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#57534E">Retry / log / route</text>
+
+            <line x1="384" y1="63" x2="402" y2="63" stroke="#141413" stroke-width="1.2"/>
+
+            <rect x="404" y="24" width="116" height="78" rx="5" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.5"/>
+            <text x="462" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#C2410C" font-weight="600">TOOL GATE</text>
+            <text x="462" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#141413">wrap_tool_call</text>
+            <text x="462" y="86" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#57534E">HITL pause here</text>
+
+            <line x1="520" y1="63" x2="538" y2="63" stroke="#141413" stroke-width="1.2"/>
+
+            <rect x="540" y="34" width="104" height="58" rx="5" fill="#FFFFFF" stroke="#141413" stroke-width="1.1"/>
+            <text x="592" y="59" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#57534E">HOOK 5</text>
+            <text x="592" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#141413">after_model</text>
+
+            <line x1="644" y1="63" x2="660" y2="63" stroke="#141413" stroke-width="1.2"/>
+
+            <rect x="662" y="34" width="90" height="58" rx="5" fill="#FFFFFF" stroke="#141413" stroke-width="1.1"/>
+            <text x="707" y="59" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#57534E">HOOK 6</text>
+            <text x="707" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#141413">after_agent</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="summary">
+        <h2>3. Three trigger modes in <code>SummarizationMiddleware</code></h2>
+        <p>You control exactly when old conversation history gets summarized (while keeping the most recent turns untouched):</p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-kicker">By Count</div>
+            <h3><code>("messages", 10)</code></h3>
+            <p>Compress history once the thread hits 10 messages; keep the last 4 verbatim.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker">By Tokens</div>
+            <h3><code>("tokens", 550)</code></h3>
+            <p>Predictable cost ceiling — triggers based on actual token volume, not message length.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker">By Window %</div>
+            <h3><code>("fraction", 0.75)</code></h3>
+            <p>Triggers when history fills 75% of the model's context window automatically.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="hitl">
+        <h2>4. Interactive: Human-in-the-Loop approval gate</h2>
+        <div class="hitl">
+          <div class="hitl-head">
+            <strong style="font-family: var(--font-mono); font-size: 12.5px;">INTERRUPT: send_prescription_refill(patient="Asha", med="Albuterol")</strong>
+            <span class="hitl-status" id="hitl-badge">PAUSED (__interrupt__)</span>
+          </div>
+          <p style="font-size: 14px; color: var(--muted); margin-bottom: 14px;">
+            The agent wants to send a refill order to City Pharmacy. Choose how the reviewing clinician responds via <code>Command(resume=...)</code>:
+          </p>
+          <div>
+            <button class="btn primary" id="hitl-approve" type="button">Approve Action</button>
+            <button class="btn" id="hitl-reject" type="button">Reject Action</button>
+            <button class="btn" id="hitl-reset" type="button">Reset</button>
+          </div>
+          <div class="hitl-log" id="hitl-log">
+            Waiting for clinician decision. Execution is safely frozen in the checkpointer.
+          </div>
+        </div>
+      </section>
+
+      <section id="blueprint">
+        <h2>5. Everything you need from LangChain on one table</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Concept</th>
+              <th>One-Line Role in Your System</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>01</td>
+              <td><code>create_agent</code> + ReAct</td>
+              <td>Turns a static LLM into a decision-making worker that calls tools</td>
+            </tr>
+            <tr>
+              <td>02</td>
+              <td><code>init_chat_model</code>, <code>stream</code>, <code>batch</code></td>
+              <td>Swap AI providers freely; stream live replies; batch bulk jobs in parallel</td>
+            </tr>
+            <tr>
+              <td>03</td>
+              <td><code>@tool</code> &amp; 4 Messages</td>
+              <td>Clear docstrings guide the AI; System/Human/AI/Tool messages track every turn</td>
+            </tr>
+            <tr>
+              <td>04</td>
+              <td><code>response_format</code> &amp; <code>checkpointer</code></td>
+              <td>Guarantees clean JSON records; isolates memory per <code>thread_id</code></td>
+            </tr>
+            <tr>
+              <td>05</td>
+              <td>Middleware &amp; HITL</td>
+              <td>Compresses long chats and freezes high-stakes actions for human sign-off</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="prompt">
+        <h2>6. Template: Directing a coding agent for a production-safe agent</h2>
+        <div class="prompt-box">
+          <span class="label">Copyable System Brief</span>
+          Upgrade our LangChain v1 agent with production middleware:<br />
+          - Add <code>InMemorySaver()</code> checkpointer and require a <code>thread_id</code> per conversation.<br />
+          - Attach <code>SummarizationMiddleware</code> triggered at <code>("messages", 10)</code>, keeping the last 4 messages.<br />
+          - Attach <code>HumanInTheLoopMiddleware</code> so any write/action tool (e.g., <code>send_prescription_refill</code>) pauses with <code>__interrupt__</code> until a human resumes it via <code>Command(resume=...)</code>.
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="04_structured_output_and_memory.html">← 04 · Structured Output &amp; Memory</a>
+        <a href="01_foundations_and_agents.html">↺ Back to 01 · Foundations &amp; Agents</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const badge = document.getElementById('hitl-badge');
+    const log = document.getElementById('hitl-log');
+
+    document.getElementById('hitl-approve').addEventListener('click', () => {
+      badge.textContent = 'RESUMED · APPROVED';
+      badge.classList.add('done');
+      log.innerHTML = '→ <strong>Command(resume={"type": "approve"})</strong> sent.<br />→ Tool executed: Albuterol refill order transmitted to City Pharmacy.';
+    });
+
+    document.getElementById('hitl-reject').addEventListener('click', () => {
+      badge.textContent = 'RESUMED · REJECTED';
+      badge.classList.add('done');
+      log.innerHTML = '→ <strong>Command(resume={"type": "reject"})</strong> sent.<br />→ Tool blocked. Agent informs patient a doctor will review the request manually.';
+    });
+
+    document.getElementById('hitl-reset').addEventListener('click', () => {
+      badge.textContent = 'PAUSED (__interrupt__)';
+      badge.classList.remove('done');
+      log.textContent = 'Waiting for clinician decision. Execution is safely frozen in the checkpointer.';
+    });
+  </script>
+</body>
+</html>

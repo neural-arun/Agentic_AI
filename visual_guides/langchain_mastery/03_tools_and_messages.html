@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 · Tools &amp; Message Roles — LangChain Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --muted: #57534E;
+      --accent: #C2410C;
+      --accent-soft: #FFF7ED;
+      --border: rgba(20, 20, 19, 0.12);
+      --border-strong: rgba(20, 20, 19, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; }
+    a { color: inherit; text-decoration: none; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 20; }
+    .masthead-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 12px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1180px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 230px minmax(0, 820px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 24px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.8rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 68ch; margin-bottom: 40px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .roles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0; }
+    .role-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .role-card.accent { border-color: var(--accent); }
+    .role-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .role-card.accent .role-tag { color: var(--accent); }
+    .role-card h3 { font-size: 16px; margin-bottom: 6px; font-family: var(--font-mono); }
+    .role-card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 16px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    /* Transcript viewer */
+    .transcript { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
+    .msg { padding: 14px 18px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 140px 1fr; gap: 14px; font-size: 13.5px; align-items: start; }
+    .msg:last-child { border-bottom: none; }
+    .msg .who { font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .msg.tool-req { background: var(--accent-soft); }
+    .msg.tool-req .who { color: var(--accent); }
+    .msg .meta { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    .prompt-box { background: var(--ink); color: #FAFAFA; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 18px 0; }
+    .prompt-box .label { color: #FDBA74; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: block; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .roles-grid, .msg { grid-template-columns: 1fr; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangChain <span>Mastery</span> · 03 / 05</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_and_agents.html">01 Agents</a>
+        <a href="02_models_streaming_batching.html">02 Models</a>
+        <a href="03_tools_and_messages.html" class="active">03 Tools &amp; Messages</a>
+        <a href="04_structured_output_and_memory.html">04 Schema &amp; Memory</a>
+        <a href="05_middleware_hitl_and_system_map.html">05 Middleware &amp; Map</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. School counselor story</a></li>
+        <li><a href="#roles">2. The 4 Message classes</a></li>
+        <li><a href="#tools">3. How a Tool really works</a></li>
+        <li><a href="#loop">4. Manual vs. Automatic loop</a></li>
+        <li><a href="#trace">5. Anatomy of a live ticket</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Focus: Communication Protocol<br />
+        Domain: Education<br />
+        Concepts: @tool, bind_tools, 4 Messages
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Part 03 · Communication Layer</div>
+      <h1>How the AI reads <em>instructions</em> and uses tools</h1>
+      <p class="lead">
+        Under the hood, every LangChain agent is just a disciplined conversation between four message types — and a clear instruction manual attached to every tool.
+      </p>
+
+      <section id="story">
+        <h2>1. Story: The school counselor's live desk</h2>
+        <div class="story">
+          <div class="story-tag">Education Story · Oakridge High School</div>
+          <p>
+            A student messages the school counseling bot: <strong>"Can I still switch into AP Biology for Term 2?"</strong>
+          </p>
+          <p>
+            The AI model does not touch the school database directly. Instead, it reads a <strong>SystemMessage</strong> (school rules), reads the student's <strong>HumanMessage</strong>, and writes a sticky note — an <strong>AIMessage with a <code>tool_call</code></strong> — saying: <em>"Desk clerk, please run <code>check_class_seats(course='AP Biology')</code>."</em>
+          </p>
+          <p>
+            LangChain acts as the clerk: it runs the lookup, hands back a <strong>ToolMessage</strong> with the matching ticket ID (<code>call_99</code>), and the AI writes the final helpful reply.
+          </p>
+        </div>
+      </section>
+
+      <section id="roles">
+        <h2>2. The 4 Message roles</h2>
+        <p>Every message carries three things: <strong>who spoke (role)</strong>, <strong>what they said (content)</strong>, and <strong>metadata</strong> (like token cost or user ID).</p>
+        <div class="roles-grid">
+          <div class="role-card">
+            <div class="role-tag">Rulebook · system</div>
+            <h3>SystemMessage</h3>
+            <p>Sets persona, tone, clinical/school boundaries, and formatting rules. Highest priority instruction.</p>
+          </div>
+          <div class="role-card">
+            <div class="role-tag">End User · user</div>
+            <h3>HumanMessage</h3>
+            <p>The student, teacher, or nurse's request. Supports metadata like <code>name</code> and <code>id</code> for tracing.</p>
+          </div>
+          <div class="role-card accent">
+            <div class="role-tag">Model · assistant</div>
+            <h3>AIMessage</h3>
+            <p>Either a final answer OR a structured <code>tool_calls</code> request. Also tracks token count in <code>usage_metadata</code>.</p>
+          </div>
+          <div class="role-card">
+            <div class="role-tag">Evidence · tool</div>
+            <h3>ToolMessage</h3>
+            <p>The raw result returned by a database or API. Linked back to the AI's request by <code>tool_call_id</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tools">
+        <h2>3. Critical insight: The docstring is the UI for the AI</h2>
+        <p>
+          A LangChain <strong>tool</strong> is simply a normal function wrapped with a machine-readable description derived from three things: the <strong>function name</strong>, <strong>input types</strong>, and <strong>docstring</strong>.
+        </p>
+        <p>
+          The LLM <em>never reads the code inside the tool</em>. It decides whether to call a tool solely by reading its name and docstring. Vague docstring = wrong tool calls. Crisp docstring = reliable agent.
+        </p>
+
+        <div class="diagram-box">
+          <div class="diagram-caption">Important Distinction · bind_tools vs. Execution</div>
+          <svg viewBox="0 0 760 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="bind_tools teaches the model how to request a tool without running it">
+            <rect x="10" y="24" width="220" height="72" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="120" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#141413">model.bind_tools()</text>
+            <text x="120" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#57534E">Teaches model the menu</text>
+
+            <line x1="230" y1="60" x2="278" y2="60" stroke="#141413" stroke-width="1.4"/>
+            <polygon points="278,55 288,60 278,65" fill="#141413"/>
+
+            <rect x="290" y="24" width="200" height="72" rx="6" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.4"/>
+            <text x="390" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#C2410C">AIMessage.tool_calls</text>
+            <text x="390" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#141413">Request only (not run yet!)</text>
+
+            <line x1="490" y1="60" x2="538" y2="60" stroke="#141413" stroke-width="1.4"/>
+            <polygon points="538,55 548,60 538,65" fill="#141413"/>
+
+            <rect x="550" y="24" width="200" height="72" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="650" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#141413">create_agent()</text>
+            <text x="650" y="74" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#57534E">Actually runs &amp; loops back</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="loop">
+        <h2>4. Anatomy of the message list during one question</h2>
+        <div class="transcript">
+          <div class="msg">
+            <div class="who">SystemMessage</div>
+            <div>"You are the Oakridge High counseling assistant. Never promise a seat unless confirmed by the seat tool."</div>
+          </div>
+          <div class="msg">
+            <div class="who">HumanMessage</div>
+            <div>"Can I switch into AP Biology for Term 2?"<span class="meta">name="Rohan" · id="msg_402"</span></div>
+          </div>
+          <div class="msg tool-req">
+            <div class="who">AIMessage</div>
+            <div>(Requests tool) <code>check_class_seats(course="AP Biology", term="Term 2")</code><span class="meta">tool_call_id="call_99"</span></div>
+          </div>
+          <div class="msg">
+            <div class="who">ToolMessage</div>
+            <div>"AP Biology (Term 2): 1 seat remaining, prerequisite: Honors Chemistry."<span class="meta">tool_call_id="call_99" (matched!)</span></div>
+          </div>
+          <div class="msg">
+            <div class="who">AIMessage</div>
+            <div>"There is 1 seat open in Term 2 AP Biology. Make sure you have completed Honors Chemistry before requesting the transfer."<span class="meta">usage_metadata: input 148 · output 24 tokens</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="prompt">
+        <h2>5. Template: Directing a coding agent for tools &amp; messages</h2>
+        <div class="prompt-box">
+          <span class="label">Copyable System Brief</span>
+          Create a LangChain v1 counseling agent with <code>create_agent</code>.<br />
+          - Add two tools with strict type hints and clear docstrings: <code>check_class_seats(course, term)</code> and <code>get_prerequisites(course)</code>.<br />
+          - Set a <code>SystemMessage</code> instructing the model never to guess seat counts.<br />
+          - Log <code>usage_metadata</code> from every final <code>AIMessage</code> so we can monitor token costs per student question.
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="02_models_streaming_batching.html">← 02 · Models, Streaming &amp; Batching</a>
+        <a href="04_structured_output_and_memory.html">Next: 04 · Structured Output &amp; Memory →</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

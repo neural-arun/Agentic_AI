@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City General Clinic Triage Agent — Project Architecture Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --muted: #57534E;
+      --accent: #C2410C;
+      --accent-soft: #FFF7ED;
+      --border: rgba(20, 20, 19, 0.12);
+      --border-strong: rgba(20, 20, 19, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .masthead-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .brand span { color: var(--accent); }
+    .meta-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--muted);
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 48px 24px 96px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 820px);
+      gap: 56px;
+      align-items: start;
+    }
+
+    aside.toc {
+      position: sticky;
+      top: 84px;
+      border-right: 1px solid var(--border);
+      padding-right: 24px;
+    }
+    .toc-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+      padding-left: 10px;
+      border-left: 2px solid transparent;
+    }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 3.8rem);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 68ch; margin-bottom: 40px; }
+
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+    }
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .file-card.accent { border-color: var(--accent); background: var(--accent-soft); }
+    .file-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .file-card.accent .file-name { color: var(--accent); }
+    .file-role {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .file-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 0; }
+
+    /* Interactive flow */
+    .sim {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+    }
+    .sim-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .sim-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .sim-node {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px;
+      background: var(--bg);
+      font-size: 11.5px;
+    }
+    .sim-node strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+    .sim-node.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .sim-log {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      min-height: 68px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    .run-box {
+      background: var(--ink);
+      color: #FAFAFA;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      margin: 18px 0;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .file-grid, .sim-steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">City General Clinic · <span>Capstone Guide</span></div>
+      <div class="meta-pill">gpt-6-luna · OpenRouter Free · LangChain v1</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#overview">1. Architecture map</a></li>
+        <li><a href="#files">2. Every file's job</a></li>
+        <li><a href="#walkthrough">3. End-to-end trace (Interactive)</a></li>
+        <li><a href="#concepts">4. Concepts checklist</a></li>
+        <li><a href="#run">5. How to run &amp; extend</a></li>
+      </ul>
+      <div class="toc-meta">
+        Folder: clinic_triage_agent/<br />
+        Files: 6 Python modules<br />
+        Pattern: Modular production<br />
+        Domain: Healthcare
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Project Blueprint · LangChain v1</div>
+      <h1>How our <em>modular</em> clinic triage agent works</h1>
+      <p class="lead">
+        Instead of dumping everything into one giant script, this project splits the system into <strong>6 focused files</strong> — mirroring how real healthcare AI teams separate configuration, data, tools, schemas, agent assembly, and execution.
+      </p>
+
+      <section id="overview">
+        <h2>1. How the 6 files connect</h2>
+        <div class="diagram-box">
+          <div class="diagram-caption">Module Dependency Graph · Input → Orchestration → Data</div>
+          <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dependency diagram of the 6 Python files in clinic_triage_agent">
+            <rect x="20" y="75" width="135" height="60" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.3"/>
+            <text x="87" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#141413">main.py</text>
+            <text x="87" y="119" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">Entry Point</text>
+
+            <line x1="155" y1="90" x2="230" y2="48" stroke="#141413" stroke-width="1.2"/>
+            <line x1="155" y1="115" x2="230" y2="115" stroke="#C2410C" stroke-width="1.5"/>
+
+            <rect x="232" y="18" width="160" height="58" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="312" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#141413">config.py</text>
+            <text x="312" y="61" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">gpt-6-luna / Free Model</text>
+
+            <rect x="232" y="92" width="160" height="72" rx="6" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
+            <text x="312" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#C2410C">agent.py</text>
+            <text x="312" y="140" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#141413">create_agent + Middleware</text>
+            <text x="312" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#57534E">Memory + HITL Gate</text>
+
+            <line x1="392" y1="114" x2="452" y2="62" stroke="#141413" stroke-width="1.2"/>
+            <line x1="392" y1="134" x2="452" y2="146" stroke="#141413" stroke-width="1.2"/>
+
+            <rect x="454" y="30" width="140" height="58" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="524" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#141413">schemas.py</text>
+            <text x="524" y="73" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">TriageDecision JSON</text>
+
+            <rect x="454" y="116" width="140" height="58" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="524" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#141413">tools.py</text>
+            <text x="524" y="159" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">3 @tool Functions</text>
+
+            <line x1="594" y1="145" x2="624" y2="145" stroke="#141413" stroke-width="1.2"/>
+
+            <rect x="626" y="116" width="120" height="58" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="686" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#141413">mock_db.py</text>
+            <text x="686" y="159" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#57534E">Beds &amp; Allergies</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="files">
+        <h2>2. What job each file owns</h2>
+        <div class="file-grid">
+          <div class="file-card">
+            <div class="file-role">Settings &amp; Model</div>
+            <div class="file-name">config.py</div>
+            <p>Loads <code>.env</code>, stores thresholds (summary trigger, concurrency), and initializes <code>openai:gpt-6-luna</code> or the free OpenRouter model via <code>init_chat_model</code>.</p>
+          </div>
+          <div class="file-card">
+            <div class="file-role">Data Contract</div>
+            <div class="file-name">schemas.py</div>
+            <p>Defines the Pydantic <code>TriageDecision</code> schema so every final output is validated JSON ready for an EHR database.</p>
+          </div>
+          <div class="file-card">
+            <div class="file-role">Storage Layer</div>
+            <div class="file-name">mock_db.py</div>
+            <p>Holds in-memory ward beds and patient allergies. In production, this is the only file you swap for Postgres or a hospital API.</p>
+          </div>
+          <div class="file-card">
+            <div class="file-role">Capabilities</div>
+            <div class="file-name">tools.py</div>
+            <p>Exposes <code>check_ward_beds</code>, <code>check_allergies</code> (read-only), and <code>assign_patient_bed</code> (write action) with clear docstrings.</p>
+          </div>
+          <div class="file-card accent">
+            <div class="file-role">Brain + Guardrails</div>
+            <div class="file-name">agent.py</div>
+            <p>Compiles <code>create_agent</code> with the model, tools, system prompt, <code>TriageDecision</code> format, <code>InMemorySaver</code>, summarization, and HITL pause gate.</p>
+          </div>
+          <div class="file-card">
+            <div class="file-role">Runtime Runner</div>
+            <div class="file-name">main.py</div>
+            <p>Prints <code>model.profile</code>, runs <code>.batch()</code> and <code>.stream()</code> demos, invokes the agent, handles your <code>approve</code>/<code>reject</code> input, and logs tokens.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="walkthrough">
+        <h2>3. Interactive trace: One patient from start to finish</h2>
+        <p>Click <strong>Next Step →</strong> to watch Asha Patel's request move across the 6 files.</p>
+
+        <div class="sim">
+          <div class="sim-head">
+            <strong style="font-family: var(--font-mono); font-size: 12px;">EXECUTION TRACE · Asha Patel (102.4°F Fever)</strong>
+            <div>
+              <button class="btn" id="reset" type="button">Reset</button>
+              <button class="btn primary" id="next" type="button">Next Step →</button>
+            </div>
+          </div>
+          <div class="sim-steps">
+            <div class="sim-node" data-i="0"><strong>1. config.py</strong>Init model</div>
+            <div class="sim-node" data-i="1"><strong>2. main.py</strong>Batch &amp; Stream</div>
+            <div class="sim-node" data-i="2"><strong>3. tools.py</strong>Read DB</div>
+            <div class="sim-node" data-i="3"><strong>4. agent.py</strong>HITL Pause</div>
+            <div class="sim-node" data-i="4"><strong>5. schemas.py</strong>Final JSON</div>
+          </div>
+          <div class="sim-log" id="log">
+            Click <strong>Next Step →</strong> to trace the execution across files.
+          </div>
+        </div>
+      </section>
+
+      <section id="concepts">
+        <h2>4. All 5 LangChain guide concepts mapped</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Guide Part</th>
+              <th>Concept</th>
+              <th>Where It Lives</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td><code>create_agent</code> + ReAct loop</td><td><code>agent.py</code></td></tr>
+            <tr><td>02</td><td><code>init_chat_model</code>, <code>model.profile</code>, <code>.batch()</code>, <code>.stream()</code></td><td><code>config.py</code> &amp; <code>main.py</code></td></tr>
+            <tr><td>03</td><td><code>@tool</code> docstrings, 4 message roles, <code>usage_metadata</code></td><td><code>tools.py</code> &amp; <code>main.py</code></td></tr>
+            <tr><td>04</td><td>Pydantic <code>response_format</code> &amp; <code>InMemorySaver</code> (<code>thread_id</code>)</td><td><code>schemas.py</code> &amp; <code>agent.py</code></td></tr>
+            <tr><td>05</td><td><code>SummarizationMiddleware</code> &amp; <code>HumanInTheLoopMiddleware</code></td><td><code>agent.py</code> &amp; <code>main.py</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="run">
+        <h2>5. Run it from the terminal</h2>
+        <div class="run-box">uv run python Langchain/clinic_triage_agent/main.py</div>
+        <p style="font-size: 14px; color: var(--muted);">
+          When the agent reaches <code>assign_patient_bed</code>, it freezes safely until you type <code>approve</code> or <code>reject</code>.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const trace = [
+      'config.py reads .env and returns openai:gpt-6-luna (or free OpenRouter model). main.py prints model.profile.',
+      'main.py runs .batch() on 3 waiting-room notes in parallel (max_concurrency=3), then streams a nurse shift reminder via .stream().',
+      'agent.py calls check_allergies("Asha Patel") and check_ward_beds("Pediatrics") inside tools.py → reads mock_db.py ("penicillin", beds P-101 & P-104).',
+      'Agent tries to call assign_patient_bed("Asha Patel", "Pediatrics", "P-101"). HumanInTheLoopMiddleware freezes state (__interrupt__) until you type approve or reject.',
+      'After Command(resume=...), agent.py returns a validated TriageDecision object (schemas.py) and main.py prints token usage_metadata.'
+    ];
+    let idx = -1;
+    const nodes = document.querySelectorAll('.sim-node');
+    const log = document.getElementById('log');
+
+    function show(i) {
+      nodes.forEach((n, k) => n.classList.toggle('active', k === i));
+      log.textContent = i < 0 ? 'Click Next Step → to trace the execution across files.' : trace[i];
+    }
+
+    document.getElementById('next').addEventListener('click', () => {
+      idx = (idx + 1) % trace.length;
+      show(idx);
+    });
+    document.getElementById('reset').addEventListener('click', () => {
+      idx = -1;
+      show(idx);
+    });
+  </script>
+</body>
+</html>

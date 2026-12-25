@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · Models, Streaming &amp; Batching — LangChain Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --muted: #57534E;
+      --accent: #C2410C;
+      --accent-soft: #FFF7ED;
+      --border: rgba(20, 20, 19, 0.12);
+      --border-strong: rgba(20, 20, 19, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; }
+    a { color: inherit; text-decoration: none; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 20; }
+    .masthead-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 12px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1180px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 230px minmax(0, 820px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 24px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.8rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 68ch; margin-bottom: 40px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-kicker { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+    .card.highlight .card-kicker { color: var(--accent); font-weight: 600; }
+    .card h3 { font-size: 16px; margin-bottom: 6px; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 16px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    /* Interactive Demo */
+    .demo { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .demo-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .btn { font-family: var(--font-mono); font-size: 12px; padding: 7px 14px; border-radius: 4px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+    .btn:hover { background: var(--ink); color: var(--surface); }
+    .btn.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .console { border: 1px solid var(--border); border-radius: 4px; background: var(--bg); padding: 14px; min-height: 110px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; }
+    .console-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; display: block; }
+
+    /* Bar visual for batching */
+    .bar-row { display: grid; grid-template-columns: 110px 1fr 70px; gap: 12px; align-items: center; margin: 10px 0; font-family: var(--font-mono); font-size: 12px; }
+    .bar-track { height: 14px; background: #EBEAE6; border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--ink); }
+    .bar-fill.accent { background: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--bg); }
+
+    .prompt-box { background: var(--ink); color: #FAFAFA; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 18px 0; }
+    .prompt-box .label { color: #FDBA74; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: block; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3, .demo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangChain <span>Mastery</span> · 02 / 05</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_and_agents.html">01 Agents</a>
+        <a href="02_models_streaming_batching.html" class="active">02 Models</a>
+        <a href="03_tools_and_messages.html">03 Tools &amp; Messages</a>
+        <a href="04_structured_output_and_memory.html">04 Schema &amp; Memory</a>
+        <a href="05_middleware_hitl_and_system_map.html">05 Middleware &amp; Map</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#adapter">1. One plug, many engines</a></li>
+        <li><a href="#story">2. Telehealth &amp; exam grader</a></li>
+        <li><a href="#profile">3. Checking model.profile</a></li>
+        <li><a href="#stream">4. Invoke vs. Stream (Live)</a></li>
+        <li><a href="#batch">5. Parallel batching</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Focus: Provider Flexibility<br />
+        Domain: Education &amp; Telehealth<br />
+        Concepts: init_chat_model, stream, batch
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Part 02 · Model Layer</div>
+      <h1>Swapping <em>engines</em> without rebuilding the hospital</h1>
+      <p class="lead">
+        Never lock your healthcare or education product to a single AI vendor. LangChain puts a universal socket in front of OpenAI, Google Gemini, Groq, and OpenRouter — and gives you two execution modes that transform speed: <strong>streaming</strong> and <strong>batching</strong>.
+      </p>
+
+      <section id="adapter">
+        <h2>1. Why <code>init_chat_model</code> matters</h2>
+        <p>
+          Every AI provider speaks a slightly different dialect. Without LangChain, switching from GPT to Gemini or Claude means rewriting your API calls across the whole app.
+        </p>
+        <p>
+          With <strong><code>init_chat_model</code></strong>, your system talks to one standard contract. Changing the model string is like swapping a battery pack — the rest of your agent keeps running untouched.
+        </p>
+
+        <div class="diagram-box">
+          <div class="diagram-caption">Architecture · Provider-Agnostic Socket</div>
+          <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Universal LangChain model adapter connecting to multiple AI providers">
+            <rect x="14" y="45" width="160" height="65" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.2"/>
+            <text x="94" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#57534E">YOUR SYSTEM</text>
+            <text x="94" y="92" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600" fill="#141413">Education / Clinic App</text>
+
+            <line x1="174" y1="78" x2="232" y2="78" stroke="#141413" stroke-width="1.4"/>
+            <polygon points="232,73 242,78 232,83" fill="#141413"/>
+
+            <rect x="244" y="34" width="190" height="88" rx="6" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.5"/>
+            <text x="339" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#C2410C">init_chat_model()</text>
+            <text x="339" y="88" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#141413">One interface:</text>
+            <text x="339" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#57534E">.invoke · .stream · .batch</text>
+
+            <line x1="434" y1="56" x2="508" y2="30" stroke="#141413" stroke-width="1.1"/>
+            <line x1="434" y1="78" x2="508" y2="78" stroke="#141413" stroke-width="1.1"/>
+            <line x1="434" y1="100" x2="508" y2="126" stroke="#141413" stroke-width="1.1"/>
+
+            <rect x="510" y="10" width="234" height="36" rx="4" fill="#FFFFFF" stroke="#141413" stroke-width="1"/>
+            <text x="627" y="33" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#141413">OpenAI · GPT family</text>
+
+            <rect x="510" y="60" width="234" height="36" rx="4" fill="#FFFFFF" stroke="#141413" stroke-width="1"/>
+            <text x="627" y="83" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#141413">Google Gemini · Fast &amp; Multimodal</text>
+
+            <rect x="510" y="110" width="234" height="36" rx="4" fill="#FFFFFF" stroke="#141413" stroke-width="1"/>
+            <text x="627" y="133" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#141413">OpenRouter / Groq · Multi-model</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="story">
+        <h2>2. Story: One district, two very different jobs</h2>
+        <div class="story">
+          <div class="story-tag">Education Story · District Assessment Office</div>
+          <p>
+            A school district builds an AI writing coach. During live class, 10th-graders ask questions and want instant words appearing on screen — waiting 8 seconds for a blank spinner makes them close the tab. So the live tutor uses <strong><code>.stream()</code></strong>.
+          </p>
+          <p>
+            At 6 PM, teachers upload <strong>500 student essays</strong> for rubric feedback. Nobody is staring at a screen — they want all 500 done before morning. Running them one by one takes 40 minutes. Running them in parallel with <strong><code>.batch()</code></strong> (capped at <code>max_concurrency</code> so you do not trip rate limits) finishes in minutes.
+          </p>
+        </div>
+      </section>
+
+      <section id="profile">
+        <h2>3. Always inspect <code>model.profile</code> before choosing</h2>
+        <p>Not every model can call tools or accept images. Before assigning a model to a clinical or classroom task, check its capability card (<code>model.profile</code>):</p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-kicker">Context Window</div>
+            <h3>How much fits?</h3>
+            <p>Can it read a 10-page discharge summary or an entire chapter of a biology textbook in one pass?</p>
+          </div>
+          <div class="card highlight">
+            <div class="card-kicker">Tool &amp; Schema Support</div>
+            <h3>Can it act reliably?</h3>
+            <p>Does it natively support <code>tool_calls</code> and strict structured output (JSON schemas) without breaking?</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker">Modality</div>
+            <h3>Text only or images?</h3>
+            <p>Can it inspect a student's handwritten math photo or only plain text prompts?</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="stream">
+        <h2>4. Interactive comparison: <code>.invoke()</code> vs. <code>.stream()</code></h2>
+        <p>Click <strong>Run Comparison</strong> to feel the difference a patient experiences when asking a telehealth bot how to take their prescribed antibiotic.</p>
+
+        <div class="demo">
+          <div class="demo-bar">
+            <span style="font-family: var(--font-mono); font-size: 12px; font-weight: 600;">PATIENT UX SIMULATOR</span>
+            <button class="btn primary" id="run-stream" type="button">Run Comparison</button>
+          </div>
+          <div class="demo-grid">
+            <div class="console">
+              <span class="console-label">.invoke() — waits for full answer</span>
+              <div id="invoke-out">Press "Run Comparison" to test.</div>
+            </div>
+            <div class="console">
+              <span class="console-label">.stream() — prints word by word</span>
+              <div id="stream-out">Press "Run Comparison" to test.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="batch">
+        <h2>5. Parallel throughput with <code>.batch()</code></h2>
+        <p>When grading 500 essays or summarizing 200 clinic visit notes, sequential loops waste time waiting on the network. <code>.batch(prompts, config={"max_concurrency": 5})</code> fires multiple requests at once while respecting provider rate limits.</p>
+
+        <div class="diagram-box">
+          <div class="diagram-caption">Conceptual Runtime · 500 Independent Summaries</div>
+          <div class="bar-row">
+            <span>Sequential</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 100%;"></div></div>
+            <span>~40 min</span>
+          </div>
+          <div class="bar-row">
+            <span>.batch(5)</span>
+            <div class="bar-track"><div class="bar-fill accent" style="width: 24%;"></div></div>
+            <span>~8 min</span>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>When to use</th>
+              <th>Typical Healthcare / Education Job</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>.invoke()</code></td>
+              <td>Single background step</td>
+              <td>Extract allergies from one intake note into a database</td>
+            </tr>
+            <tr>
+              <td><code>.stream()</code></td>
+              <td>Human is watching the screen</td>
+              <td>Live student tutor or patient Q&amp;A assistant</td>
+            </tr>
+            <tr>
+              <td><code>.batch()</code></td>
+              <td>Many independent items at once</td>
+              <td>End-of-day grading for 500 short-answer quizzes</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="prompt">
+        <h2>6. Template: Directing a coding agent for models</h2>
+        <div class="prompt-box">
+          <span class="label">Copyable System Brief</span>
+          Set up a model layer using LangChain v1's <code>init_chat_model</code>.<br />
+          - Primary model: OpenAI (or OpenRouter) loaded from <code>.env</code> secrets.<br />
+          - Print <code>model.profile</code> at startup so I can verify tool calling and context limits.<br />
+          - For the user-facing tutor chat, use <code>.stream()</code>.<br />
+          - For the nightly assignment grader, use <code>.batch()</code> with <code>max_concurrency: 5</code>.
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="01_foundations_and_agents.html">← 01 · Foundations &amp; Agents</a>
+        <a href="03_tools_and_messages.html">Next: 03 · Tools &amp; Messages →</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const sampleText = "Take one capsule every 12 hours with a full glass of water. Finish the entire 7-day course even if you feel better after day 3.";
+    let timers = [];
+
+    document.getElementById('run-stream').addEventListener('click', () => {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+      const inv = document.getElementById('invoke-out');
+      const str = document.getElementById('stream-out');
+      inv.textContent = "Waiting for model...";
+      str.textContent = "";
+
+      const words = sampleText.split(" ");
+      words.forEach((w, i) => {
+        timers.push(setTimeout(() => {
+          str.textContent += (i === 0 ? "" : " ") + w;
+        }, i * 110));
+      });
+
+      timers.push(setTimeout(() => {
+        inv.textContent = sampleText;
+      }, words.length * 110));
+    });
+  </script>
+</body>
+</html>
