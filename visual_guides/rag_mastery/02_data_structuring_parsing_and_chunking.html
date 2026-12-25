@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · Data Structuring, Parsing, Tables &amp; Chunking — RAG Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --surface: #FFFFFF;
+      --canvas: #F1EFE9;
+      --ink: #161614;
+      --muted: #55544E;
+      --accent: #881337;
+      --accent-dark: #650D29;
+      --accent-soft: #FFF1F2;
+      --border: rgba(22, 22, 20, 0.12);
+      --border-strong: rgba(22, 22, 20, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    /* Interactive Chunking Lab */
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
+    .lab-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--canvas); }
+    .lab-tab { font-family: var(--font-mono); font-size: 11.5px; padding: 10px 13px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .lab-body { padding: 22px; }
+    .chunk-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .chunk-item { border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); padding: 12px 14px; background: var(--bg); border-radius: 4px; font-family: var(--font-mono); font-size: 12px; white-space: pre-wrap; }
+    .chunk-item.bad { border-left-color: var(--ink); border-style: dashed; }
+    .chunk-meta { font-size: 10.5px; color: var(--accent); font-weight: 600; margin-bottom: 4px; display: block; text-transform: uppercase; }
+    .chunk-note { font-size: 14px; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .prompt-box { background: var(--ink); color: #F9F8F5; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #FDA4AF; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(249,248,245,0.35); background: transparent; color: #F9F8F5; border-radius: 3px; cursor: pointer; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">RAG <span>Mastery</span> · 02 / 09</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_rag_foundations_and_dual_pipeline.html">01 Foundations</a>
+        <a href="02_data_structuring_parsing_and_chunking.html" class="active">02 Parsing &amp; Chunking</a>
+        <a href="03_embeddings_geometry_and_vector_visualization.html">03 Embeddings &amp; UMAP</a>
+        <a href="04_vector_databases_and_ann_indexing.html">04 Vector DBs &amp; HNSW</a>
+        <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">05 Hybrid &amp; Rerank</a>
+        <a href="06_agentic_crag_self_rag_and_graphrag.html">06 Agentic &amp; GraphRAG</a>
+        <a href="07_rag_evaluation_ragas_trulens_and_cicd.html">07 Evaluation</a>
+        <a href="08_production_rag_blueprint_and_agent_prompts.html">08 Blueprint</a>
+        <a href="09_rag_mastery_quiz_and_cheatsheet.html">09 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. The scrambled dosage PDF</a></li>
+        <li><a href="#doc">2. Document &amp; metadata schema</a></li>
+        <li><a href="#parsing">3. Parsing ladder &amp; ColPali</a></li>
+        <li><a href="#tables">4. How not to destroy tables</a></li>
+        <li><a href="#chunking">5. Interactive Chunking Lab</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Domains: Clinical Dosing PDFs &amp; Textbooks<br />
+        Covers: Document structure, ACL metadata, PyMuPDF vs Marker/LlamaParse/Unstructured, ColPali Vision RAG, Table Header Propagation, Recursive/Semantic/Parent-Child chunking
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume III · Guide 02 · Data Structuring &amp; Ingestion</div>
+        <h1>Garbage parsing creates <em>confident hallucinations</em></h1>
+        <p class="lead">
+          No reranker, prompt trick, or frontier LLM can rescue a PDF whose columns were read sideways or a table whose
+          column headers were sliced off. Great RAG starts by treating documents as <strong>structured artifacts</strong>,
+          not blobs of raw text.
+        </p>
+
+        <section id="story">
+          <h2>1. The scrambled dosage table story</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Pediatric Formulary PDF</div>
+            <p>
+              A naive text scraper reads a two-column pediatric drug PDF left-to-right across the page gutter. Row 1 becomes:
+              <em>"Amoxicillin 40 mg/kg/day | Contraindicated in..."</em> fused directly with the adjacent column about <em>Ibuprofen</em>.
+              Then a fixed 500-character splitter slices the dosage table right in half, leaving Chunk #14 containing nothing but:
+              <code>"18 kg | 360 mg | BID"</code> — with no drug name and no header!
+            </p>
+            <p>
+              When a parent or nurse queries later, the vector DB pulls Chunk #14 confidently — and answers with the wrong drug.
+              Data structuring exists to prevent that class of silent disaster.
+            </p>
+          </div>
+        </section>
+
+        <section id="doc">
+          <h2>2. The universal <code>Document</code> structure &amp; metadata</h2>
+          <p>
+            Before chunking or embedding, every loader (PDF, HTML, SQL, Excel, CSV) normalizes data into one simple pair:
+            <strong><code>page_content</code></strong> (the clean text/Markdown) + <strong><code>metadata</code></strong> (structured tags for filtering &amp; citations).
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Metadata Key</th>
+                <th>Example (Healthcare / Education)</th>
+                <th>Why it matters at query time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>source_file</code> &amp; <code>page</code></td><td><code>sepsis_sop_v4.pdf</code>, page <code>12</code></td><td>Clickable citations and human verification.</td></tr>
+              <tr><td><code>heading_path</code></td><td><code>Antibiotics &gt; Pediatric &gt; Renal</code></td><td>Keeps section identity attached to every fragment.</td></tr>
+              <tr><td><code>effective_date</code> / <code>version</code></td><td><code>2026-11-01</code>, <code>v4</code></td><td>Filter out superseded 2023 protocols automatically.</td></tr>
+              <tr><td><code>acl_roles</code> / <code>dept</code></td><td><code>["md","rn"]</code>, <code>"cardiology"</code></td><td>Security boundary — prevents student/patient leakage of admin docs.</td></tr>
+              <tr><td><code>content_type</code></td><td><code>"table" | "prose" | "chart_caption"</code></td><td>Route table questions to table chunks, policy questions to prose.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="parsing">
+          <h2>3. The Parsing Ladder: from raw scrape to Vision RAG (ColPali)</h2>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-tag">Tier 1 · Text Extractors</div>
+              <h3><code>PyPDF</code> / <code>PyMuPDF</code></h3>
+              <p>Fast, free, zero GPU. Works on clean single-column digital PDFs and transcripts. Struggles on scanned pages, multi-column layouts, complex tables, and embedded charts.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Tier 2 · Layout-Aware Parsers</div>
+              <h3><code>Marker</code> · <code>Unstructured</code> · <code>LlamaParse</code></h3>
+              <p>Vision/ML layout models detect reading order, drop running headers/footers, preserve <code># H1 / ## H2</code> trees, and serialize tables into clean Markdown or HTML.</p>
+            </div>
+            <div class="card highlight">
+              <div class="card-tag">Tier 3 · Vision-Native RAG</div>
+              <h3><code>ColPali</code> (Late Interaction)</h3>
+              <p>Skips fragile OCR entirely! Feeds raw <strong>page images</strong> into a Vision-Language Model that outputs multi-vector patch embeddings. Matches query tokens directly to charts, ECGs, formulas, and messy scans as a human sees them.</p>
+            </div>
+          </div>
+          <p>
+            <strong>Rule of thumb:</strong> Use Tier 1 for plain text/code; Tier 2 for 90% of enterprise PDFs and textbooks;
+            Tier 3 (<strong>ColPali</strong>) when diagrams, anatomical charts, handwritten scans, or dense financial/clinical slide decks carry meaning that text extraction destroys.
+          </p>
+        </section>
+
+        <section id="tables">
+          <h2>4. How to structure tables without losing meaning</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-tag">Pattern A · Serialize + Repeat Headers</div>
+              <h3>Markdown/HTML + Header Propagation</h3>
+              <p>Never flatten a table into prose. Convert to clean Markdown or HTML tables. If a 90-row lab-range table must split across chunks, <strong>repeat the header row and units</strong> at the top of every fragment so no row is orphaned.</p>
+            </div>
+            <div class="card highlight">
+              <div class="card-tag">Pattern B · Dual Representation</div>
+              <h3>Summary for Search · Raw Table for Reasoning</h3>
+              <p>Store an LLM-generated natural-language summary (<em>"Pediatric amoxicillin weight bands 5–40 kg with max daily caps"</em>) as the <strong>indexed vector</strong>, and link it to the exact raw Markdown/JSON table fed into the LLM prompt.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="chunking">
+          <h2>5. Interactive Chunking Lab: 5 strategies on one clinical doc</h2>
+          <p>
+            Notice how the exact same guideline splits completely differently under each strategy — especially the industry-standard
+            <strong>Parent-Child Dual-Store</strong> pattern that solves the precision-vs-context trade-off.
+          </p>
+          <div class="lab">
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-c="fixed">1. Fixed 250-char</button>
+              <button class="lab-tab" data-c="recursive">2. Recursive + Overlap</button>
+              <button class="lab-tab" data-c="header">3. Markdown Header-Aware</button>
+              <button class="lab-tab" data-c="semantic">4. Semantic (Topic Shift)</button>
+              <button class="lab-tab" data-c="parent">5. Parent-Child (Best)</button>
+            </div>
+            <div class="lab-body">
+              <div class="chunk-list" id="chunkList"></div>
+              <div class="chunk-note" id="chunkNote"></div>
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-caption">Architecture · Parent-Child (Hierarchical) Dual-Store — Solving Precision vs Context</div>
+            <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Parent-Child chunking dual-store diagram">
+              <rect x="18" y="20" width="220" height="114" rx="5" fill="#F1EFE9" stroke="#161614" stroke-width="1.4"/>
+              <text x="128" y="42" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#161614">PARENT CHUNK (1,500 tok)</text>
+              <rect x="34" y="54" width="188" height="22" rx="3" fill="#FFF1F2" stroke="#881337"/>
+              <text x="128" y="69" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#881337">child_1 (200 tok) · id=P7</text>
+              <rect x="34" y="80" width="188" height="22" rx="3" fill="#FFFFFF" stroke="rgba(22,22,20,0.3)"/>
+              <text x="128" y="95" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#55544E">child_2 (200 tok) · id=P7</text>
+              <rect x="34" y="106" width="188" height="22" rx="3" fill="#FFFFFF" stroke="rgba(22,22,20,0.3)"/>
+              <text x="128" y="121" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#55544E">child_3 (200 tok) · id=P7</text>
+
+              <line x1="238" y1="65" x2="310" y2="54" stroke="#881337" stroke-width="1.6"/>
+              <text x="274" y="48" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#881337">embed small</text>
+              <rect x="310" y="28" width="190" height="50" rx="5" fill="#881337"/>
+              <text x="405" y="50" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">Vector DB (Child Index)</text>
+              <text x="405" y="66" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#FECDD3">Sharp semantic match!</text>
+
+              <line x1="238" y1="108" x2="310" y2="112" stroke="#161614" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <rect x="310" y="90" width="190" height="46" rx="5" fill="#FFFFFF" stroke="#161614" stroke-width="1.4"/>
+              <text x="405" y="112" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#161614">Doc Store (Parent P7)</text>
+              <text x="405" y="127" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">Postgres / SQLite / Redis</text>
+
+              <path d="M 500 54 L 545 54 L 545 112 L 500 112" fill="none" stroke="#881337" stroke-width="1.4"/>
+              <line x1="545" y1="84" x2="594" y2="84" stroke="#881337" stroke-width="2"/>
+              <polygon points="594,79 604,84 594,89" fill="#881337"/>
+              <rect x="604" y="54" width="138" height="60" rx="5" fill="#161614"/>
+              <text x="673" y="80" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">LLM Prompt</text>
+              <text x="673" y="97" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#FDA4AF">Gets FULL Parent P7</text>
+            </svg>
+          </div>
+        </section>
+
+        <section id="prompt">
+          <h2>6. Coding agent brief</h2>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · Layout-Aware Ingestion + Parent-Child Chunking</span><button class="copy-btn" data-copy="p2">Copy brief</button></div><span id="p2">Build a production ingestion pipeline for clinical guideline PDFs and university course textbooks.
+
+1. Parsing: Use layout-aware parsing (Marker / Unstructured / LlamaParse) outputting clean Markdown preserving headings (#, ##, ###) and tables.
+2. Table Protection: Convert tables to Markdown; if split, repeat header rows + units on every fragment. Also store a 1-sentence summary per table for dense search.
+3. Metadata Enrichment: Attach source_file, page, heading_path, content_type ("prose" | "table"), effective_date, and acl_role to every chunk.
+4. Chunking: Implement Parent-Child Dual-Store:
+   - Parent chunks (~1,200 tokens) stored in SQLite/Postgres doc store by parent_id.
+   - Child chunks (~220 tokens) prepended with heading_path and embedded in the Vector DB pointing to parent_id.
+5. Verify: Query a single row inside a dosing table and confirm the retriever returns the FULL parent section + intact table headers.</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="01_rag_foundations_and_dual_pipeline.html">← Prev: 01 Foundations</a>
+          <a href="03_embeddings_geometry_and_vector_visualization.html">Next: 03 Embeddings &amp; UMAP →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const chunkViews = {
+      fixed: {
+        items: [
+          { bad: true, meta: "Chunk 1 (cuts mid-sentence!)", text: "## Pediatric Asthma\nAdminister albuterol via MDI with spacer. Repeat every 20 minutes for the fir" },
+          { bad: true, meta: "Chunk 2 (loses heading + drug name!)", text: "st hour if distress persists.\n| Weight | Dose |\n| <15 kg | 2.5 mg |\n| >15 kg | 5.0 " },
+          { bad: true, meta: "Chunk 3 (orphaned table cell!)", text: "mg |\n\n## Adult Dosing\nFor acute COPD exacerbation, evaluate oxygen saturation target 88–92%." }
+        ],
+        note: "FAILURE: Fixed character counts slice right through words, tables, and headings — mixing Pediatric Asthma with Adult COPD in the same vector!"
+      },
+      recursive: {
+        items: [
+          { bad: false, meta: "Chunk 1 (splits on \\n\\n then \\n, 200-char overlap)", text: "## Pediatric Asthma\nAdminister albuterol via MDI with spacer. Repeat every 20 minutes for the first hour if distress persists." },
+          { bad: true, meta: "Chunk 2 (still drops parent heading above table!)", text: "| Weight | Dose |\n| <15 kg | 2.5 mg |\n| >15 kg | 5.0 mg |" },
+          { bad: false, meta: "Chunk 3 (clean paragraph boundary)", text: "## Adult Dosing\nFor acute COPD exacerbation, evaluate oxygen saturation target 88–92%." }
+        ],
+        note: "BETTER: Respects paragraph and sentence boundaries (`\\n\\n → \\n → . → space`) and adds overlap so sentences aren't cut mid-thought. Still loses section identity above isolated tables."
+      },
+      header: {
+        items: [
+          { bad: false, meta: "Chunk 1 · metadata.heading_path = 'Asthma > Pediatric'", text: "[Asthma > Pediatric]\nAdminister albuterol via MDI with spacer. Repeat every 20 minutes for the first hour if distress persists.\n| Weight | Dose |\n| <15 kg | 2.5 mg |\n| >15 kg | 5.0 mg |" },
+          { bad: false, meta: "Chunk 2 · metadata.heading_path = 'Asthma > Adult'", text: "[Asthma > Adult]\nFor acute COPD exacerbation, evaluate oxygen saturation target 88–92%." }
+        ],
+        note: "STRONG: Prepends the full heading path (`[Asthma > Pediatric]`) directly into the embedded text and keeps prose + table under the same logical boundary."
+      },
+      semantic: {
+        items: [
+          { bad: false, meta: "Topic Cluster A (cosine distance stays low between sentences)", text: "Sentences 1–3 all discuss pediatric bronchodilator dosing & spacer technique → grouped automatically into one chunk." },
+          { bad: false, meta: "Topic Shift Detected! (distance spike > threshold)", text: "Sentence 4 shifts sharply to adult oxygen targets in COPD → forces a clean semantic boundary without guessing character counts." }
+        ],
+        note: "SMART FOR LONG ESSAYS: Measures embedding jumps between adjacent sentences to split strictly on topic shifts. Costs more at ingestion and needs threshold tuning."
+      },
+      parent: {
+        items: [
+          { bad: false, meta: "Indexed Child Vector #1 (200 tok — razor sharp embedding)", text: "[Asthma > Pediatric > Albuterol Table] | <15 kg: 2.5 mg | >15 kg: 5.0 mg | -> points to parent_id = SEC_04" },
+          { bad: false, meta: "Returned to LLM: Parent SEC_04 (1,200 tok — complete clinical picture)", text: "FULL 'Pediatric Asthma' section including indications, spacer instructions, monitoring rules, red-flag escalation, AND the intact Markdown table." }
+        ],
+        note: "INDUSTRY STANDARD: Small child vectors match queries with surgical precision; full parent documents give the LLM complete reasoning context with zero orphaned fragments."
+      }
+    };
+    function renderChunks(k) {
+      const v = chunkViews[k];
+      document.getElementById("chunkList").innerHTML = v.items.map(i =>
+        `<div class="chunk-item ${i.bad?'bad':''}"><span class="chunk-meta">${i.meta}</span>${i.text}</div>`
+      ).join("");
+      document.getElementById("chunkNote").textContent = v.note;
+    }
+    document.querySelectorAll(".lab-tab").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".lab-tab").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        renderChunks(t.dataset.c);
+      });
+    });
+    renderChunks("fixed");
+
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => btn.textContent = "Copy brief", 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 · Agentic RAG, CRAG, Self-RAG &amp; GraphRAG — RAG Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --surface: #FFFFFF;
+      --canvas: #F1EFE9;
+      --ink: #161614;
+      --muted: #55544E;
+      --accent: #881337;
+      --accent-dark: #650D29;
+      --accent-soft: #FFF1F2;
+      --border: rgba(22, 22, 20, 0.12);
+      --border-strong: rgba(22, 22, 20, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
+    .lab-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--canvas); }
+    .lab-tab { font-family: var(--font-mono); font-size: 12px; padding: 11px 16px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .lab-body { padding: 22px; }
+    .svg-wrap { border: 1px solid var(--border); background: var(--bg); border-radius: 4px; padding: 14px; margin-bottom: 16px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+    .meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 13.5px; }
+    .meta-cell { border: 1px solid var(--border); background: var(--canvas); padding: 12px 14px; border-radius: 4px; }
+    .meta-cell strong { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13.5px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .callout { border: 1px solid var(--ink); border-radius: var(--radius); padding: 18px 20px; background: var(--surface); margin: 24px 0; }
+    .callout-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 6px; }
+    .callout p { font-size: 14.5px; margin-bottom: 0; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">RAG <span>Mastery</span> · 06 / 09</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_rag_foundations_and_dual_pipeline.html">01 Foundations</a>
+        <a href="02_data_structuring_parsing_and_chunking.html">02 Parsing &amp; Chunking</a>
+        <a href="03_embeddings_geometry_and_vector_visualization.html">03 Embeddings &amp; UMAP</a>
+        <a href="04_vector_databases_and_ann_indexing.html">04 Vector DBs &amp; HNSW</a>
+        <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">05 Hybrid &amp; Rerank</a>
+        <a href="06_agentic_crag_self_rag_and_graphrag.html" class="active">06 Agentic &amp; GraphRAG</a>
+        <a href="07_rag_evaluation_ragas_trulens_and_cicd.html">07 Evaluation</a>
+        <a href="08_production_rag_blueprint_and_agent_prompts.html">08 Blueprint</a>
+        <a href="09_rag_mastery_quiz_and_cheatsheet.html">09 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. Where Volume II meets Volume III</a></li>
+        <li><a href="#switcher">2. Interactive 4-architecture lab</a></li>
+        <li><a href="#matrix">3. Decision matrix &amp; costs</a></li>
+        <li><a href="#when">4. Don't over-engineer rule</a></li>
+      </ul>
+      <div class="toc-meta">
+        Bridges LangGraph + RAG:<br />
+        Corrective RAG (CRAG), Self-RAG, Agentic RAG, GraphRAG (global community summaries + local entity hops), Vectorless RAG preview
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume III · Guide 06 · Cyclic &amp; Relational RAG</div>
+        <h1>When a single lookup fails, let <em>LangGraph steer retrieval</em></h1>
+        <p class="lead">
+          Everything you studied in LangGraph — conditional edges, cycles, tool loops, state grading — becomes the brain
+          that turns rigid "retrieve once, hope for the best" RAG into self-correcting, multi-hop reasoning systems.
+        </p>
+
+        <section id="story">
+          <h2>1. The multi-hop question linear RAG cannot answer</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Ward 4 Drug-Safety Audit</div>
+            <p>
+              A chief pharmacist asks: <em>"Which patients on Ward 4 are taking medications that interact with the herbal
+              supplement flagged in last week's FDA bulletin?"</em>
+            </p>
+            <p>
+              No single PDF paragraph holds that answer. It spans <strong>three sources</strong>: last week's live web bulletin,
+              the hospital SQL medication table, and the pharmacology interaction graph. Linear RAG chokes.
+              <strong>Cyclic LangGraph RAG architectures</strong> thrive.
+            </p>
+          </div>
+        </section>
+
+        <section id="switcher">
+          <h2>2. Interactive Architecture Switcher (4 Advanced RAG Patterns)</h2>
+          <div class="lab">
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-a="crag">1. Corrective RAG (CRAG)</button>
+              <button class="lab-tab" data-a="self">2. Self-RAG (Critique Loop)</button>
+              <button class="lab-tab" data-a="agentic">3. Agentic RAG (Tools)</button>
+              <button class="lab-tab" data-a="graph">4. GraphRAG (Knowledge Graph)</button>
+            </div>
+            <div class="lab-body">
+              <div class="svg-wrap" id="archSvg"></div>
+              <div class="meta-grid" id="archMeta"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="matrix">
+          <h2>3. Architecture comparison matrix</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Architecture</th>
+                <th>Multi-Hop</th>
+                <th>Query Latency / Cost</th>
+                <th>Indexing Cost</th>
+                <th>Main Failure Mode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Hybrid + Rerank (Guide 05)</strong></td><td>Low</td><td>Low (0.5–1.5s)</td><td>Low–Mod</td><td>Misses cross-document reasoning</td></tr>
+              <tr><td><strong>Corrective RAG (CRAG)</strong></td><td>Medium</td><td>Medium (+1 grader call)</td><td>Low</td><td>Weak grader discards good docs</td></tr>
+              <tr><td><strong>Self-RAG</strong></td><td>Medium</td><td>High (critique loops)</td><td>Low</td><td>Over-loops on ambiguous queries</td></tr>
+              <tr><td><strong>Agentic RAG</strong></td><td><strong>High</strong></td><td><strong>High</strong> (multiple turns)</td><td>Low</td><td>Infinite loops — enforce <code>max_steps</code>!</td></tr>
+              <tr><td><strong>GraphRAG</strong></td><td><strong>Very High</strong></td><td>Medium–Low at query</td><td><strong>Very High</strong> (LLM triplet extraction)</td><td>Missing entities during ingestion</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="when">
+          <h2>4. The anti-hype rule + what comes next (Vectorless RAG)</h2>
+          <div class="callout">
+            <div class="callout-label">Build ladder — never start at the top!</div>
+            <p>
+              <strong>Start at Hybrid + Rerank (Guide 05).</strong> Only add <strong>CRAG</strong> if dirty/stale docs trigger hallucinations.
+              Only add <strong>Agentic RAG</strong> when queries span SQL + Vector DB + APIs. Only pay for <strong>GraphRAG</strong>
+              when your corpus is deeply relational (drug interactions, curriculum prerequisites, legal contracts) and users ask
+              whole-dataset ("global") questions.
+            </p>
+            <p style="margin-top:8px;">
+              <em>Coming in Volume IV:</em> <strong>Vectorless RAG (PageIndex / Reasoning-based Tree Traversal)</strong> — skipping embeddings
+              entirely for structured policy manuals where table-of-contents reasoning beats vector similarity!
+            </p>
+          </div>
+        </section>
+
+        <div class="pager">
+          <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">← Prev: 05 Hybrid &amp; Rerank</a>
+          <a href="07_rag_evaluation_ragas_trulens_and_cicd.html">Next: 07 RAG Evaluation (RAGAS &amp; TruLens) →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const archs = {
+      crag: {
+        svg: `<svg viewBox="0 0 740 165" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="56" width="110" height="52" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.4"/>
+          <text x="73" y="86" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#161614">Retrieve</text>
+          <line x1="128" y1="82" x2="164" y2="82" stroke="#161614" stroke-width="1.5"/>
+          <polygon points="224,42 284,82 224,122 164,82" fill="#FFF1F2" stroke="#881337" stroke-width="1.6"/>
+          <text x="224" y="79" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#881337">Grade</text>
+          <text x="224" y="93" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#881337">Relevance</text>
+          <path d="M 284 82 L 560 82" fill="none" stroke="#161614" stroke-width="1.5"/>
+          <text x="415" y="73" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#55544E">Correct → keep chunks</text>
+          <path d="M 224 122 L 224 142 L 350 142" fill="none" stroke="#881337" stroke-width="1.6"/>
+          <rect x="350" y="118" width="174" height="40" rx="4" fill="#881337"/>
+          <text x="437" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#fff">Rewrite + Web Search</text>
+          <path d="M 524 138 L 620 138 L 620 108" fill="none" stroke="#881337" stroke-width="1.6"/>
+          <rect x="560" y="56" width="150" height="52" rx="4" fill="#161614"/>
+          <text x="635" y="86" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">Generate (Cited)</text>
+        </svg>`,
+        meta: [
+          ["Core Idea", "Skeptical quality gate right after retrieval: grades chunks Correct, Ambiguous, or Incorrect."],
+          ["LangGraph Pattern", "Retrieve → Grader Node → Conditional Edge (fallback Web/Rewrite if score low) → Generate."],
+          ["Healthcare / Ed Fit", "Best for clinical Q&amp;A where relying on stale internal docs or irrelevant hits is dangerous."],
+          ["Watch-out", "An overly strict grader triggers unnecessary web searches and raises latency."]
+        ]
+      },
+      self: {
+        svg: `<svg viewBox="0 0 740 175" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="60" width="120" height="52" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.4"/>
+          <text x="78" y="90" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600">Retrieve</text>
+          <line x1="138" y1="86" x2="178" y2="86" stroke="#161614" stroke-width="1.5"/>
+          <rect x="178" y="56" width="142" height="60" rx="4" fill="#FFF1F2" stroke="#881337" stroke-width="1.5"/>
+          <text x="249" y="83" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#881337">Draft Answer</text>
+          <text x="249" y="100" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#881337">gpt-6-luna</text>
+          <line x1="320" y1="86" x2="362" y2="86" stroke="#161614" stroke-width="1.5"/>
+          <rect x="362" y="52" width="176" height="68" rx="4" fill="#881337"/>
+          <text x="450" y="80" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">Self-Critique Node</text>
+          <text x="450" y="98" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#FECDD3">Supported? Useful?</text>
+          <path d="M 450 120 L 450 152 L 78 152 L 78 112" fill="none" stroke="#881337" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <text x="264" y="146" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#881337">Hallucinated / Unsupported → rewind &amp; retry!</text>
+          <line x1="538" y1="86" x2="584" y2="86" stroke="#161614" stroke-width="1.5"/>
+          <rect x="584" y="60" width="136" height="52" rx="4" fill="#161614"/>
+          <text x="652" y="90" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">Verified Output</text>
+        </svg>`,
+        meta: [
+          ["Core Idea", "Checks BOTH retrieved context AND its own generated answer using 4 reflection checks (Need Retrieval? Relevant? Supported? Useful?)."],
+          ["LangGraph Pattern", "Draft → Critique Node → conditional rewind back to Rewrite/Retrieve if unsupported."],
+          ["Healthcare / Ed Fit", "High-stakes explanations requiring sentence-level grounding &amp; zero invented citations."],
+          ["Watch-out", "Always cap retry counter (`max_retries=2`) so it exits gracefully instead of looping."]
+        ]
+      },
+      agentic: {
+        svg: `<svg viewBox="0 0 740 180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="26" y="54" width="196" height="72" rx="5" fill="#881337"/>
+          <text x="124" y="84" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#fff">Planner Agent</text>
+          <text x="124" y="104" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#FECDD3">Decides IF &amp; WHICH tool</text>
+          <line x1="222" y1="74" x2="310" y2="40" stroke="#161614" stroke-width="1.5"/>
+          <line x1="222" y1="90" x2="310" y2="90" stroke="#161614" stroke-width="1.5"/>
+          <line x1="222" y1="106" x2="310" y2="140" stroke="#161614" stroke-width="1.5"/>
+          <rect x="310" y="18" width="180" height="40" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+          <text x="400" y="42" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5">Tool 1: Hybrid Vector DB</text>
+          <rect x="310" y="70" width="180" height="40" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+          <text x="400" y="94" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5">Tool 2: Hospital SQL / EHR</text>
+          <rect x="310" y="122" width="180" height="40" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+          <text x="400" y="146" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5">Tool 3: Web / FDA MCP</text>
+          <path d="M 490 38 L 535 38 L 535 170 L 124 170 L 124 126" fill="none" stroke="#881337" stroke-width="1.6"/>
+          <path d="M 490 90 L 535 90" fill="none" stroke="#881337" stroke-width="1.6"/>
+          <path d="M 490 142 L 535 142" fill="none" stroke="#881337" stroke-width="1.6"/>
+          <rect x="576" y="64" width="144" height="52" rx="4" fill="#161614"/>
+          <text x="648" y="94" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">Synthesized Answer</text>
+          <path d="M 124 54 L 124 10 L 648 10 L 648 64" fill="none" stroke="#161614" stroke-width="1.2" stroke-dasharray="4 3"/>
+        </svg>`,
+        meta: [
+          ["Core Idea", "RAG is no longer a fixed pipeline — it becomes a set of tools an autonomous ReAct agent invokes as needed across silos."],
+          ["LangGraph Pattern", "Standard ReAct cycle (`agent → tools → agent`) with loop-limit state guard + MCP servers."],
+          ["Healthcare / Ed Fit", "Ward 4 drug-safety audit combining FDA bulletins + patient SQL table + guideline PDFs."],
+          ["Watch-out", "Highest token cost &amp; latency. Always track `step_count` in State to stop runaway loops."]
+        ]
+      },
+      graph: {
+        svg: `<svg viewBox="0 0 740 165" xmlns="http://www.w3.org/2000/svg">
+          <!-- Mini Knowledge Graph -->
+          <rect x="20" y="18" width="286" height="128" rx="6" fill="#F1EFE9" stroke="#881337" stroke-width="1.4"/>
+          <text x="163" y="38" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="#881337">KNOWLEDGE GRAPH (Entities + Edges)</text>
+          <circle cx="80" cy="86" r="24" fill="#881337"/><text x="80" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#fff">Warfarin</text>
+          <line x1="104" y1="86" x2="152" y2="86" stroke="#161614" stroke-width="1.5"/>
+          <text x="128" y="79" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#55544E">interacts</text>
+          <circle cx="176" cy="86" r="24" fill="#161614"/><text x="176" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#fff">Ginkgo</text>
+          <line x1="196" y1="70" x2="238" y2="62" stroke="#161614" stroke-width="1.3"/>
+          <circle cx="262" cy="64" r="20" fill="#FFFFFF" stroke="#881337" stroke-width="1.6"/><text x="262" y="68" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#881337">Bleed</text>
+          <text x="163" y="132" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">+ Community Summaries for global Qs</text>
+
+          <line x1="306" y1="82" x2="360" y2="82" stroke="#161614" stroke-width="1.6"/>
+          <rect x="360" y="34" width="176" height="96" rx="5" fill="#FFFFFF" stroke="#161614" stroke-width="1.4"/>
+          <text x="448" y="68" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600">Hybrid Retrieval</text>
+          <text x="448" y="88" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#55544E">Graph Hops + Vectors</text>
+          <text x="448" y="106" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#881337">Local OR Global Search</text>
+
+          <line x1="536" y1="82" x2="582" y2="82" stroke="#161614" stroke-width="1.6"/>
+          <rect x="582" y="56" width="138" height="52" rx="4" fill="#161614"/>
+          <text x="651" y="86" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">Connected Answer</text>
+        </svg>`,
+        meta: [
+          ["Core Idea", "Extracts entities + relationships during ingestion and groups them into hierarchical community summaries."],
+          ["Unique Superpower", "Answers GLOBAL corpus questions ('Top 3 recurring safety themes across 2,000 incident reports?') that vector top-K completely misses."],
+          ["Healthcare / Ed Fit", "Drug-interaction networks, patient comorbidity webs, university curriculum prerequisite maps."],
+          ["Watch-out", "Highest upfront indexing cost (LLM runs across every doc to extract triplets)."]
+        ]
+      }
+    };
+
+    function renderArch(k) {
+      const a = archs[k];
+      document.getElementById("archSvg").innerHTML = a.svg;
+      document.getElementById("archMeta").innerHTML = a.meta.map(([h, p]) =>
+        `<div class="meta-cell"><strong>${h}</strong>${p}</div>`
+      ).join("");
+    }
+    document.querySelectorAll(".lab-tab").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".lab-tab").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        renderArch(t.dataset.a);
+      });
+    });
+    renderArch("crag");
+  </script>
+</body>
+</html>

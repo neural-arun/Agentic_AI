@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>09 · RAG Diagnostic Quiz &amp; Ultimate Cheat Sheet — RAG Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --surface: #FFFFFF;
+      --canvas: #F1EFE9;
+      --ink: #161614;
+      --muted: #55544E;
+      --accent: #881337;
+      --accent-dark: #650D29;
+      --accent-soft: #FFF1F2;
+      --border: rgba(22, 22, 20, 0.12);
+      --border-strong: rgba(22, 22, 20, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 48px 24px 96px; }
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.6rem); font-weight: 400; line-height: 1.06; margin-bottom: 14px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 17.5px; color: var(--muted); max-width: 66ch; margin-bottom: 30px; }
+    h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin: 48px 0 14px; padding-top: 28px; border-top: 1px solid var(--border); }
+
+    .score-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 24px; font-family: var(--font-mono); font-size: 12.5px; }
+    .score-bar strong { color: var(--accent); font-size: 15px; }
+    .btn { font-family: var(--font-mono); font-size: 12px; padding: 7px 14px; border-radius: 4px; border: 1px solid var(--ink); background: var(--surface); cursor: pointer; }
+
+    .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px; }
+    .q-meta { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+    .q-text { font-size: 15.5px; font-weight: 600; margin-bottom: 14px; }
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+    .opt { text-align: left; font-family: var(--font-body); font-size: 14px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); color: var(--ink); cursor: pointer; }
+    .opt:hover:not(:disabled) { border-color: var(--accent); }
+    .opt.correct { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 600; }
+    .opt.wrong { background: var(--canvas); border-color: var(--ink); border-style: dashed; color: var(--muted); text-decoration: line-through; }
+    .opt:disabled { cursor: default; }
+    .explain { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); font-size: 13.5px; display: none; }
+    .explain.show { display: block; }
+
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13.5px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">RAG <span>Mastery</span> · 09 / 09</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_rag_foundations_and_dual_pipeline.html">01 Foundations</a>
+        <a href="02_data_structuring_parsing_and_chunking.html">02 Parsing &amp; Chunking</a>
+        <a href="03_embeddings_geometry_and_vector_visualization.html">03 Embeddings &amp; UMAP</a>
+        <a href="04_vector_databases_and_ann_indexing.html">04 Vector DBs &amp; HNSW</a>
+        <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">05 Hybrid &amp; Rerank</a>
+        <a href="06_agentic_crag_self_rag_and_graphrag.html">06 Agentic &amp; GraphRAG</a>
+        <a href="07_rag_evaluation_ragas_trulens_and_cicd.html">07 Evaluation</a>
+        <a href="08_production_rag_blueprint_and_agent_prompts.html">08 Blueprint</a>
+        <a href="09_rag_mastery_quiz_and_cheatsheet.html" class="active">09 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="kicker">Volume III · Guide 09 · Mastery Check</div>
+    <h1>Test your <em>RAG architecture judgment</em></h1>
+    <p class="lead">
+      12 production scenarios across parsing, chunking, UMAP debugging, vector DBs, hybrid RRF, contextual retrieval,
+      ColPali, CRAG/GraphRAG, and RAGAS/TruLens evaluation.
+    </p>
+
+    <div class="score-bar">
+      <div>Answered: <strong id="ansCount">0</strong> / 12 &nbsp;|&nbsp; Score: <strong id="score">0</strong> / 12 &nbsp;|&nbsp; <span id="verdict">Keep going</span></div>
+      <button class="btn" id="resetBtn">Reset quiz</button>
+    </div>
+
+    <div id="quizRoot"></div>
+
+    <h2>One-Page Diagnostic Cheat Sheet: Symptom → Fix</h2>
+    <table>
+      <thead><tr><th style="width:40%;">Symptom in Production</th><th style="width:45%;">Exact Root-Cause Fix</th><th>Guide</th></tr></thead>
+      <tbody>
+        <tr><td>Dosage rows return without drug name or column units</td><td>Layout-aware Markdown parsing + Table Header Propagation + Dual Representation</td><td><a href="02_data_structuring_parsing_and_chunking.html" style="color:var(--accent);text-decoration:underline;">02</a></td></tr>
+        <tr><td>Scanned ECGs/charts/handwritten forms break OCR</td><td>Vision-native late interaction retrieval (<strong>ColPali</strong>)</td><td><a href="02_data_structuring_parsing_and_chunking.html" style="color:var(--accent);text-decoration:underline;">02</a></td></tr>
+        <tr><td>Small chunks match well but lack reasoning context</td><td><strong>Parent-Child Dual-Store</strong> (embed 200-tok child, return 1,200-tok parent)</td><td><a href="02_data_structuring_parsing_and_chunking.html" style="color:var(--accent);text-decoration:underline;">02</a></td></tr>
+        <tr><td>UMAP shows query star RIGHT next to gold doc, yet missed</td><td>Raise HNSW <code>ef_search</code> / IVF <code>nprobe</code> or switch to <strong>pre-filter</strong> ACLs</td><td><a href="03_embeddings_geometry_and_vector_visualization.html" style="color:var(--accent);text-decoration:underline;">03</a> / <a href="04_vector_databases_and_ann_indexing.html" style="color:var(--accent);text-decoration:underline;">04</a></td></tr>
+        <tr><td>Exact ICD-10 / SKU / formula codes missed</td><td><strong>Hybrid Search</strong> (Dense + BM25/SPLADE fused with RRF <code>k=60</code>)</td><td><a href="05_advanced_retrieval_hybrid_contextual_rerank.html" style="color:var(--accent);text-decoration:underline;">05</a></td></tr>
+        <tr><td>Orphaned chunks ("it grew 4%") lose document context</td><td><strong>Contextual Retrieval</strong> (−67% fails w/ hybrid+rerank) or <strong>Late Chunking</strong></td><td><a href="05_advanced_retrieval_hybrid_contextual_rerank.html" style="color:var(--accent);text-decoration:underline;">05</a></td></tr>
+        <tr><td>Good doc buried at rank #14 ignored by LLM</td><td><strong>Cross-Encoder Reranker</strong> (50 → top-5) cures "Lost in the Middle"</td><td><a href="05_advanced_retrieval_hybrid_contextual_rerank.html" style="color:var(--accent);text-decoration:underline;">05</a></td></tr>
+        <tr><td>Whole-corpus / multi-hop relationship question fails</td><td><strong>GraphRAG</strong> (entities + community summaries) or <strong>Agentic RAG</strong></td><td><a href="06_agentic_crag_self_rag_and_graphrag.html" style="color:var(--accent);text-decoration:underline;">06</a></td></tr>
+        <tr><td>Context Relevance LOW, Faithfulness HIGH</td><td>Retrieval bug — fix chunking, UMAP overlap, hybrid, or rerank</td><td><a href="07_rag_evaluation_ragas_trulens_and_cicd.html" style="color:var(--accent);text-decoration:underline;">07</a></td></tr>
+        <tr><td>Context Relevance HIGH, Faithfulness LOW</td><td>Hallucination bug — tighten grounding prompt, lower temp, add Self-RAG check</td><td><a href="07_rag_evaluation_ragas_trulens_and_cicd.html" style="color:var(--accent);text-decoration:underline;">07</a></td></tr>
+      </tbody>
+    </table>
+
+    <div class="pager">
+      <a href="08_production_rag_blueprint_and_agent_prompts.html">← Prev: 08 Production Blueprint</a>
+      <a href="01_rag_foundations_and_dual_pipeline.html">Back to 01 Foundations</a>
+    </div>
+  </main>
+
+  <script>
+    const qs = [
+      { tag:"Q01 · Guide 01 · Architecture Choice", q:"Your clinic has a 25-page static policy handbook that updates once a year and needs exact quotes. Best first engineering choice?",
+        opts:["Train a LoRA fine-tune","Long-context window + Prompt Caching (skip vector DB overhead)","Deploy a 3-node Milvus cluster","Use GraphRAG"], ans:1,
+        why:"Under ~50 pages fits comfortably inside modern context windows with prompt caching — skipping chunking eliminates retrieval errors completely." },
+      { tag:"Q02 · Guide 02 · Chunking", q:"Small 200-token chunks hit exact queries well, but the LLM lacks surrounding warnings when answering. Which pattern fixes this directly?",
+        opts:["Shrink chunks further to 50 tokens","Parent-Child Dual-Store (embed small child, return full parent)","Remove metadata","Turn off cosine similarity"], ans:1,
+        why:"Parent-Child decouples search precision (small child vector) from reasoning context (full parent document injected into the LLM)." },
+      { tag:"Q03 · Guide 02 · Vision RAG", q:"Your textbook corpus is packed with scanned anatomical diagrams, handwritten notes, and dense multi-axis charts where OCR scrambles everything. Best retrieval upgrade?",
+        opts:["Plain PyPDF text extraction","ColPali vision-language late interaction directly on page images","Increase chunk overlap to 800 characters","Switch BM25 off"], ans:1,
+        why:"ColPali treats each page as an image and matches query tokens directly against visual patches — bypassing OCR and broken table parsing." },
+      { tag:"Q04 · Guide 03 · UMAP Debugging", q:"On your 2D UMAP plot, a failing user query star sits RIGHT NEXT to the gold pediatric chunk — yet the DB returned an unrelated billing doc. Most likely cause?",
+        opts:["The embedding model hates medical words","ANN index parameter (low HNSW ef_search / IVF nprobe) or an overly strict filter missed the neighbor","Cosine similarity is broken mathematically","The LLM temperature is too high"], ans:1,
+        why:"When query and gold chunk are geometric neighbors in the embedding space, embeddings worked! Check ANN search recall knobs or ACL filters." },
+      { tag:"Q05 · Guide 03 · Projections", q:"Why do RAG engineers usually prefer UMAP over t-SNE for debugging live failing queries?",
+        opts:["t-SNE only works on images","UMAP scales faster, preserves more global structure, AND lets you project brand-new query vectors into the fitted space","UMAP never uses cosine distance","t-SNE cannot plot clusters"], ans:1,
+        why:"Standard t-SNE distorts inter-cluster distances and cannot trivially transform new unseen query points." },
+      { tag:"Q06 · Guide 04 · ACL Filtering", q:"Only 5% of your hospital docs belong to Pediatrics. When a pediatrician filters to Pediatrics, top-10 returns 0 results. Why?",
+        opts:["Post-filtering ran global top-10 first, then discarded the 10 non-Pediatric matches","Qdrant does not support strings","Missing PDF loader","Temperature too low"], ans:0,
+        why:"Always use pre-filtering (filter-aware HNSW) so access-control rules constrain the search space during traversal." },
+      { tag:"Q07 · Guide 05 · Hybrid Search", q:"Clinicians search exact codes like `ICD-10 E11.65` and dense cosine search keeps missing them. Best fix?",
+        opts:["Increase prompt length","Hybrid Search combining Dense vectors + BM25/SPLADE fused with Reciprocal Rank Fusion (RRF)","Delete metadata","Fine-tune the generator"], ans:1,
+        why:"Dense vectors capture semantics while BM25 catches rare alphanumeric tokens. RRF merges rank lists cleanly without score-scale distortion." },
+      { tag:"Q08 · Guide 05 · Contextual Retrieval", q:"In Anthropic's benchmark, combining Contextual Embeddings + Contextual BM25 + Reranking reduced top-20 retrieval failures by roughly how much?",
+        opts:["~10%","~25%","~67%","~99.9%"], ans:2,
+        why:"Contextual embeddings alone = −35%, + Contextual BM25 = −49%, + Cross-Encoder Reranking = −67% failure reduction!" },
+      { tag:"Q09 · Guide 05 · Late Chunking", q:"What makes Late Chunking fundamentally different from traditional chunking?",
+        opts:["It splits documents alphabetically","It passes the entire document through a long-context embedding model FIRST, then pools token vectors per chunk boundary","It waits until the user clicks a button to chunk","It replaces vectors with SQL rows"], ans:1,
+        why:"Late Chunking keeps full-document cross-attention inside every chunk vector without paying an extra LLM prefix call per chunk." },
+      { tag:"Q10 · Guide 06 · GraphRAG", q:"A hospital director asks: 'What are the top 3 systemic safety themes across 2,000 incident reports?' Which RAG pattern excels here?",
+        opts:["Single-vector top-5 cosine lookup","Fixed 300-char chunking","GraphRAG with hierarchical community summaries","BM25 keyword search alone"], ans:2,
+        why:"Global thematic questions across an entire corpus break top-K vector retrieval; GraphRAG community summaries synthesize themes across the whole graph." },
+      { tag:"Q11 · Guide 07 · RAG Triad", q:"Your eval report shows: Context Relevance = 0.93, Faithfulness = 0.28, Answer Relevance = 0.85. Where is the bug?",
+        opts:["Your PDF parser failed","Your vector DB index is corrupted","Generation hallucination — the LLM ignored the great retrieved chunks and invented/borrowed facts!","Missing BM25"], ans:2,
+        why:"High context relevance proves retrieval worked! Low faithfulness proves the generator made unsupported claims." },
+      { tag:"Q12 · Guide 07 · Metric Requirements", q:"Which core RAGAS metric specifically REQUIRES a human-written ground-truth reference answer to compute?",
+        opts:["Faithfulness","Context Recall","Answer Relevance","Token Latency"], ans:1,
+        why:"To know whether retrieval captured ALL facts needed for a complete answer (Recall), you must compare against what the ground-truth answer requires." }
+    ];
+
+    let ansCount = 0, score = 0;
+    function render() {
+      ansCount = 0; score = 0; updateBar();
+      const root = document.getElementById("quizRoot");
+      root.innerHTML = qs.map((q, qi) => `
+        <div class="q-card" id="qc-${qi}">
+          <div class="q-meta">${q.tag}</div>
+          <div class="q-text">${q.q}</div>
+          <div class="opts">${q.opts.map((o, oi) => `<button class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>
+          <div class="explain" id="ex-${qi}"><strong>Why:</strong> ${q.why}</div>
+        </div>`).join("");
+      root.querySelectorAll(".opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qi = +btn.dataset.q, oi = +btn.dataset.o;
+          const card = document.getElementById(`qc-${qi}`);
+          if (card.dataset.done) return;
+          card.dataset.done = "1"; ansCount++;
+          card.querySelectorAll(".opt").forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === qs[qi].ans) b.classList.add("correct");
+            else if (idx === oi) b.classList.add("wrong");
+          });
+          if (oi === qs[qi].ans) score++;
+          document.getElementById(`ex-${qi}`).classList.add("show");
+          updateBar();
+        });
+      });
+    }
+    function updateBar() {
+      document.getElementById("ansCount").textContent = ansCount;
+      document.getElementById("score").textContent = score;
+      const v = document.getElementById("verdict");
+      v.textContent = ansCount < 12 ? "Keep going" :
+        score >= 10 ? "Ready for Vectorless RAG & Build!" :
+        score >= 7 ? "Solid — skim missed guides" : "Review the cheat sheet & retry";
+    }
+    document.getElementById("resetBtn").addEventListener("click", render);
+    render();
+  </script>
+</body>
+</html>

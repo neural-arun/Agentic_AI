@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 · Embeddings, Geometry &amp; UMAP Visualization — RAG Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --surface: #FFFFFF;
+      --canvas: #F1EFE9;
+      --ink: #161614;
+      --muted: #55544E;
+      --accent: #881337;
+      --accent-dark: #650D29;
+      --accent-soft: #FFF1F2;
+      --border: rgba(22, 22, 20, 0.12);
+      --border-strong: rgba(22, 22, 20, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
+    .lab-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--canvas); }
+    .lab-tab { font-family: var(--font-mono); font-size: 11.5px; padding: 10px 14px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .lab-body { padding: 20px; }
+    .scatter-wrap { border: 1px solid var(--border); background: var(--bg); border-radius: 4px; padding: 12px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .diag-panel { margin-top: 14px; border: 1px solid var(--accent); background: var(--accent-soft); padding: 14px 16px; border-radius: 4px; font-size: 13.5px; }
+    .diag-panel strong { color: var(--accent); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn-s { font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; border: 1px solid var(--border-strong); background: var(--canvas); border-radius: 4px; cursor: pointer; }
+    .btn-s.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .cosine-lab { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: center; }
+    .slider-lbl { font-family: var(--font-mono); font-size: 12px; margin-bottom: 8px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .prompt-box { background: var(--ink); color: #F9F8F5; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #FDA4AF; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(249,248,245,0.35); background: transparent; color: #F9F8F5; border-radius: 3px; cursor: pointer; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3, .cosine-lab { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">RAG <span>Mastery</span> · 03 / 09</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_rag_foundations_and_dual_pipeline.html">01 Foundations</a>
+        <a href="02_data_structuring_parsing_and_chunking.html">02 Parsing &amp; Chunking</a>
+        <a href="03_embeddings_geometry_and_vector_visualization.html" class="active">03 Embeddings &amp; UMAP</a>
+        <a href="04_vector_databases_and_ann_indexing.html">04 Vector DBs &amp; HNSW</a>
+        <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">05 Hybrid &amp; Rerank</a>
+        <a href="06_agentic_crag_self_rag_and_graphrag.html">06 Agentic &amp; GraphRAG</a>
+        <a href="07_rag_evaluation_ragas_trulens_and_cicd.html">07 Evaluation</a>
+        <a href="08_production_rag_blueprint_and_agent_prompts.html">08 Blueprint</a>
+        <a href="09_rag_mastery_quiz_and_cheatsheet.html">09 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. Seeing inside 1,536 dimensions</a></li>
+        <li><a href="#projections">2. PCA vs t-SNE vs UMAP</a></li>
+        <li><a href="#visualizer">3. Interactive Vector Space Debugger</a></li>
+        <li><a href="#cosine">4. Cosine vs Dot vs L2 lab</a></li>
+        <li><a href="#workflow">5. 4-step visual debugging workflow</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Domain: Hospital Corpus Geometry<br />
+        Covers: Dense vectors (384d vs 1536d/3072d), PCA/t-SNE/UMAP trade-offs, 3 visual failure signatures, Cosine normalization, Dot vs L2
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume III · Guide 03 · Embedding Space &amp; Visualization</div>
+        <h1>Debug retrieval with <em>your eyes</em>, not guesswork</h1>
+        <p class="lead">
+          An embedding turns a paragraph into a GPS coordinate inside a 384- to 3,072-dimensional universe where
+          <em>meaning = proximity</em>. When RAG pulls the wrong document, projecting that universe down to 2D reveals
+          the exact geometric bug in seconds.
+        </p>
+
+        <section id="story">
+          <h2>1. Why reading text logs hides the real bug</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Hospital Knowledge Base</div>
+            <p>
+              A nurse searches <em>"inhaler spacer cleaning steps."</em> Your vector database returns a chunk from the
+              <em>Cafeteria Sanitation Policy</em> instead of Pediatrics. Looking at text logs alone, you have no idea
+              whether the embedding model misunderstood the word "cleaning," your chunks smeared two topics together, or
+              your vector index skipped the right cluster.
+            </p>
+            <p>
+              Plot your corpus + failing query onto a 2D <strong>UMAP map</strong>, and the bug jumps off the screen immediately.
+            </p>
+          </div>
+        </section>
+
+        <section id="projections">
+          <h2>2. Dimensionality reduction: PCA vs t-SNE vs UMAP</h2>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-tag">PCA (Linear)</div>
+              <h3>Fast macro bird's-eye view</h3>
+              <p>Projects along axes of max variance. Shows global separation (e.g., Cardiology vs HR), but <strong>squashes nuanced non-linear sub-clusters</strong> on top of each other.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">t-SNE (Non-linear)</div>
+              <h3>Tight local microscope</h3>
+              <p>Great at revealing bleeding/overlapping neighbors. <strong>Two traps:</strong> distances <em>between</em> separate islands are meaningless, and you cannot project brand-new live queries cleanly.</p>
+            </div>
+            <div class="card" style="border-color:var(--accent);background:var(--accent-soft);">
+              <div class="card-tag">UMAP (Recommended)</div>
+              <h3>Best for RAG debugging</h3>
+              <p>Balances local + global structure, scales fast, and <strong>lets you drop new failing query vectors into an already-fitted map</strong> to watch where they land relative to ground-truth chunks!</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="visualizer">
+          <h2>3. Interactive Embedding Space Debugger (UMAP / PCA / t-SNE)</h2>
+          <p>
+            Switch projection lens and inject three real failing queries below. Each circle is a document chunk inside a hospital
+            vector DB (Pediatric Asthma, Billing Rules, Cafeteria/HR). Watch how each failure signature looks completely different:
+          </p>
+          <div class="lab">
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-proj="umap">UMAP (balanced + live query)</button>
+              <button class="lab-tab" data-proj="pca">PCA (squashed linear)</button>
+              <button class="lab-tab" data-proj="tsne">t-SNE (local islands only)</button>
+            </div>
+            <div class="lab-body">
+              <div class="btn-row">
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);align-self:center;">SIMULATE FAILURE:</span>
+                <button class="btn-s active" data-fail="none">Healthy Corpus</button>
+                <button class="btn-s" data-fail="misplaced">A. Misplaced Query</button>
+                <button class="btn-s" data-fail="overlap">B. Dirty/Large Chunks Overlapping</button>
+                <button class="btn-s" data-fail="ann">C. Close Neighbor Missed by Index</button>
+              </div>
+              <div class="scatter-wrap">
+                <svg id="scatterSvg" viewBox="0 0 720 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive embedding projection scatter plot"></svg>
+              </div>
+              <div class="legend">
+                <span>● Filled Crimson (#881337) = Pediatric Asthma</span>
+                <span>○ Open Ink Ring (#161614) = Billing &amp; Admin</span>
+                <span>■ Solid Ink Square = Cafeteria / Sanitation</span>
+                <span>★ Star = Live User Query</span>
+              </div>
+              <div class="diag-panel" id="diagPanel"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="cosine">
+          <h2>4. Interactive Distance Lab: Cosine Similarity vs Dot Product vs L2</h2>
+          <p>
+            Text length should not change meaning. <strong>Cosine similarity</strong> measures the <em>angle θ</em> between
+            two vectors (1.0 = identical direction, 0.0 = unrelated, −1.0 = opposite). When embeddings are <strong>L2-normalized</strong>
+            (unit length = 1), Cosine, Dot Product, and Euclidean (L2) produce the exact same nearest-neighbor ranking.
+          </p>
+          <div class="lab">
+            <div class="lab-body cosine-lab">
+              <svg id="cosSvg" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+                <line x1="30" y1="150" x2="200" y2="150" stroke="rgba(22,22,20,0.2)" stroke-width="1"/>
+                <line x1="30" y1="150" x2="30" y2="20" stroke="rgba(22,22,20,0.2)" stroke-width="1"/>
+                <path d="M 170 150 A 140 140 0 0 0 30 10" fill="none" stroke="rgba(22,22,20,0.12)" stroke-dasharray="4 3"/>
+                <line x1="30" y1="150" x2="170" y2="150" stroke="#161614" stroke-width="2.5"/>
+                <text x="176" y="154" font-family="JetBrains Mono,monospace" font-size="10" fill="#161614">Doc A</text>
+                <line id="vecQ" x1="30" y1="150" x2="150" y2="75" stroke="#881337" stroke-width="2.5"/>
+                <circle id="dotQ" cx="150" cy="75" r="4.5" fill="#881337"/>
+                <text id="lblQ" x="156" y="72" font-family="JetBrains Mono,monospace" font-size="10" fill="#881337" font-weight="600">Query</text>
+              </svg>
+              <div>
+                <div class="slider-lbl">Angle θ between Query &amp; Doc A: <strong id="angVal">25°</strong></div>
+                <input type="range" id="angSlider" min="0" max="180" value="25" />
+                <div style="margin-top:14px;font-family:var(--font-mono);font-size:13px;">
+                  Cosine Similarity cos(θ) = <strong id="cosVal" style="color:var(--accent);">0.906</strong><br/>
+                  Normalized L2 Distance = <strong id="l2Val">0.433</strong>
+                </div>
+                <p style="font-size:13.5px;color:var(--muted);margin-top:10px;margin-bottom:0;" id="cosMeaning"></p>
+                <p style="font-size:12.5px;color:var(--muted);margin-top:8px;margin-bottom:0;">
+                  <strong>Common gotcha:</strong> Using raw L2 distance on <em>unnormalized</em> vectors skews results toward shorter/longer chunks. Always verify your embedding model's normalization flag matches your vector DB metric!
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="workflow">
+          <h2>5. The 4-step visual debugging workflow</h2>
+          <p>Whenever a test query retrieves garbage, run this 5-minute check before rewriting prompts:</p>
+          <ol style="padding-left:22px;max-width:70ch;line-height:1.9;">
+            <li><strong>Isolate</strong> the failing query, the wrong retrieved chunks, and the true gold-standard chunk.</li>
+            <li><strong>Extract</strong> all three sets of dense vectors (384d e.g. <code>all-MiniLM-L6-v2</code> or 1536d/3072d API model).</li>
+            <li><strong>Project</strong> a sample of the corpus + those highlighted points via <strong>UMAP</strong> (with hover labels showing source file &amp; chunk preview).</li>
+            <li><strong>Match the signature</strong> (A = Query Rewrite / better embedder; B = smaller/header-aware chunks; C = raise HNSW <code>ef_search</code> / IVF <code>nprobe</code> or loosen metadata filter).</li>
+          </ol>
+        </section>
+
+        <section id="prompt">
+          <h2>6. Coding agent brief</h2>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · Interactive UMAP Embedding Debugger</span><button class="copy-btn" data-copy="p3">Copy brief</button></div><span id="p3">Build a standalone RAG embedding visualizer notebook/HTML report using UMAP (plus PCA comparison toggle) and Plotly.
+
+Inputs:
+  - Sampled chunk embeddings + metadata (source_file, department, chunk_preview) from our vector DB.
+  - A list of 5 failing user queries + their gold-standard chunk IDs.
+Behavior:
+  - Fit UMAP (cosine metric) on the corpus embeddings and transform the failing query vectors into the SAME 2D space.
+  - Color points by department/source_file; plot failing queries as stars and draw lines connecting each query to both its retrieved top-3 chunks and its gold chunk.
+  - Output an interactive HTML chart (`reports/embedding_debug.html`) with hover text so non-coders can visually spot overlapping chunks or misplaced queries.</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="02_data_structuring_parsing_and_chunking.html">← Prev: 02 Parsing &amp; Chunking</a>
+          <a href="04_vector_databases_and_ann_indexing.html">Next: 04 Vector DBs &amp; HNSW →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    let proj = "umap";
+    let fail = "none";
+
+    const clusters = {
+      umap: {
+        asthma: [[135,105],[155,88],[172,118],[148,136],[125,128],[186,98],[162,146],[138,82],[196,126],[175,78]],
+        billing: [[510,92],[532,76],[554,108],[526,122],[568,86],[546,138],[498,118],[580,116]],
+        clean: [[350,224],[376,210],[392,242],[364,252],[408,224],[334,244],[384,196],[354,270]]
+      },
+      pca: {
+        asthma: [[290,145],[318,130],[342,162],[308,175],[278,158],[355,140],[330,180],[300,122],[365,165],[340,118]],
+        billing: [[410,125],[435,112],[458,140],[425,152],[470,122],[448,162],[398,145],[480,148]],
+        clean: [[332,168],[358,156],[374,185],[345,194],[388,168],[320,186],[366,144],[340,206]]
+      },
+      tsne: {
+        asthma: [[110,85],[124,78],[132,96],[116,104],[102,98],[138,88],[122,112],[112,72],[142,102],[128,68]],
+        billing: [[590,220],[604,212],[612,232],[596,240],[620,218],[606,248],[584,234],[626,238]],
+        clean: [[355,212],[368,204],[376,222],[362,230],[384,214],[348,226],[370,196],[358,238]]
+      }
+    };
+
+    const diagCopy = {
+      none: ["Healthy, separable embedding space", "In UMAP, Pediatric Asthma, Billing, and Sanitation form clean, distinct neighborhoods. Queries about inhalers naturally land near Asthma chunks — high context precision."],
+      misplaced: ["Signature A · Misplaced Query (★ lands inside Sanitation!)", "The nurse typed 'inhaler spacer cleaning steps' — the embedding model weighted 'cleaning' harder than 'inhaler'. FIX: Rewrite/expand query, switch to a biomedical/better embedder, or add Hybrid BM25 + Contextual headers."],
+      overlap: ["Signature B · Overlapping Dirty Chunks (clusters bleed together!)", "Oversized chunks combined Asthma discharge notes WITH cafeteria/admin footers, pulling unrelated clusters onto the same coordinates. FIX: Strip boilerplate headers/footers and shrink to clean header-aware chunks."],
+      ann: ["Signature C · Close Neighbor Missed by Vector Index", "Notice the ★ query sits RIGHT NEXT to the gold Asthma chunk — yet retrieval returned Billing! That proves the embedding model is FINE; your ANN index (low HNSW ef_search / low IVF nprobe) or an overly strict ACL filter skipped the neighbor."]
+    };
+
+    function drawScatter() {
+      const svg = document.getElementById("scatterSvg");
+      const base = clusters[proj];
+      let html = `<rect x="0" y="0" width="720" height="310" fill="#F9F8F5"/>`;
+      // light grid
+      for (let x=120; x<720; x+=120) html += `<line x1="${x}" y1="0" x2="${x}" y2="310" stroke="rgba(22,22,20,0.06)"/>`;
+      for (let y=75; y<310; y+=75) html += `<line x1="0" y1="${y}" x2="720" y2="${y}" stroke="rgba(22,22,20,0.06)"/>`;
+
+      const shift = fail === "overlap" ? 95 : 0;
+      const drawCluster = (pts, type) => {
+        pts.forEach(([x,y]) => {
+          let px = x, py = y;
+          if (fail === "overlap") {
+            if (type === "asthma") { px += shift; py += 50; }
+            if (type === "clean") { px -= 50; py -= 60; }
+            if (type === "billing") { px -= 120; py += 45; }
+          }
+          if (type === "asthma") html += `<circle cx="${px}" cy="${py}" r="6" fill="#881337" opacity="0.85"/>`;
+          if (type === "billing") html += `<circle cx="${px}" cy="${py}" r="5.5" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>`;
+          if (type === "clean") html += `<rect x="${px-5}" y="${py-5}" width="10" height="10" fill="#161614" opacity="0.85"/>`;
+        });
+      };
+      drawCluster(base.asthma, "asthma");
+      drawCluster(base.billing, "billing");
+      drawCluster(base.clean, "clean");
+
+      // Query star
+      let qx = base.asthma[0][0] + 18, qy = base.asthma[0][1] - 14;
+      if (fail === "misplaced") {
+        qx = base.clean[1][0] - 8; qy = base.clean[1][1] - 14;
+        html += `<line x1="${qx}" y1="${qy}" x2="${base.asthma[0][0]}" y2="${base.asthma[0][1]}" stroke="#881337" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+        html += `<text x="${(qx+base.asthma[0][0])/2}" y="${(qy+base.asthma[0][1])/2 - 6}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#881337">far from gold!</text>`;
+      }
+      if (fail === "ann") {
+        const g = base.asthma[2];
+        const b = base.billing[0];
+        qx = g[0] + 10; qy = g[1] - 10;
+        html += `<line x1="${qx}" y1="${qy}" x2="${b[0]}" y2="${b[1]}" stroke="#161614" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+        html += `<circle cx="${g[0]}" cy="${g[1]}" r="12" fill="none" stroke="#881337" stroke-width="1.5"/>`;
+        html += `<text x="${(qx+b[0])/2}" y="${(qy+b[1])/2 - 8}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#161614">retrieved wrong neighbor!</text>`;
+      }
+      if (fail !== "none") {
+        html += `<text x="${qx}" y="${qy+6}" text-anchor="middle" font-size="22" fill="#881337">★</text>`;
+      }
+
+      if (proj === "tsne") {
+        html += `<text x="360" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#55544E">Note: Inter-cluster distances in t-SNE are NOT proportional to real vector distance.</text>`;
+      }
+      if (proj === "pca") {
+        html += `<text x="360" y="24" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#55544E">Linear PCA squashes distinct medical &amp; admin topics into overlapping blobs.</text>`;
+      }
+
+      svg.innerHTML = html;
+      const d = diagCopy[fail];
+      document.getElementById("diagPanel").innerHTML = `<strong>${d[0]}</strong>${d[1]}`;
+    }
+
+    document.querySelectorAll("[data-proj]").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll("[data-proj]").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        proj = t.dataset.proj;
+        drawScatter();
+      });
+    });
+    document.querySelectorAll("[data-fail]").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("[data-fail]").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        fail = b.dataset.fail;
+        drawScatter();
+      });
+    });
+    drawScatter();
+
+    // Cosine lab
+    const angSlider = document.getElementById("angSlider");
+    function updateCos() {
+      const deg = parseInt(angSlider.value, 10);
+      const rad = deg * Math.PI / 180;
+      const cos = Math.cos(rad);
+      const l2 = Math.sqrt(Math.max(0, 2 - 2 * cos));
+      const x = 30 + 140 * Math.cos(rad);
+      const y = 150 - 140 * Math.sin(rad);
+      document.getElementById("vecQ").setAttribute("x2", x);
+      document.getElementById("vecQ").setAttribute("y2", y);
+      document.getElementById("dotQ").setAttribute("cx", x);
+      document.getElementById("dotQ").setAttribute("cy", y);
+      document.getElementById("lblQ").setAttribute("x", x + 6);
+      document.getElementById("lblQ").setAttribute("y", y - 4);
+      document.getElementById("angVal").textContent = deg + "°";
+      document.getElementById("cosVal").textContent = cos.toFixed(3);
+      document.getElementById("l2Val").textContent = l2.toFixed(3);
+      document.getElementById("cosMeaning").textContent =
+        deg < 35 ? "Strong semantic match — ideal candidate chunk." :
+        deg < 75 ? "Loosely related — verify with reranker or threshold." :
+        deg < 110 ? "Orthogonal / unrelated topic — should be filtered out." :
+        "Opposite semantic polarity (rare in English retrieval, common in sentiment).";
+    }
+    angSlider.addEventListener("input", updateCos);
+    updateCos();
+
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => btn.textContent = "Copy brief", 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

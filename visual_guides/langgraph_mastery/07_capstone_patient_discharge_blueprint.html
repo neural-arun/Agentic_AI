@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 · Capstone System Blueprint — LangGraph Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: #FFFFFF;
+      --canvas: #F2F3F0;
+      --ink: #111312;
+      --muted: #525855;
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: #F0FDFA;
+      --border: rgba(17, 19, 18, 0.12);
+      --border-strong: rgba(17, 19, 18, 0.24);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11.5px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1220px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 28px; }
+    section { padding: 38px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .domain-switch { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+    .btn-seg { font-family: var(--font-mono); font-size: 12px; padding: 9px 16px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); cursor: pointer; border-radius: 4px; }
+    .btn-seg.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .kpi-num { font-family: var(--font-display); font-size: 2.2rem; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+    .kpi-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+    /* Interactive Node Grid Inspector */
+    .node-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+    .node-btn { text-align: left; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 5px; padding: 12px 14px; cursor: pointer; transition: border-color 0.15s; }
+    .node-btn:hover { border-color: var(--accent); }
+    .node-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .node-btn .n-step { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    .node-btn .n-title { font-weight: 600; font-size: 13.5px; color: var(--ink); margin-top: 2px; }
+    .node-btn .n-prim { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+    .inspector { background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 20px 22px; margin-top: 12px; }
+    .inspector-head { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+    .insp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 13.5px; }
+    .insp-cell { border-top: 1px solid var(--border); padding-top: 8px; }
+    .insp-cell strong { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+
+    .prompt-box { background: var(--ink); color: #F8F8F6; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.2px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #5EEAD4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(248,248,246,0.35); background: transparent; color: #F8F8F6; border-radius: 3px; cursor: pointer; }
+    .copy-btn:hover { border-color: #5EEAD4; color: #5EEAD4; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .kpi-grid, .node-grid, .insp-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangGraph <span>Mastery</span> · 07 / 08</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_graph_vs_functional.html">01 Foundations</a>
+        <a href="02_state_schemas_and_reducers.html">02 State &amp; Reducers</a>
+        <a href="03_checkpointers_and_external_memory.html">03 Memory &amp; Store</a>
+        <a href="04_streaming_hitl_and_time_travel.html">04 HITL &amp; Travel</a>
+        <a href="05_parallelism_subgraphs_and_map_reduce.html">05 Parallel &amp; Send</a>
+        <a href="06_mcp_studio_and_deployment.html">06 MCP &amp; Deploy</a>
+        <a href="07_capstone_patient_discharge_blueprint.html" class="active">07 Blueprint</a>
+        <a href="08_mastery_quiz_and_cheatsheet.html">08 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#outcomes">1. Measurable outcomes</a></li>
+        <li><a href="#inspector">2. Interactive 6-node blueprint</a></li>
+        <li><a href="#prompt">3. Master coding-agent spec</a></li>
+      </ul>
+      <div class="toc-meta">
+        Combines ALL 6 guides into ONE reusable system blueprint.<br />
+        Switch between Healthcare and Education to see the identical graph pattern solve both domains.
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume II · Guide 07 · End-to-End Architecture</div>
+        <h1>One graph blueprint for <em>measurable real-world outcomes</em></h1>
+        <p class="lead">
+          You don't need to memorize 40 LangGraph functions. You need one clean, reusable system template that combines
+          validated state, dual memory, parallel subgraphs, <code>Send()</code>, human sign-off, MCP tools, and deployment.
+        </p>
+
+        <div class="domain-switch">
+          <button class="btn-seg active" data-dom="health">Healthcare: Hospital Discharge Orchestrator</button>
+          <button class="btn-seg" data-dom="edu">Education: Adaptive Remediation Engine</button>
+        </div>
+
+        <section id="outcomes" style="border-top:none;padding-top:8px;">
+          <h2 id="domTitle">Hospital Discharge &amp; Follow-Up Orchestrator</h2>
+          <p id="domSummary"></p>
+          <div class="kpi-grid" id="kpiGrid"></div>
+        </section>
+
+        <section id="inspector">
+          <h2>2. Click any node to inspect its system contract</h2>
+          <p>This is exactly how an AI systems architect thinks — defining <strong>inputs, outputs, state reducers, safety gates, and metrics</strong> before a single line of code is written.</p>
+          <div class="node-grid" id="nodeGrid"></div>
+          <div class="inspector" id="nodeInspector"></div>
+        </section>
+
+        <section id="prompt">
+          <h2>3. Master prompt for your coding agent</h2>
+          <div class="prompt-box"><div class="prompt-header"><span id="promptTitle">Master Build Spec</span><button class="copy-btn" data-copy="p7">Copy master spec</button></div><span id="p7"></span></div>
+        </section>
+
+        <div class="pager">
+          <a href="06_mcp_studio_and_deployment.html">← Prev: 06 MCP &amp; Deploy</a>
+          <a href="08_mastery_quiz_and_cheatsheet.html">Next: 08 Diagnostic Quiz &amp; Cheat Sheet →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const blueprints = {
+      health: {
+        title: "Hospital Discharge & Follow-Up Orchestrator",
+        summary: "Takes a patient's inpatient chart, checks medications and labs in parallel via MCP, pauses for a pharmacist's sign-off on high-risk orders, saves chronic preferences in the long-term Store, and produces a plain-language discharge packet.",
+        kpis: [
+          { num: "-60%", lbl: "Discharge medication instruction errors" },
+          { num: "<90s", lbl: "Median pharmacist review time per chart" },
+          { num: "-25%", lbl: "7-day preventable callback volume" }
+        ],
+        nodes: [
+          { step: "Node 01", title: "intake_validator", prim: "Pydantic InputState",
+            role: "Validates patient_id, discharge_meds, and allergies at runtime before any LLM call runs.",
+            io: "In: raw discharge bundle → Out: validated OverallState (rejects missing weight/allergies with ValidationError).",
+            model: "Deterministic Python (zero LLM cost)",
+            safety: "Prevents garbage data entering downstream dosing tools; logs structured error.",
+            metric: "100% malformed charts caught before LLM step." },
+          { step: "Node 02", title: "load_long_term_ehr", prim: "BaseStore (user_id)",
+            role: "Fetches standing patient profile (preferred language, caregiver contact) and allergy collection across prior visits.",
+            io: "In: user_id → Out: PrivateState patient_context.",
+            model: "PostgresStore / InMemoryStore",
+            safety: "Namespace isolation guarantees zero cross-patient bleed.",
+            metric: "Zero repeated intake questions for returning patients." },
+          { step: "Node 03", title: "parallel_med_audit", prim: "Send() + Subgraph + MCP",
+            role: "Spawns one isolated review subgraph per prescribed medication concurrently, calling MCP EHR & dose tools (Streamable HTTP).",
+            io: "In: N medications → Out: risk_flags (Annotated[list[str], safe_add_reducer]).",
+            model: "gpt-6-luna (or free OpenRouter model)",
+            safety: "Narrow output_schema prevents parallel key collisions; deterministic sort by severity.",
+            metric: "Reviews 6 meds in ~3s instead of 18s sequentially." },
+          { step: "Node 04", title: "pharmacist_gate", prim: "NodeInterrupt / HITL",
+            role: "Always pauses before releasing high-risk drugs (anticoagulants, pediatric doses > threshold). Streams live delta to pharmacist dashboard.",
+            io: "In: risk_flags → Out: Command(resume={decision, edits}) or update_state(..., as_node).",
+            model: "Human Pharmacist in the loop",
+            safety: "Cannot loop forever — edits state on override before re-entering draft step.",
+            metric: "100% high-risk discharges signed by licensed clinician." },
+          { step: "Node 05", title: "draft_care_packet", prim: "ReAct + Rolling Summary",
+            role: "Generates patient-friendly schedule in preferred language; summarizes long chats if >6 turns using RemoveMessage.",
+            io: "In: approved meds + profile → Out: OutputState (care_packet, follow_up_tasks).",
+            model: "gpt-6-luna",
+            safety: "Hides raw internal risk scratchpad via PrivateState → OutputState boundary.",
+            metric: "Reading level ≤ Grade 6; zero raw medical jargon leaked." },
+          { step: "Node 06", title: "persist_and_stream", prim: "PostgresSaver + Studio",
+            role: "Saves full timeline for legal Time-Travel replay/fork, updates Store care tasks, and streams progress via langgraph dev API.",
+            io: "In: OutputState → Out: persisted thread checkpoint + updated Store tasks.",
+            model: "LangSmith tracing enabled",
+            safety: "Any past discharge can be replayed or forked for audit without altering original record.",
+            metric: "100% auditable end-to-end decision trail." }
+        ],
+        promptTitle: "Master Build Spec · Healthcare Discharge Orchestrator",
+        prompt: `Build the Hospital Discharge & Follow-Up Orchestrator in LangGraph (Graph API) with measurable outcomes.
+
+Stack:
+  - Model: OpenAI gpt-6-luna (fallback: free OpenRouter model).
+  - Persistence: SqliteSaver (dev) / PostgresSaver (prod) for thread_id + BaseStore for user_id namespaces ("profile", "allergies", "care_tasks").
+  - External Tools via FastMCP + MultiServerMCPClient (Streamable HTTP /mcp for EHR lookups, stdio for dose calculator).
+
+Graph Architecture:
+  1. intake_validator (Pydantic BaseModel enforcing weight_kg > 0 and allergy list present).
+  2. load_long_term_ehr (reads profile & allergies from BaseStore into PrivateState).
+  3. Dynamic Send() fan-out into parallel_med_audit subgraph (narrow output_schema={"risk_flags": list[str]} with safe_add_reducer).
+  4. pharmacist_gate using NodeInterrupt when risk_level == "high", resumed cleanly via Command(resume=...).
+  5. draft_care_packet returning strict OutputState (no PrivateState leakage) + rolling summarization if len(messages) > 6.
+  6. Expose via langgraph.json for langgraph dev & LangGraph Studio + print get_graph(xray=1) Mermaid diagram.`
+      },
+      edu: {
+        title: "Adaptive University Course Remediation Engine",
+        summary: "Takes a batch of student quiz submissions, spawns one parallel grading subgraph per student via Send(), pulls each student's historical misconception profile from BaseStore, pauses for instructor spot-checks on borderline scores, and builds custom practice plans.",
+        kpis: [
+          { num: "-70%", lbl: "Instructor grading & triage hours" },
+          { num: "+18%", lbl: "Midterm pass rate on weak topics" },
+          { num: "100%", lbl: "Borderline fails reviewed by TA" }
+        ],
+        nodes: [
+          { step: "Node 01", title: "submission_validator", prim: "Pydantic InputState",
+            role: "Validates student_id, course_code, and quiz answers before invoking any LLM grading tokens.",
+            io: "In: batch submission payload → Out: validated submissions list.",
+            model: "Deterministic Python",
+            safety: "Rejects corrupted/blank uploads cleanly without crashing the whole batch.",
+            metric: "Zero wasted LLM tokens on empty submissions." },
+          { step: "Node 02", title: "load_learner_profile", prim: "BaseStore (user_id)",
+            role: "Loads student learning style (Profile) and past recurring misconceptions (Collection) across earlier assignments.",
+            io: "In: student_id → Out: PrivateState learner_history.",
+            model: "InMemoryStore / PostgresStore",
+            safety: "FERPA-friendly namespace isolation per student_id.",
+            metric: "Every remediation matches student's actual past gaps." },
+          { step: "Node 03", title: "parallel_rubric_grader", prim: "Send() + Subgraph",
+            role: "Emits N Send() calls — one isolated grading subgraph per student essay/answer — checking rubric & citations concurrently.",
+            io: "In: N submissions → Out: graded_items (Annotated[list[dict], sorting_reducer]).",
+            model: "gpt-6-luna (or free OpenRouter model)",
+            safety: "PrivateState hides raw rubric reasoning; narrow output_schema prevents parallel collisions.",
+            metric: "Grades 30 submissions in seconds instead of minutes." },
+          { step: "Node 04", title: "ta_borderline_gate", prim: "NodeInterrupt / HITL",
+            role: "Flies confident scores straight through; triggers NodeInterrupt ONLY when score is 55–65% or AI confidence is low.",
+            io: "In: borderline score → Out: TA override via update_state / Command(resume=...).",
+            model: "Human Teaching Assistant",
+            safety: "Prevents unfair automated fails while saving TAs from reading obvious A's.",
+            metric: "Human effort focused strictly on highest-leverage 15%." },
+          { step: "Node 05", title: "build_study_plan", prim: "MCP + ReAct Loop",
+            role: "Queries campus LMS MCP server for targeted videos/practice sets and loops until every missed concept has one drill.",
+            io: "In: misconceptions + LMS tools → Out: OutputState (score, feedback, practice_plan).",
+            model: "gpt-6-luna",
+            safety: "Never leaks internal grading flags or bias-check notes to student UI.",
+            metric: "Actionable 3-step plan generated per missed concept." },
+          { step: "Node 06", title: "update_store_and_deploy", prim: "Checkpointer + Store",
+            role: "Updates student misconception Collection with Trustcall enable_inserts=True and logs trace in LangSmith for fairness audits.",
+            io: "In: OutputState → Out: updated learner history + auditable checkpoint.",
+            model: "langgraph dev + LangSmith",
+            safety: "Full Time-Travel fork lets professor re-grade entire batch if rubric changes.",
+            metric: "Instant rubric re-scoring across whole cohort." }
+        ],
+        promptTitle: "Master Build Spec · Adaptive Education Remediation Engine",
+        prompt: `Build the Adaptive Course Remediation Engine in LangGraph (Graph API) with measurable outcomes.
+
+Stack:
+  - Model: OpenAI gpt-6-luna (fallback: free OpenRouter model).
+  - Persistence: SqliteSaver (dev) / PostgresSaver (prod) for thread_id + BaseStore for student_id namespaces ("profile", "misconceptions", "instructions").
+  - Campus LMS Tools via FastMCP + MultiServerMCPClient (fetch rubric, pull practice problem bank).
+
+Graph Architecture:
+  1. submission_validator (Pydantic BaseModel enforcing non-empty answers and valid course_code).
+  2. Dynamic Send() map-reduce spawning parallel_rubric_grader subgraph (narrow output_schema; PrivateState hides internal rubric scratchpad).
+  3. ta_borderline_gate using NodeInterrupt when 55 <= score <= 65, resumed via Command(resume=...).
+  4. build_study_plan using ReAct tool loop over LMS MCP tools -> OutputState.
+  5. Update student misconceptions Collection via JSON Patch / enable_inserts=True.
+  6. Expose via langgraph.json for langgraph dev & include get_graph(xray=1) Mermaid render.`
+      }
+    };
+
+    let activeDom = "health";
+    let activeNode = 0;
+
+    function renderAll() {
+      const b = blueprints[activeDom];
+      document.getElementById("domTitle").textContent = b.title;
+      document.getElementById("domSummary").textContent = b.summary;
+      document.getElementById("kpiGrid").innerHTML = b.kpis.map(k =>
+        `<div class="kpi"><div class="kpi-num">${k.num}</div><div class="kpi-lbl">${k.lbl}</div></div>`
+      ).join("");
+      document.getElementById("nodeGrid").innerHTML = b.nodes.map((n, i) =>
+        `<button class="node-btn ${i === activeNode ? 'active' : ''}" data-idx="${i}">
+          <div class="n-step">${n.step}</div>
+          <div class="n-title">${n.title}</div>
+          <div class="n-prim">${n.prim}</div>
+        </button>`
+      ).join("");
+      const sel = b.nodes[activeNode];
+      document.getElementById("nodeInspector").innerHTML = `
+        <div class="inspector-head">${sel.step} · ${sel.title} (${sel.prim})</div>
+        <p style="font-size:14.5px;margin-bottom:10px;">${sel.role}</p>
+        <div class="insp-grid">
+          <div class="insp-cell"><strong>Input → Output</strong>${sel.io}</div>
+          <div class="insp-cell"><strong>Engine / Model</strong>${sel.model}</div>
+          <div class="insp-cell"><strong>Failure Mode &amp; Safety</strong>${sel.safety}</div>
+          <div class="insp-cell"><strong>Measurable Metric</strong>${sel.metric}</div>
+        </div>`;
+      document.getElementById("promptTitle").textContent = b.promptTitle;
+      document.getElementById("p7").textContent = b.prompt;
+
+      document.querySelectorAll(".node-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeNode = parseInt(btn.dataset.idx, 10);
+          renderAll();
+        });
+      });
+    }
+
+    document.querySelectorAll("[data-dom]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-dom]").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        activeDom = btn.dataset.dom;
+        activeNode = 0;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = "Copy master spec"), 1500);
+        });
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · State Schemas, Reducers &amp; Context Hygiene — LangGraph Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: #FFFFFF;
+      --canvas: #F2F3F0;
+      --ink: #111312;
+      --muted: #525855;
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: #F0FDFA;
+      --border: rgba(17, 19, 18, 0.12);
+      --border-strong: rgba(17, 19, 18, 0.24);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11.5px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1220px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    /* Interactive Lab */
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
+    .lab-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--canvas); }
+    .lab-tab { font-family: var(--font-mono); font-size: 11.5px; padding: 11px 14px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab:hover { color: var(--ink); background: var(--surface); }
+    .lab-tab.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .lab-body { padding: 22px; }
+    .merge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .node-write { border: 1px solid var(--border); background: var(--canvas); padding: 12px 14px; border-radius: 4px; font-family: var(--font-mono); font-size: 12px; }
+    .node-write strong { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .result-box { border: 1.5px solid var(--accent); background: var(--accent-soft); padding: 16px; border-radius: 4px; font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; }
+    .result-box.error { border-color: var(--ink); border-style: dashed; background: var(--canvas); }
+    .result-note { margin-top: 12px; font-size: 14px; color: var(--muted); }
+
+    /* Context Window Slider Simulator */
+    .slider-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .slider-row input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--accent); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .msg-pill { font-family: var(--font-mono); font-size: 11px; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--surface); }
+    .msg-pill.summary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .msg-pill.dropped { background: var(--canvas); border-style: dashed; color: var(--muted); text-decoration: line-through; }
+    .msg-pill.kept { border-color: var(--ink); font-weight: 500; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .prompt-box { background: var(--ink); color: #F8F8F6; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #5EEAD4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(248,248,246,0.35); background: transparent; color: #F8F8F6; border-radius: 3px; cursor: pointer; }
+    .copy-btn:hover { border-color: #5EEAD4; color: #5EEAD4; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3, .merge-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangGraph <span>Mastery</span> · 02 / 08</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_graph_vs_functional.html">01 Foundations</a>
+        <a href="02_state_schemas_and_reducers.html" class="active">02 State &amp; Reducers</a>
+        <a href="03_checkpointers_and_external_memory.html">03 Memory &amp; Store</a>
+        <a href="04_streaming_hitl_and_time_travel.html">04 HITL &amp; Travel</a>
+        <a href="05_parallelism_subgraphs_and_map_reduce.html">05 Parallel &amp; Send</a>
+        <a href="06_mcp_studio_and_deployment.html">06 MCP &amp; Deploy</a>
+        <a href="07_capstone_patient_discharge_blueprint.html">07 Blueprint</a>
+        <a href="08_mastery_quiz_and_cheatsheet.html">08 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. Two residents, one chart</a></li>
+        <li><a href="#schemas">2. Schema validation levels</a></li>
+        <li><a href="#reducer-lab">3. Interactive reducer lab</a></li>
+        <li><a href="#multi-schema">4. Multiple schemas (privacy)</a></li>
+        <li><a href="#hygiene">5. Trim vs Remove vs Summarize</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Domains: Hospital Charting &amp; Essay Grading<br />
+        Covers: TypedDict vs dataclass vs Pydantic, operator.add, None trap, add_messages, RemoveMessage, PrivateState, Input/Output schemas, trim_messages, summarization threshold
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume II · Guide 02 · Data Flow &amp; Safety</div>
+        <h1>Controlling what gets <em>merged, hidden, and forgotten</em></h1>
+        <p class="lead">
+          Graphs fall apart in two quiet ways: nodes overwrite each other's findings, or chat history bloats until
+          the model misses critical facts and bills explode. State schemas, reducers, and context hygiene fix both.
+        </p>
+
+        <section id="story">
+          <h2>1. Two residents editing the same whiteboard</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Emergency Ward Shift</div>
+            <p>
+              At 14:02, Dr. Rao and Dr. Mehta both examine the same patient simultaneously. Dr. Rao writes
+              <code>symptoms = ["chest tightness"]</code>. One second later, Dr. Mehta writes
+              <code>symptoms = ["shortness of breath"]</code>.
+            </p>
+            <p>
+              Without a <strong>merge rule (reducer)</strong>, LangGraph refuses to guess who wins when two parallel
+              nodes write to the same key — it halts with <code>InvalidUpdateError</code>. And sequentially, a plain key
+              silently erases Dr. Rao's symptom note. State design is how you turn a chaotic whiteboard into a
+              safe medical record.
+            </p>
+          </div>
+        </section>
+
+        <section id="schemas">
+          <h2>2. State schema validation: sticky note vs sealed prescription pad</h2>
+          <p>
+            Module 2 contrasts three ways to define a State schema in Python. As a systems builder, you do not need to
+            memorize syntax — you need to know <strong>whether invalid data gets caught at runtime</strong>:
+          </p>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-tag">TypedDict</div>
+              <h3>Sticky Note Hint</h3>
+              <p>Fast, lightweight, zero overhead. Editor warns you if you type a wrong field, <strong>but Python does NOT block bad data at runtime</strong>. Passing <code>urgency="banana"</code> slips right through.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">@dataclass</div>
+              <h3>Printed Form</h3>
+              <p>Cleaner dot-access fields and default values — still <strong>no runtime type enforcement</strong>. Useful for tidy internal state, not for untrusted user or LLM inputs.</p>
+            </div>
+            <div class="card" style="border-color:var(--accent);background:var(--accent-soft);">
+              <div class="card-tag">Pydantic BaseModel</div>
+              <h3>Sealed Prescription Pad</h3>
+              <p><strong>Enforces types &amp; custom rules at runtime.</strong> Rejects negative patient weight or invalid triage level immediately with a <code>ValidationError</code> before dangerous data enters downstream nodes.</p>
+            </div>
+          </div>
+          <p>
+            <strong>Rule of thumb:</strong> Use <code>TypedDict</code> for simple internal graphs; require <strong>Pydantic BaseModel + validators</strong>
+            whenever a state field drives dosing, billing, referrals, or grading scores.
+          </p>
+        </section>
+
+        <section id="reducer-lab">
+          <h2>3. Interactive Reducer Lab: how parallel writes merge</h2>
+          <p>
+            A <strong>reducer</strong> is a function attached to a single State key via <code>Annotated</code>.
+            It answers one question: <em>"When a node returns a new value for this key, how should LangGraph combine it with the existing value?"</em>
+          </p>
+
+          <div class="lab">
+            <div class="lab-tabs" role="tablist">
+              <button class="lab-tab active" data-r="override">Default (Override)</button>
+              <button class="lab-tab" data-r="add">operator.add</button>
+              <button class="lab-tab" data-r="add_none">operator.add + None trap</button>
+              <button class="lab-tab" data-r="custom">Custom safe reducer</button>
+              <button class="lab-tab" data-r="messages">add_messages (ID ops)</button>
+            </div>
+            <div class="lab-body">
+              <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-bottom:10px;">
+                EXISTING STATE: <code id="rExisting">["fever"]</code>
+              </div>
+              <div class="merge-grid">
+                <div class="node-write"><strong id="rNodeALabel">Node A (Lab Check) returns</strong><span id="rNodeA">["elevated WBC"]</span></div>
+                <div class="node-write"><strong id="rNodeBLabel">Node B (Nurse Intake) returns</strong><span id="rNodeB">["cough"]</span></div>
+              </div>
+              <div class="result-box" id="rResult"></div>
+              <div class="result-note" id="rNote"></div>
+            </div>
+          </div>
+
+          <p>
+            <strong>Why <code>add_messages</code> is special:</strong> Unlike dumb list concatenation, LangGraph's built-in
+            <code>add_messages</code> inspects each message's unique <code>id</code>. That gives it three superpowers in one key:
+            <strong>append</strong> (new ID), <strong>overwrite/update</strong> (same ID — great for human edits!), and
+            <strong>delete</strong> (when passed a <code>RemoveMessage(id=target.id)</code>).
+          </p>
+        </section>
+
+        <section id="multi-schema">
+          <h2>4. Multiple schemas: hiding the scratchpad from students &amp; APIs</h2>
+          <p>
+            Not every key inside your graph belongs in the input form or the final output. LangGraph lets you define
+            separate <strong>InputState</strong>, <strong>PrivateState</strong>, <strong>OverallState</strong>, and <strong>OutputState</strong>.
+          </p>
+          <div class="diagram-box">
+            <div class="diagram-caption">Education example · Automated Essay Grading Pipeline (restricted I/O + hidden rubric notes)</div>
+            <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Multiple schemas diagram">
+              <!-- Input schema -->
+              <rect x="16" y="48" width="146" height="94" rx="5" fill="#FFFFFF" stroke="#111312" stroke-width="1.5"/>
+              <text x="89" y="70" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0F766E">InputState</text>
+              <line x1="28" y1="80" x2="150" y2="80" stroke="rgba(17,19,18,0.12)"/>
+              <text x="28" y="100" font-family="JetBrains Mono,monospace" font-size="11" fill="#111312">student_id</text>
+              <text x="28" y="120" font-family="JetBrains Mono,monospace" font-size="11" fill="#111312">essay_text</text>
+
+              <line x1="162" y1="95" x2="206" y2="95" stroke="#111312" stroke-width="1.5"/>
+              <polygon points="206,90 216,95 206,100" fill="#111312"/>
+
+              <!-- Internal boundary -->
+              <rect x="216" y="18" width="328" height="154" rx="6" fill="#F2F3F0" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <text x="380" y="38" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#0F766E">INTERNAL GRAPH (hidden from caller)</text>
+
+              <rect x="234" y="54" width="136" height="98" rx="5" fill="#FFFFFF" stroke="rgba(17,19,18,0.28)"/>
+              <text x="302" y="74" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#525855">PrivateState</text>
+              <text x="244" y="96" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#111312">raw_rubric_CoT</text>
+              <text x="244" y="114" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#111312">bias_check_flag</text>
+              <text x="244" y="132" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#111312">plagiarism_hits</text>
+
+              <line x1="370" y1="103" x2="394" y2="103" stroke="#111312" stroke-width="1.4"/>
+              <polygon points="394,98 402,103 394,108" fill="#111312"/>
+
+              <rect x="402" y="54" width="124" height="98" rx="5" fill="#FFFFFF" stroke="#111312"/>
+              <text x="464" y="74" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#111312">OverallState</text>
+              <text x="412" y="96" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#525855">essay_text</text>
+              <text x="412" y="114" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#0F766E">final_score</text>
+              <text x="412" y="132" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#0F766E">feedback_note</text>
+
+              <line x1="544" y1="95" x2="588" y2="95" stroke="#111312" stroke-width="1.5"/>
+              <polygon points="588,90 598,95 588,100" fill="#111312"/>
+
+              <!-- Output schema -->
+              <rect x="598" y="48" width="146" height="94" rx="5" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="671" y="70" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0F766E">OutputState</text>
+              <line x1="610" y1="80" x2="732" y2="80" stroke="rgba(15,118,110,0.2)"/>
+              <text x="610" y="100" font-family="JetBrains Mono,monospace" font-size="11" fill="#111312">final_score</text>
+              <text x="610" y="120" font-family="JetBrains Mono,monospace" font-size="11" fill="#111312">feedback_note</text>
+            </svg>
+          </div>
+          <p>
+            Result: messy intermediate reasoning stays safely inside <code>PrivateState</code>, never leaks to the student UI,
+            and prevents accidental key collisions when you later nest this graph as a <strong>subgraph</strong>
+            (<a href="05_parallelism_subgraphs_and_map_reduce.html" style="color:var(--accent);text-decoration:underline;">Guide 05</a>).
+          </p>
+        </section>
+
+        <section id="hygiene">
+          <h2>5. Context hygiene: Trim vs RemoveMessage vs Summarization</h2>
+          <p>
+            Long patient chats or tutoring sessions hit token limits fast. LangGraph gives you three distinct strategies —
+            picking the wrong one can accidentally destroy audit history:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Technique</th>
+                <th>Real-world analogy</th>
+                <th>Does State change?</th>
+                <th>When to use</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Slicing / <code>trim_messages</code></strong></td>
+                <td>Reading glasses showing only the last page</td>
+                <td><strong>No.</strong> Full history stays safely stored; only what the LLM sees is capped (e.g., <code>max_tokens=100, strategy="last"</code>).</td>
+                <td>When you need cheap prompts <em>and</em> full legal/clinical audit logs preserved.</td>
+              </tr>
+              <tr>
+                <td><strong><code>RemoveMessage(id=...)</code></strong></td>
+                <td>Shredding old sticky notes</td>
+                <td><strong>Yes.</strong> Permanently deletes specific messages from graph state.</td>
+                <td>Removing stale tool dumps or after rolling older turns into a summary.</td>
+              </tr>
+              <tr>
+                <td><strong>Rolling Summarization</strong></td>
+                <td>End-of-shift nursing handoff note</td>
+                <td><strong>Yes.</strong> Adds a <code>summary: str</code> key. When <code>len(messages) &gt; 6</code>, summarizes old turns into <code>SystemMessage</code> and deletes all but last 2 via <code>RemoveMessage</code>.</td>
+                <td>Long multi-turn tutoring or chronic-care check-ins that must stay cheap <em>without</em> losing early facts (like allergies or learning goals).</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="lab">
+            <div class="lab-body">
+              <div class="diagram-caption">Interactive simulator · Threshold Summarization (triggers at &gt; 6 messages, keeps last 2)</div>
+              <div class="slider-row">
+                <label for="msgSlider" style="font-family:var(--font-mono);font-size:12px;">Total conversation turns: <strong id="msgCountLabel">4</strong> messages</label>
+                <input type="range" id="msgSlider" min="2" max="12" value="4" />
+              </div>
+              <div id="pillContainer" class="pill-row"></div>
+              <div class="result-note" id="summaryExplain"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="prompt">
+          <h2>6. Coding agent brief</h2>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · Validated Multi-Schema Graph with Summarization</span><button class="copy-btn" data-copy="p2">Copy brief</button></div><span id="p2">Create a LangGraph essay-feedback workflow demonstrating Pydantic validation, reducers, multiple schemas, and rolling summarization.
+
+1. Schemas:
+   - InputState: student_id (str), essay_text (str, min_length=20)
+   - PrivateState: rubric_scratchpad (str), flags (Annotated[list[str], safe_list_reducer] that converts None -> [])
+   - OverallState: MessagesState + summary (str) + final_score (int, 0..100) + feedback_note (str)
+   - OutputState: final_score, feedback_note (no scratchpad leaked!)
+2. Add a conditional edge after the tutor chat node:
+   - If len(messages) > 6 -> route to summarize_conversation node.
+   - summarize_conversation uses gpt-6-luna to update summary, injects it as a SystemMessage on future calls, and deletes older messages via RemoveMessage keeping only the last 2.
+3. Demonstrate in tests that:
+   - An invalid score (e.g., 140) raises a Pydantic ValidationError.
+   - Two parallel reviewers writing to flags merge cleanly instead of throwing InvalidUpdateError.</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="01_foundations_graph_vs_functional.html">← Prev: 01 Foundations</a>
+          <a href="03_checkpointers_and_external_memory.html">Next: 03 Memory &amp; Store →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const reducerCases = {
+      override: {
+        existing: '["fever"]',
+        a: '["elevated WBC"]',
+        b: '["cough"]',
+        result: 'InvalidUpdateError: At key "symptoms", cannot receive multiple values in one step without a reducer!',
+        isError: true,
+        note: 'Sequential writes simply overwrite ["fever"] → ["elevated WBC"] → ["cough"], losing prior facts. Parallel writes crash immediately because LangGraph refuses to silently pick a winner.'
+      },
+      add: {
+        existing: '["fever"]',
+        a: '["elevated WBC"]',
+        b: '["cough"]',
+        result: '["fever", "elevated WBC", "cough"]',
+        isError: false,
+        note: 'Annotated[list[str], operator.add] concatenates lists cleanly so neither specialist loses findings. Note: parallel branch order is not guaranteed without a sorting reducer (Guide 05).'
+      },
+      add_none: {
+        existing: 'None  (uninitialized)',
+        a: '["elevated WBC"]',
+        b: '["cough"]',
+        result: 'TypeError: can only concatenate list (not "NoneType") to list',
+        isError: true,
+        note: 'Classic production trap from Module 2! Standard operator.add crashes if either left or right value is None. Guard against it with a custom safe reducer.'
+      },
+      custom: {
+        existing: 'None  (coerced to [])',
+        a: '["elevated WBC"]',
+        b: 'None  (no new finding)',
+        result: '["elevated WBC"]  (safe merge, zero crash!)',
+        isError: false,
+        note: 'A 3-line custom reducer coerces None → [] before combining (and can even deduplicate or sort by timestamp/priority). Production graphs almost always prefer safe custom reducers.'
+      },
+      messages: {
+        existing: '[Human(id="1","Hi"), AI(id="2","Old draft"), Tool(id="3","raw dump")]',
+        a: 'AI(id="2", "Revised dose note")  [same ID!]',
+        b: 'RemoveMessage(id="3")  +  Human(id="4", "Thanks")',
+        result: '[Human(id="1","Hi"), AI(id="2","Revised dose note"), Human(id="4","Thanks")]',
+        isError: false,
+        note: 'add_messages does THREE jobs by ID: updates id="2" in place, permanently deletes id="3" via RemoveMessage, and appends id="4" at the end.'
+      }
+    };
+
+    function renderReducer(key) {
+      const c = reducerCases[key];
+      document.getElementById("rExisting").textContent = c.existing;
+      document.getElementById("rNodeA").textContent = c.a;
+      document.getElementById("rNodeB").textContent = c.b;
+      const box = document.getElementById("rResult");
+      box.textContent = c.result;
+      box.className = c.isError ? "result-box error" : "result-box";
+      document.getElementById("rNote").textContent = c.note;
+    }
+
+    document.querySelectorAll(".lab-tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".lab-tab").forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        renderReducer(t.dataset.r);
+      });
+    });
+    renderReducer("override");
+
+    // Threshold Summarization Simulator
+    const slider = document.getElementById("msgSlider");
+    function renderSummarySim() {
+      const n = parseInt(slider.value, 10);
+      document.getElementById("msgCountLabel").textContent = n;
+      const container = document.getElementById("pillContainer");
+      const explain = document.getElementById("summaryExplain");
+      const shouldSummarize = n > 6;
+      let html = "";
+      if (shouldSummarize) {
+        html += `<span class="msg-pill summary">SystemMessage: summary of M1..M${n - 2}</span>`;
+      }
+      for (let i = 1; i <= n; i++) {
+        const isKept = !shouldSummarize || i > n - 2;
+        const cls = isKept ? "kept" : "dropped";
+        const role = i % 2 === 1 ? "H" : "AI";
+        html += `<span class="msg-pill ${cls}">M${i} (${role})</span>`;
+      }
+      container.innerHTML = html;
+      explain.textContent = shouldSummarize
+        ? `Triggered! len(messages) = ${n} > 6. Graph routes to summarize_conversation: compresses M1–M${n - 2} into the summary key, emits RemoveMessage for those ${n - 2} old items, and leaves only the latest 2 messages verbatim in state.`
+        : `Under threshold (len = ${n} ≤ 6). Conditional edge routes straight to END — no summarization call spent yet, saving latency and model tokens.`;
+    }
+    slider.addEventListener("input", renderSummarySim);
+    renderSummarySim();
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = "Copy brief"), 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

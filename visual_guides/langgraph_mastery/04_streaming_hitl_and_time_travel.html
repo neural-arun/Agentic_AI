@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 · Streaming, Human-in-the-Loop &amp; Time Travel — LangGraph Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: #FFFFFF;
+      --canvas: #F2F3F0;
+      --ink: #111312;
+      --muted: #525855;
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: #F0FDFA;
+      --border: rgba(17, 19, 18, 0.12);
+      --border-strong: rgba(17, 19, 18, 0.24);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11.5px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1220px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
+    .lab-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--canvas); }
+    .lab-tab { font-family: var(--font-mono); font-size: 12px; padding: 11px 16px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .lab-body { padding: 22px; }
+    .stream-log { background: var(--ink); color: #F8F8F6; border-radius: 4px; padding: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.65; white-space: pre-wrap; min-height: 150px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .btn { font-family: var(--font-mono); font-size: 12px; padding: 7px 14px; border-radius: 4px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; margin-right: 8px; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:hover { opacity: 0.9; }
+
+    /* Time Travel Timeline */
+    .timeline { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+    .cp-row { display: grid; grid-template-columns: 95px 1fr auto; gap: 14px; align-items: center; border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; background: var(--bg); }
+    .cp-row.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .cp-id { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--accent); }
+    .cp-desc { font-size: 13.5px; }
+    .cp-desc code { font-size: 11.5px; }
+    .tt-output { border: 1px dashed var(--border-strong); background: var(--canvas); padding: 14px 16px; border-radius: 4px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; white-space: pre-wrap; margin-top: 14px; }
+
+    .callout { border: 1px solid var(--ink); border-radius: var(--radius); padding: 18px 20px; background: var(--surface); margin: 24px 0; }
+    .callout-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 6px; }
+    .callout p { font-size: 14.5px; margin-bottom: 0; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .prompt-box { background: var(--ink); color: #F8F8F6; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #5EEAD4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(248,248,246,0.35); background: transparent; color: #F8F8F6; border-radius: 3px; cursor: pointer; }
+    .copy-btn:hover { border-color: #5EEAD4; color: #5EEAD4; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .cp-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangGraph <span>Mastery</span> · 04 / 08</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_graph_vs_functional.html">01 Foundations</a>
+        <a href="02_state_schemas_and_reducers.html">02 State &amp; Reducers</a>
+        <a href="03_checkpointers_and_external_memory.html">03 Memory &amp; Store</a>
+        <a href="04_streaming_hitl_and_time_travel.html" class="active">04 HITL &amp; Travel</a>
+        <a href="05_parallelism_subgraphs_and_map_reduce.html">05 Parallel &amp; Send</a>
+        <a href="06_mcp_studio_and_deployment.html">06 MCP &amp; Deploy</a>
+        <a href="07_capstone_patient_discharge_blueprint.html">07 Blueprint</a>
+        <a href="08_mastery_quiz_and_cheatsheet.html">08 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. The pharmacy sign-off story</a></li>
+        <li><a href="#stream">2. Streaming modes comparator</a></li>
+        <li><a href="#hitl">3. Static, in-node &amp; dynamic HITL</a></li>
+        <li><a href="#edit">4. Editing state &amp; as_node</a></li>
+        <li><a href="#timetravel">5. Interactive Time-Travel lab</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Domain: Telehealth Prior-Auth &amp; Rx Sign-Off<br />
+        Covers: stream_mode values vs updates, astream_events v2, interrupt_before, interrupt() + Command(resume), NodeInterrupt trap, update_state + as_node, get_state_history, Replay vs Fork
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume II · Guide 04 · Human Oversight &amp; Auditability</div>
+        <h1>Watch it live, <em>pause before risk</em>, rewind history</h1>
+        <p class="lead">
+          In healthcare and education, blind automation is a non-starter. You need live status updates while a graph runs,
+          iron-clad human approval gates before high-stakes actions, and the ability to replay or branch any past decision
+          during an audit.
+        </p>
+
+        <section id="story">
+          <h2>1. Telehealth prior-auth &amp; prescription sign-off</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Hospital Pharmacy Safety Gate</div>
+            <p>
+              Your triage graph drafts a blood-thinner refill order and prepares to call <code>submit_prescription_to_pharmacy()</code>.
+              Waiting 18 seconds on a blank spinner frustrates the clinician. Worse, letting the AI submit a controlled medication
+              without a pharmacist's signature violates hospital policy.
+            </p>
+            <p>
+              Module 3 and the LangGraph course give you three levers built directly on top of your Checkpointer:
+              <strong>Streaming</strong> (live visibility), <strong>Breakpoints / HITL</strong> (guaranteed pause-and-resume),
+              and <strong>Time Travel</strong> (replay or fork any historical checkpoint).
+            </p>
+          </div>
+        </section>
+
+        <section id="stream">
+          <h2>2. Streaming modes comparator: <code>values</code> vs <code>updates</code> vs <code>astream_events</code></h2>
+          <p>
+            Calling <code>.invoke()</code> blocks silently until <code>END</code>. Real UIs stream progress as each node completes —
+            or even token-by-token as the LLM types. Switch modes below to inspect the exact payload emitted by a 3-node clinic flow:
+          </p>
+          <div class="lab">
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-sm="updates">stream_mode="updates"</button>
+              <button class="lab-tab" data-sm="values">stream_mode="values"</button>
+              <button class="lab-tab" data-sm="events">astream_events(v2)</button>
+            </div>
+            <div class="lab-body">
+              <div style="font-size:14px;color:var(--muted);margin-bottom:12px;" id="smExplain"></div>
+              <div class="stream-log" id="smLog"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="hitl">
+          <h2>3. Three ways to pause for a human (HITL)</h2>
+          <p>
+            Every pause requires a <strong>Checkpointer</strong> so LangGraph can freeze the patient clipboard to disk/RAM while
+            the clinician walks away for 20 minutes — or 2 days — and resume right where it left off.
+          </p>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-tag">1. Static Breakpoint</div>
+              <h3><code>interrupt_before=["tools"]</code></h3>
+              <p>Declared at <code>compile()</code> time. Graph <em>always</em> pauses right before entering the named node (e.g., before any external API write). Resume by calling <code>stream(None, thread)</code>.</p>
+            </div>
+            <div class="card" style="border-color:var(--accent);background:var(--accent-soft);">
+              <div class="card-tag">2. In-Node / Tool Interrupt</div>
+              <h3><code>interrupt()</code> + <code>Command(resume=...)</code></h3>
+              <p>Used in the LangGraph course's custom <code>human_assistance</code> tool. Halts mid-tool, sends a question to the human UI, and resumes with the human's reply passed via <code>Command(resume={"data": ...})</code>.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">3. Dynamic Breakpoint</div>
+              <h3><code>raise NodeInterrupt(...)</code></h3>
+              <p>Triggers <em>only</em> when a runtime condition fires (e.g., <code>dose_mg &gt; 500</code> or <code>essay_length &gt; 2000 words</code>). Normal low-risk cases fly straight through without bothering staff.</p>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div class="callout-label">⚠ The NodeInterrupt stuck-loop trap (Module 3)</div>
+            <p>
+              If a node raises <code>NodeInterrupt("Dose exceeds 500 mg limit")</code> and you blindly resume with <code>None</code>
+              <strong>without updating state</strong>, LangGraph re-runs the exact same node with the exact same high dose — hitting the exact same
+              interrupt forever! Either edit the state first (<code>update_state</code>) or let the human override via <code>Command(resume=...)</code>.
+            </p>
+          </div>
+        </section>
+
+        <section id="edit">
+          <h2>4. Editing paused state &amp; the <code>as_node</code> routing trick</h2>
+          <p>
+            While a graph is paused, a clinician or teacher rarely wants a blind yes/no button. Often they want to <strong>edit the draft</strong>
+            (fix a dosage, adjust a rubric comment, or inject guidance) before continuing:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Action while paused</th>
+                <th>What it does on the clipboard</th>
+                <th>Where execution goes next</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Approve (Resume)</strong></td>
+                <td>Pass <code>None</code> (static breakpoint) or <code>Command(resume="approved")</code>.</td>
+                <td>Runs the paused tool / node as originally planned.</td>
+              </tr>
+              <tr>
+                <td><strong>Edit State</strong></td>
+                <td><code>update_state(thread, {"messages": ...})</code> overwrites or appends via the key's reducer (same message <code>id</code> = replace in place!).</td>
+                <td>Continues from the current node with the corrected clipboard.</td>
+              </tr>
+              <tr>
+                <td><strong>Edit with <code>as_node="human_feedback"</code></strong></td>
+                <td>Applies the edit <em>pretending</em> the placeholder node <code>human_feedback</code> produced it.</td>
+                <td>Follows the outgoing edge of <code>human_feedback</code> (e.g., routes back to <code>assistant</code> to re-draft cleanly!).</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="timetravel">
+          <h2>5. Interactive Time-Travel Lab: Replay vs Fork</h2>
+          <p>
+            Because your checkpointer saves a snapshot after every node, <code>get_state_history(thread)</code> returns the entire
+            timeline <strong>newest → oldest</strong>. Pick any past checkpoint below to compare <strong>Replay</strong> (re-run unchanged)
+            against <strong>Fork</strong> (branch a safe alternate history without erasing the original audit trail!).
+          </p>
+          <div class="lab">
+            <div class="lab-body">
+              <div class="timeline" id="cpTimeline">
+                <div class="cp-row" data-cp="cp4">
+                  <div class="cp-id">cp_004 (latest)</div>
+                  <div class="cp-desc"><code>submit_order</code> · Proposed <strong>Warfarin 10 mg</strong> (flagged high bleeding risk)</div>
+                  <div><button class="btn" data-action="replay" data-cp="cp4">Replay</button></div>
+                </div>
+                <div class="cp-row selected" data-cp="cp3">
+                  <div class="cp-id">cp_003</div>
+                  <div class="cp-desc"><code>dose_calc</code> · Calculated <strong>10 mg</strong> using outdated INR = 1.2</div>
+                  <div><button class="btn" data-action="replay" data-cp="cp3">Replay</button><button class="btn primary" data-action="fork" data-cp="cp3">Fork with INR = 3.1</button></div>
+                </div>
+                <div class="cp-row" data-cp="cp2">
+                  <div class="cp-id">cp_002</div>
+                  <div class="cp-desc"><code>fetch_labs</code> · Pulled lab panel from EHR cache</div>
+                  <div><button class="btn" data-action="replay" data-cp="cp2">Replay</button><button class="btn primary" data-action="fork" data-cp="cp2">Fork (fresh pull)</button></div>
+                </div>
+                <div class="cp-row" data-cp="cp1">
+                  <div class="cp-id">cp_001 (oldest)</div>
+                  <div class="cp-desc"><code>START</code> · Patient refill request received</div>
+                  <div><button class="btn" data-action="replay" data-cp="cp1">Replay</button></div>
+                </div>
+              </div>
+              <div class="tt-output" id="ttOutput">Click "Replay" or "Fork" on any checkpoint above to inspect the exact timeline behavior.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="prompt">
+          <h2>6. Coding agent brief</h2>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · HITL Prior-Auth Graph with Time Travel</span><button class="copy-btn" data-copy="p4">Copy brief</button></div><span id="p4">Build a LangGraph prescription prior-authorization assistant with live streaming, human approval gates, and audit time travel.
+
+Model: gpt-6-luna (or free OpenRouter model).
+Checkpointer: MemorySaver (or SqliteSaver) required for pauses and history.
+Safety Gates:
+  1. Static pause: interrupt_before=["submit_rx"] so a pharmacist always reviews before external submission.
+  2. Dynamic check inside dose_review: if dose_mg > max_safe_dose, raise NodeInterrupt with exact reason.
+  3. Custom human_consult tool using interrupt({"query": q}) resumed via Command(resume={"data": guidance}).
+Streaming:
+  - Expose updates mode for structured audit UI and astream_events(version="v2") filtering on_chat_model_stream for live typing.
+Time Travel:
+  - Add a helper that prints get_state_history(thread) newest -> oldest and demonstrates forking an earlier checkpoint via update_state(old_config, ...).</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="03_checkpointers_and_external_memory.html">← Prev: 03 Memory &amp; Store</a>
+          <a href="05_parallelism_subgraphs_and_map_reduce.html">Next: 05 Parallelism &amp; Send() →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const streamModes = {
+      updates: {
+        explain: 'Emits ONLY the partial delta patch written by the node that just finished. Minimal bandwidth — ideal for dashboards & progress trackers.',
+        log: `// Node 1 finishes
+{"intake": {"messages": [HumanMessage("Refill Eliquis 5mg")]}}
+
+// Node 2 finishes
+{"allergy_check": {"risk_flags": ["mild renal decline"]}}
+
+// Node 3 finishes
+{"draft_note": {"messages": [AIMessage("Recommend pharmacist dose check before refill.")]}}`
+      },
+      values: {
+        explain: 'Emits the ENTIRE accumulated State clipboard after every single node step. Great when UI wants the full canonical snapshot without merging deltas client-side.',
+        log: `// After Node 1 (full state)
+{"messages": [Human("Refill Eliquis 5mg")], "risk_flags": []}
+
+// After Node 2 (everything so far)
+{"messages": [Human("Refill Eliquis 5mg")], "risk_flags": ["mild renal decline"]}
+
+// After Node 3 (everything so far)
+{"messages": [Human("Refill Eliquis 5mg"), AI("Recommend pharmacist dose check...")], "risk_flags": ["mild renal decline"]}`
+      },
+      events: {
+        explain: 'Low-level async stream (version="v2"). Filter event=="on_chat_model_stream" to show live token-by-token typing, just like a real clinical copilot.',
+        log: `event: on_chain_start      name: "draft_note"
+event: on_chat_model_stream token: "Recommend "
+event: on_chat_model_stream token: "pharmacist "
+event: on_chat_model_stream token: "dose "
+event: on_chat_model_stream token: "check..."
+event: on_chain_end        name: "draft_note"`
+      }
+    };
+
+    function renderSM(key) {
+      document.getElementById("smExplain").textContent = streamModes[key].explain;
+      document.getElementById("smLog").textContent = streamModes[key].log;
+    }
+    document.querySelectorAll("[data-sm]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("[data-sm]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        renderSM(b.dataset.sm);
+      });
+    });
+    renderSM("updates");
+
+    // Time Travel Lab
+    const ttOut = document.getElementById("ttOutput");
+    document.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cp = btn.dataset.cp;
+        const act = btn.dataset.action;
+        document.querySelectorAll(".cp-row").forEach((r) => r.classList.toggle("selected", r.dataset.cp === cp));
+        if (act === "replay") {
+          ttOut.textContent =
+`ACTION: REPLAY from ${cp}
+Call:   graph.stream(None, config_for_${cp})
+
+What happens:
+• LangGraph loads exact saved State at ${cp}.
+• Re-executes every node AFTER ${cp} without touching earlier history.
+• Zero new branch edits — useful for reproducing bugs or showing an auditor the exact decision sequence.`;
+        } else {
+          const detail = cp === "cp3"
+            ? 'update_state(config_for_cp3, {"inr": 3.1}) → creates NEW branch cp_003b → recalculates safer Warfarin 5 mg → original cp_004 (10 mg) stays untouched in audit history!'
+            : 'update_state(config_for_cp2, {"force_refresh": True}) → creates NEW branch cp_002b → pulls fresh EHR labs → downstream steps re-run cleanly.';
+          ttOut.textContent =
+`ACTION: FORK from ${cp}
+Call:   new_cfg = graph.update_state(config_for_${cp}, patch)
+        graph.stream(None, new_cfg)
+
+What happens:
+• ${detail}`;
+        }
+      });
+    });
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = "Copy brief"), 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

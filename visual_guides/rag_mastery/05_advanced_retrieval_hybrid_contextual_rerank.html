@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 · Hybrid Search, RRF, Contextual Retrieval, Late Chunking &amp; Reranking — RAG Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --surface: #FFFFFF;
+      --canvas: #F1EFE9;
+      --ink: #161614;
+      --muted: #55544E;
+      --accent: #881337;
+      --accent-dark: #650D29;
+      --accent-soft: #FFF1F2;
+      --border: rgba(22, 22, 20, 0.12);
+      --border-strong: rgba(22, 22, 20, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .bench-row { display: grid; grid-template-columns: 240px 1fr 90px; gap: 14px; align-items: center; margin: 12px 0; font-size: 13px; }
+    .bench-track { height: 22px; background: var(--canvas); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+    .bench-fill { height: 100%; background: var(--ink); }
+    .bench-fill.accent { background: var(--accent); }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+    tr.winner td { background: var(--accent-soft); font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .bench-row, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">RAG <span>Mastery</span> · 05 / 09</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_rag_foundations_and_dual_pipeline.html">01 Foundations</a>
+        <a href="02_data_structuring_parsing_and_chunking.html">02 Parsing &amp; Chunking</a>
+        <a href="03_embeddings_geometry_and_vector_visualization.html">03 Embeddings &amp; UMAP</a>
+        <a href="04_vector_databases_and_ann_indexing.html">04 Vector DBs &amp; HNSW</a>
+        <a href="05_advanced_retrieval_hybrid_contextual_rerank.html" class="active">05 Hybrid &amp; Rerank</a>
+        <a href="06_agentic_crag_self_rag_and_graphrag.html">06 Agentic &amp; GraphRAG</a>
+        <a href="07_rag_evaluation_ragas_trulens_and_cicd.html">07 Evaluation</a>
+        <a href="08_production_rag_blueprint_and_agent_prompts.html">08 Blueprint</a>
+        <a href="09_rag_mastery_quiz_and_cheatsheet.html">09 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. The ICD-10 code miss</a></li>
+        <li><a href="#bench">2. Contextual Retrieval benchmark</a></li>
+        <li><a href="#rrf">3. Interactive Hybrid + RRF lab</a></li>
+        <li><a href="#rerank">4. Cross-Encoder Reranking</a></li>
+        <li><a href="#late">5. Late Chunking vs Traditional</a></li>
+        <li><a href="#query">6. Query transformation (HyDE)</a></li>
+      </ul>
+      <div class="toc-meta">
+        Modern Production Stack:<br />
+        Contextual Embeddings + BM25 + RRF + Cross-Encoder Rerank + Late Chunking + HyDE / Multi-Query
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume III · Guide 05 · State-of-the-Art Retrieval</div>
+        <h1>Cut retrieval failures by <em>67%</em> before touching the LLM</h1>
+        <p class="lead">
+          Single-vector cosine search is the #1 reason prototype RAG apps fail in production. Combine
+          <strong>Contextual Retrieval</strong>, <strong>Hybrid Search (Dense + BM25 via RRF)</strong>, and
+          <strong>Cross-Encoder Reranking</strong> — the proven stack that crushes retrieval errors.
+        </p>
+
+        <section id="story">
+          <h2>1. Why pure dense vectors miss exact codes</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Billing Code &amp; Orphan Sentence</div>
+            <p>
+              A clinician searches <code>"prior auth rule for ICD-10 E11.65"</code>. Dense embeddings smooth over rare
+              alphanumeric codes like <code>E11.65</code> and return generic diabetes paragraphs instead.
+              Meanwhile, another chunk reads <em>"Dosage dropped by 40% after week 2"</em> — stripped of <em>which drug</em>
+              and <em>which trial</em>!
+            </p>
+            <p>
+              <strong>Two fixes solve both forever:</strong> (1) prepend localized context to every chunk before indexing
+              (<strong>Contextual Retrieval</strong>), and (2) fuse keyword search (<strong>BM25/SPLADE</strong>) with
+              semantic search via <strong>Reciprocal Rank Fusion (RRF)</strong>.
+            </p>
+          </div>
+        </section>
+
+        <section id="bench">
+          <h2>2. Anthropic's Contextual Retrieval benchmark (failure rate reduction)</h2>
+          <p>
+            During ingestion, a fast LLM writes a 50–100 word prefix locating each chunk inside the full document
+            (e.g., <em>"This chunk is from St. Jude Sepsis SOP v4, Section 3 on Renal Dose Adjustments..."</em>),
+            indexed into <strong>both</strong> embeddings and BM25. Measured drop in top-20 retrieval failures:
+          </p>
+          <div class="lab">
+            <div class="bench-row">
+              <span>Standard Embeddings (baseline)</span>
+              <div class="bench-track"><div class="bench-fill" style="width:100%;"></div></div>
+              <span style="font-family:var(--font-mono);">Baseline</span>
+            </div>
+            <div class="bench-row">
+              <span>+ Contextual Embeddings</span>
+              <div class="bench-track"><div class="bench-fill accent" style="width:65%;"></div></div>
+              <span style="font-family:var(--font-mono);color:var(--accent);font-weight:600;">−35% fails</span>
+            </div>
+            <div class="bench-row">
+              <span>+ Contextual BM25 (Hybrid)</span>
+              <div class="bench-track"><div class="bench-fill accent" style="width:51%;"></div></div>
+              <span style="font-family:var(--font-mono);color:var(--accent);font-weight:600;">−49% fails</span>
+            </div>
+            <div class="bench-row">
+              <span><strong>+ Reranking (Full Stack)</strong></span>
+              <div class="bench-track"><div class="bench-fill accent" style="width:33%;"></div></div>
+              <span style="font-family:var(--font-mono);color:var(--accent);font-weight:600;">−67% fails</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:12px;margin-bottom:0;">
+              Source: Anthropic Contextual Retrieval engineering benchmark (drops top-20 failure rate from ~5.7% down to ~1.9%!).
+            </p>
+          </div>
+        </section>
+
+        <section id="rrf">
+          <h2>3. Interactive Hybrid Search + RRF Fusion Lab</h2>
+          <p>
+            Dense cosine scores (0–1) and BM25 scores (0–30+) live on incompatible scales. <strong>Reciprocal Rank Fusion (RRF)</strong>
+            ignores raw scores and merges purely by <em>rank position</em>:
+            <code>Score(d) = 1/(k + rank_dense) + 1/(k + rank_bm25)</code> (typically <code>k = 60</code>).
+            Adjust <code>k</code> below and watch exact-match doc <code>E11.65 Prior Auth</code> stay on top!
+          </p>
+          <div class="lab">
+            <label for="kSlider" style="font-family:var(--font-mono);font-size:12px;">Smoothing constant <code>k</code>: <strong id="kVal">60</strong></label>
+            <input type="range" id="kSlider" min="1" max="100" value="60" style="width:100%;accent-color:var(--accent);margin:8px 0 14px;" />
+            <table>
+              <thead>
+                <tr><th>Chunk</th><th>Dense Rank</th><th>BM25 Rank</th><th>RRF Score</th><th>Winner?</th></tr>
+              </thead>
+              <tbody id="rrfBody"></tbody>
+            </table>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:0;">Lower <code>k</code> (e.g., 5) heavily rewards #1 ranks in either list; standard <code>k=60</code> smoothly rewards chunks ranked well by <em>both</em> systems.</p>
+          </div>
+        </section>
+
+        <section id="rerank">
+          <h2>4. Bi-Encoder vs Cross-Encoder Reranking</h2>
+          <div class="diagram-box">
+            <div class="diagram-caption">Two-Stage Retrieval Funnel · Wide Net (Hybrid Top-50) → Precision Judge (Rerank Top-5)</div>
+            <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two stage retrieval and reranking funnel">
+              <rect x="18" y="28" width="180" height="90" rx="5" fill="#F1EFE9" stroke="#161614" stroke-width="1.4"/>
+              <text x="108" y="58" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#161614">Bi-Encoder + BM25</text>
+              <text x="108" y="77" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#55544E">encodes Q &amp; Doc separately</text>
+              <text x="108" y="96" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#881337">Fast · Pulls Top 50–100</text>
+
+              <line x1="198" y1="73" x2="262" y2="73" stroke="#161614" stroke-width="1.6"/>
+              <polygon points="262,68 272,73 262,78" fill="#161614"/>
+
+              <rect x="272" y="20" width="220" height="106" rx="5" fill="#881337"/>
+              <text x="382" y="52" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#fff">Cross-Encoder Reranker</text>
+              <text x="382" y="72" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#FECDD3">reads (Query + Doc) TOGETHER</text>
+              <text x="382" y="91" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#FECDD3">Cohere / BGE / Jina Reranker</text>
+              <text x="382" y="109" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="#fff">Kills "Lost in the Middle"</text>
+
+              <line x1="492" y1="73" x2="554" y2="73" stroke="#881337" stroke-width="2"/>
+              <polygon points="554,68 564,73 554,78" fill="#881337"/>
+
+              <rect x="564" y="34" width="176" height="78" rx="5" fill="#161614"/>
+              <text x="652" y="64" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#fff">Top 5–10 Gold Chunks</text>
+              <text x="652" y="84" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#FDA4AF">Highest relevance first</text>
+              <text x="652" y="100" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#FDA4AF">→ gpt-6-luna prompt</text>
+            </svg>
+          </div>
+          <p>
+            <strong>Why never skip the reranker:</strong> LLMs pay weaker attention to chunks buried in the middle of a long
+            context (<em>"Lost in the Middle"</em>). Reranking puts the strongest evidence right at positions 1 and 2 — boosting accuracy
+            while shrinking prompt tokens!
+          </p>
+        </section>
+
+        <section id="late">
+          <h2>5. Late Chunking: embed the whole document first</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-tag">Traditional Chunking (Before Embed)</div>
+              <h3>Isolated Islands</h3>
+              <p>Splits text into chunks <em>first</em>, then embeds each chunk blind. Pronouns like <em>"It causes dizziness in elderly patients"</em> lose who <em>"It"</em> refers to two paragraphs up.</p>
+            </div>
+            <div class="card" style="border-color:var(--accent);background:var(--accent-soft);">
+              <div class="card-tag">Late Chunking (Embed First, Pool Later)</div>
+              <h3>Document-Aware Token Vectors</h3>
+              <p>Runs the <strong>entire document</strong> through a long-context embedding transformer (e.g., Jina v3) so every token attends to every other token — <em>then</em> slices and mean-pools token vectors per chunk boundary! Zero extra LLM prefix cost.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="query">
+          <h2>6. Query transformation: fix vague questions before searching</h2>
+          <p>Users type messy queries (<em>"my dad's sugar pill + kidney pain"</em>). Transform them before retrieval:</p>
+          <table>
+            <thead>
+              <tr><th>Technique</th><th>How it works</th><th>When to use</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Query Rewriting</strong></td><td>Turn chat follow-ups (<em>"what about for kids?"</em>) into standalone queries (<em>"pediatric amoxicillin dose"</em>).</td><td>Every multi-turn RAG chatbot.</td></tr>
+              <tr><td><strong>Multi-Query Expansion</strong></td><td>Generate 3–4 synonym/perspective queries, run all in parallel, fuse via RRF.</td><td>Ambiguous or broad research questions.</td></tr>
+              <tr><td><strong>HyDE</strong></td><td>LLM writes a short <em>hypothetical answer</em>; embed that fake answer instead of the raw question (answers look closer to doc chunks than questions!).</td><td>When questions and textbook prose use very different wording.</td></tr>
+              <tr><td><strong>Step-Back Prompting</strong></td><td>Abstract a hyper-specific query to the underlying principle first (e.g., <em>"beta-blocker renal clearance"</em>).</td><td>Multi-step clinical/engineering reasoning.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div class="pager">
+          <a href="04_vector_databases_and_ann_indexing.html">← Prev: 04 Vector DBs &amp; HNSW</a>
+          <a href="06_agentic_crag_self_rag_and_graphrag.html">Next: 06 Agentic, CRAG &amp; GraphRAG →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const docs = [
+      { name: "E11.65 Prior Auth Criteria (EXACT CODE)", d: 7, b: 1 },
+      { name: "General Type-2 Diabetes Overview", d: 1, b: 12 },
+      { name: "Hyperglycemia Coverage Rules (Mentions E11.65)", d: 3, b: 2 },
+      { name: "Insulin Storage FAQ", d: 2, b: 18 },
+      { name: "Clinic Billing Contact List", d: 11, b: 6 }
+    ];
+    const kSlider = document.getElementById("kSlider");
+    function renderRRF() {
+      const k = parseInt(kSlider.value, 10);
+      document.getElementById("kVal").textContent = k;
+      const scored = docs.map(x => ({
+        ...x,
+        score: 1 / (k + x.d) + 1 / (k + x.b)
+      })).sort((a, b) => b.score - a.score);
+      document.getElementById("rrfBody").innerHTML = scored.map((x, idx) => `
+        <tr class="${idx===0?'winner':''}">
+          <td>${x.name}</td>
+          <td>#${x.d}</td>
+          <td>#${x.b}</td>
+          <td><code>${x.score.toFixed(4)}</code></td>
+          <td>${idx===0?'#1 Fused':'#'+(idx+1)}</td>
+        </tr>`).join("");
+    }
+    kSlider.addEventListener("input", renderRRF);
+    renderRRF();
+  </script>
+</body>
+</html>

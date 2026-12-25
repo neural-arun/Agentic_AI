@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 · Checkpointers, External Memory &amp; Long-Term Store — LangGraph Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: #FFFFFF;
+      --canvas: #F2F3F0;
+      --ink: #111312;
+      --muted: #525855;
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: #F0FDFA;
+      --border: rgba(17, 19, 18, 0.12);
+      --border-strong: rgba(17, 19, 18, 0.24);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11.5px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1220px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    /* Interactive Dual-Memory Explorer */
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    .selector-bar { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .sel-group label { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; }
+    .btn-seg { font-family: var(--font-mono); font-size: 12px; padding: 6px 12px; border: 1px solid var(--border-strong); background: var(--canvas); color: var(--ink); cursor: pointer; margin-right: 4px; border-radius: 4px; }
+    .btn-seg.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .mem-panel { border: 1px solid var(--border); border-radius: 4px; padding: 14px 16px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; line-height: 1.6; }
+    .mem-panel strong { display: block; color: var(--accent); font-size: 11px; text-transform: uppercase; margin-bottom: 6px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .prompt-box { background: var(--ink); color: #F8F8F6; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #5EEAD4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(248,248,246,0.35); background: transparent; color: #F8F8F6; border-radius: 3px; cursor: pointer; }
+    .copy-btn:hover { border-color: #5EEAD4; color: #5EEAD4; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangGraph <span>Mastery</span> · 03 / 08</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_graph_vs_functional.html">01 Foundations</a>
+        <a href="02_state_schemas_and_reducers.html">02 State &amp; Reducers</a>
+        <a href="03_checkpointers_and_external_memory.html" class="active">03 Memory &amp; Store</a>
+        <a href="04_streaming_hitl_and_time_travel.html">04 HITL &amp; Travel</a>
+        <a href="05_parallelism_subgraphs_and_map_reduce.html">05 Parallel &amp; Send</a>
+        <a href="06_mcp_studio_and_deployment.html">06 MCP &amp; Deploy</a>
+        <a href="07_capstone_patient_discharge_blueprint.html">07 Blueprint</a>
+        <a href="08_mastery_quiz_and_cheatsheet.html">08 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. Visit chart vs lifetime EHR</a></li>
+        <li><a href="#ladder">2. Checkpointer upgrade ladder</a></li>
+        <li><a href="#dual-lab">3. Interactive dual-memory lab</a></li>
+        <li><a href="#schemas">4. Profile vs Collection schemas</a></li>
+        <li><a href="#maistro">5. Multi-namespace routing agent</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Domains: Adaptive Tutoring &amp; Chronic Care<br />
+        Covers: MemorySaver, thread_id, SqliteSaver, PostgresSaver, BaseStore, InMemoryStore, put/get/search, Trustcall JSON Patch, Profile vs Collection, task_mAIstro pattern
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume II · Guide 03 · Persistence &amp; Personalization</div>
+        <h1>Two memories: <em>this session</em> and <em>every visit forever</em></h1>
+        <p class="lead">
+          By default, every time a LangGraph invocation ends, the graph suffers instant amnesia.
+          Module 1 gives it short-term session recall (Checkpointer). Module 5 gives it lifetime memory across
+          every conversation (Store). Mixing them up is one of the most common architecture mistakes.
+        </p>
+
+        <section id="story">
+          <h2>1. The shift chart vs the lifetime student/patient file</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · University Math Tutor &amp; Clinic Follow-Up</div>
+            <p>
+              Student <strong>Maya</strong> opens a calculus chat on Monday (<code>thread_id="mon-01"</code>) and says:
+              <em>"I struggle with chain-rule word problems and prefer visual steps."</em> The tutor helps her cleanly.
+            </p>
+            <p>
+              On Thursday she clicks <strong>New Chat</strong> (<code>thread_id="thu-02"</code>). A <strong>Checkpointer</strong>
+              alone looks inside <code>thu-02</code>, finds zero prior messages, and asks her to explain her background all over again.
+              To remember Maya's learning preferences across chats, you need a second layer: the <strong>Long-Term Store</strong> keyed by
+              <code>user_id="maya"</code>.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-tag">Short-Term · Checkpointer</div>
+              <h3>Keyed by <code>thread_id</code></h3>
+              <p>Saves a snapshot of the entire State clipboard after every single node runs inside one conversation. Powers multi-turn chat, HITL pauses, and Time Travel replay.</p>
+            </div>
+            <div class="card highlight">
+              <div class="card-tag">Long-Term · Store (BaseStore)</div>
+              <h3>Keyed by <code>namespace + key</code> (e.g., <code>user_id</code>)</h3>
+              <p>A shared key-value document database accessible from <em>any</em> thread. Three core ops: <code>store.put()</code>, <code>store.get()</code>, and <code>store.search()</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="ladder">
+          <h2>2. Zero graph changes: the Checkpointer upgrade ladder</h2>
+          <p>
+            One of LangGraph's cleanest design wins: you attach persistence at <code>builder.compile(checkpointer=...)</code>.
+            You never rewrite a single node when moving from laptop prototype to hospital production.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Checkpointer</th>
+                <th>Where snapshots live</th>
+                <th>Survives restart?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Prototype</strong></td>
+                <td><code>MemorySaver</code></td>
+                <td>Python RAM dictionary</td>
+                <td><strong>No.</strong> Wiped the second your script stops.</td>
+              </tr>
+              <tr>
+                <td><strong>Local Pilot</strong></td>
+                <td><code>SqliteSaver</code></td>
+                <td>Local disk file (e.g., <code>state_db/clinic.db</code>)</td>
+                <td><strong>Yes.</strong> Single-machine persistence for demos &amp; tests.</td>
+              </tr>
+              <tr>
+                <td><strong>Production</strong></td>
+                <td><code>PostgresSaver</code></td>
+                <td>Managed Postgres database</td>
+                <td><strong>Yes + concurrent.</strong> Safe across multiple servers &amp; thousands of patients.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            <strong>Critical runtime rule:</strong> Always pass <code>config = {"configurable": {"thread_id": "..."}}</code> on every call.
+            Forget the <code>thread_id</code>, and the checkpointer has no folder to open or save into.
+          </p>
+        </section>
+
+        <section id="dual-lab">
+          <h2>3. Interactive Dual-Memory Lab: switch thread vs switch user</h2>
+          <p>
+            Toggle between two students and two chat threads below. Watch which memory layer stays fresh and which layer carries across chats.
+          </p>
+          <div class="lab">
+            <div class="selector-bar">
+              <div class="sel-group">
+                <label>1. Choose User (Store key)</label>
+                <button class="btn-seg active" data-user="maya">Maya (Pre-Med)</button>
+                <button class="btn-seg" data-user="ravi">Ravi (CS Track)</button>
+              </div>
+              <div class="sel-group">
+                <label>2. Choose Thread (Checkpointer key)</label>
+                <button class="btn-seg active" data-thread="t1">Monday Chat (t1)</button>
+                <button class="btn-seg" data-thread="t2">Thursday New Chat (t2)</button>
+              </div>
+            </div>
+            <div class="grid-2" style="margin:0;">
+              <div class="mem-panel">
+                <strong>Checkpointer Snapshot · thread_id = <span id="lblThread"></span></strong>
+                <div id="cpContent"></div>
+              </div>
+              <div class="mem-panel" style="border-color:var(--accent);background:var(--accent-soft);">
+                <strong>BaseStore Recall · namespace = ("profile", <span id="lblUser"></span>)</strong>
+                <div id="stContent"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="schemas">
+          <h2>4. Structuring Store memory: Profile vs Collection</h2>
+          <p>
+            Once you have a cross-thread Store, how should you shape the JSON documents inside it? Module 5 gives two battle-tested patterns:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Pattern</th>
+                <th>Document shape</th>
+                <th>Update strategy (Trustcall)</th>
+                <th>Healthcare / Education example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Profile</strong></td>
+                <td><strong>One</strong> fixed-shape JSON document at a single key (e.g., <code>key="user_profile"</code>).</td>
+                <td><strong>JSON Patch (<code>PatchDoc</code>)</strong> updates only changed fields without erasing untouched fields (like name or language).</td>
+                <td>Patient contact card, preferred language, primary clinician, learning style, current semester.</td>
+              </tr>
+              <tr>
+                <td><strong>Collection</strong></td>
+                <td><strong>Many</strong> separate documents under UUID keys; retrieved via <code>store.search(namespace)</code>.</td>
+                <td><strong><code>enable_inserts=True</code></strong> — creates new items, patches existing ones, or leaves untouched ones alone.</td>
+                <td>List of drug allergies, open care-plan tasks, recurring math misconceptions, assignment deadlines.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            <strong>Why Trustcall JSON Patch beats naive overwriting:</strong> If a patient says <em>"Also add latex to my allergies,"</em>
+            asking an LLM to regenerate the entire 15-field JSON object risks accidentally dropping penicillin. Patching sends only the surgical diff.
+          </p>
+        </section>
+
+        <section id="maistro">
+          <h2>5. The <code>task_mAIstro</code> pattern: multi-namespace routing agent</h2>
+          <p>
+            Instead of stuffing every memory type into one giant prompt, Module 5's capstone uses <strong>three dedicated namespaces</strong>
+            and <strong>one routing tool</strong> whose only job is deciding which memory lane to update — then looping back to reply naturally:
+          </p>
+          <div class="diagram-box">
+            <div class="diagram-caption">Architecture · CarePlan Coordinator (adapted from Module 5 task_mAIstro)</div>
+            <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Multi-namespace memory routing graph">
+              <circle cx="48" cy="110" r="22" fill="#111312"/>
+              <text x="48" y="114" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#fff">START</text>
+              <line x1="70" y1="110" x2="112" y2="110" stroke="#111312" stroke-width="1.5"/>
+              <polygon points="112,105 122,110 112,115" fill="#111312"/>
+
+              <rect x="122" y="70" width="174" height="80" rx="5" fill="#0F766E" stroke="#111312" stroke-width="1.5"/>
+              <text x="209" y="102" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">care_coordinator</text>
+              <text x="209" y="122" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#CCFBF1">loads all 3 namespaces</text>
+              <text x="209" y="136" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#CCFBF1">tool: UpdateMemory(type)</text>
+
+              <!-- Branches -->
+              <path d="M 296 92 L 382 40" fill="none" stroke="#111312" stroke-width="1.5"/>
+              <path d="M 296 110 L 382 110" fill="none" stroke="#111312" stroke-width="1.5"/>
+              <path d="M 296 128 L 382 180" fill="none" stroke="#111312" stroke-width="1.5"/>
+
+              <rect x="382" y="16" width="210" height="48" rx="5" fill="#FFFFFF" stroke="#111312" stroke-width="1.4"/>
+              <text x="487" y="37" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" font-weight="600" fill="#111312">update_profile</text>
+              <text x="487" y="53" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#0F766E">("profile", user_id) · Patch</text>
+
+              <rect x="382" y="86" width="210" height="48" rx="5" fill="#FFFFFF" stroke="#111312" stroke-width="1.4"/>
+              <text x="487" y="107" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" font-weight="600" fill="#111312">update_care_tasks</text>
+              <text x="487" y="123" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#0F766E">("tasks", user_id) · UUID Collection</text>
+
+              <rect x="382" y="156" width="210" height="48" rx="5" fill="#FFFFFF" stroke="#111312" stroke-width="1.4"/>
+              <text x="487" y="177" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" font-weight="600" fill="#111312">update_instructions</text>
+              <text x="487" y="193" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#0F766E">("instructions", user_id) · Style</text>
+
+              <!-- Return loop -->
+              <path d="M 592 40 L 634 40 L 634 210 L 209 210 L 209 158" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+              <path d="M 592 110 L 634 110" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+              <path d="M 592 180 L 634 180" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+              <polygon points="204,158 209,150 214,158" fill="#0F766E"/>
+
+              <!-- Exit -->
+              <path d="M 209 70 L 209 16 L 708 16 L 708 86" fill="none" stroke="#111312" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <polygon points="703,86 708,94 713,86" fill="#111312"/>
+              <circle cx="708" cy="118" r="22" fill="#FFFFFF" stroke="#111312" stroke-width="2"/>
+              <circle cx="708" cy="118" r="16" fill="#111312"/>
+              <text x="708" y="122" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#fff">END</text>
+            </svg>
+          </div>
+          <p>
+            The third namespace — <strong><code>instructions</code></strong> — is subtle and brilliant: when a doctor or student says
+            <em>"Always keep reminders under 2 bullets and never message after 8pm,"</em> the agent updates its own future
+            behavior instructions permanently across every thread without redeploying code!
+          </p>
+        </section>
+
+        <section id="prompt">
+          <h2>6. Coding agent brief</h2>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · Dual-Memory CarePlan Coordinator</span><button class="copy-btn" data-copy="p3">Copy brief</button></div><span id="p3">Build a LangGraph chronic-care check-in agent using BOTH a Checkpointer and a BaseStore.
+
+Model: gpt-6-luna (or free OpenRouter model).
+Persistence:
+  - Short-term Checkpointer: SqliteSaver writing to state_db/care_threads.db (keyed by thread_id).
+  - Long-term Store: InMemoryStore for dev (structured cleanly so PostgresStore swaps in later), keyed by user_id.
+Namespaces:
+  - ("profile", user_id): single fixed-shape Pydantic doc (name, language, caregiver_contact) updated via JSON Patch / Trustcall.
+  - ("care_tasks", user_id): UUID collection (medication reminders, lab bookings) with enable_inserts=True.
+  - ("instructions", user_id): user's standing communication preferences.
+Routing:
+  - Single UpdateMemory tool accepting update_type: Literal["profile", "care_tasks", "instructions"].
+  - Each update node mutates only its namespace and loops back to care_coordinator.
+Verify: Start thread_id="visit-1" for user_id="pat-42" and state an allergy + preference; start brand-new thread_id="visit-2" for user_id="pat-42" and prove both persist while raw chat history resets cleanly.</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="02_state_schemas_and_reducers.html">← Prev: 02 State &amp; Reducers</a>
+          <a href="04_streaming_hitl_and_time_travel.html">Next: 04 HITL &amp; Time Travel →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const dualData = {
+      maya: {
+        profile: 'name: "Maya Patel"\ntrack: "Pre-Med Biology"\npreferred_style: "Visual analogies first"\nweak_spots (Collection): ["chain rule", "organic isomers"]',
+        t1: 'Messages (4):\n• "Explain chain rule with heart-rate example"\n• AI drew 2-step flow\n• "Quiz me on one problem"\n• "Got it right!"',
+        t2: 'Messages (0 — BRAND NEW THREAD):\n• Empty visit transcript!\n• Yet the tutor STILL greets Maya visually and revisits chain rule — because BaseStore remembers her across threads.'
+      },
+      ravi: {
+        profile: 'name: "Ravi Nair"\ntrack: "Computer Science"\npreferred_style: "Concise bullet checklists"\nweak_spots (Collection): ["recursion base cases"]',
+        t1: 'Messages (2):\n• "Why did my binary tree function loop forever?"\n• AI spotted missing null check.',
+        t2: 'Messages (0 — BRAND NEW THREAD):\n• Empty visit transcript!\n• BaseStore pulls Ravi\'s CS profile & recursion gap — zero bleed-over from Maya\'s namespace!'
+      }
+    };
+
+    let selUser = "maya";
+    let selThread = "t1";
+
+    function renderDual() {
+      document.getElementById("lblThread").textContent = `"${selUser}-${selThread}"`;
+      document.getElementById("lblUser").textContent = `"${selUser}"`;
+      document.getElementById("cpContent").textContent = dualData[selUser][selThread];
+      document.getElementById("stContent").textContent = dualData[selUser].profile;
+    }
+
+    document.querySelectorAll("[data-user]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("[data-user]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        selUser = b.dataset.user;
+        renderDual();
+      });
+    });
+    document.querySelectorAll("[data-thread]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("[data-thread]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        selThread = b.dataset.thread;
+        renderDual();
+      });
+    });
+    renderDual();
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = "Copy brief"), 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

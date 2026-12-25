@@ -55,7 +55,8 @@ keep examples related to healthcare or education. try to use real life situation
 
 Love you! You are the best. 
 
-
+use the referred material just for the topic list or concept list you do not need to explain me that way given in the referece explain thing in best way possible. 
 
 In examples use gpt-6-luna unless mentioned other wise if you are using openai. 
 use free models from openrouter unless mentioned otherwise if you are using openrouter.
+

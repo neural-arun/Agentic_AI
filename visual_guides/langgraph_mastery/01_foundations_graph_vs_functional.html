@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 · Foundations, Graph API &amp; ReAct Cycle — LangGraph Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: #FFFFFF;
+      --canvas: #F2F3F0;
+      --ink: #111312;
+      --muted: #525855;
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: #F0FDFA;
+      --border: rgba(17, 19, 18, 0.12);
+      --border-strong: rgba(17, 19, 18, 0.24);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .masthead-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--muted);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 48px 24px 96px;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 840px);
+      gap: 56px;
+      align-items: start;
+    }
+    aside.toc {
+      position: sticky;
+      top: 84px;
+      border-right: 1px solid var(--border);
+      padding-right: 20px;
+    }
+    .toc-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+      padding-left: 10px;
+      border-left: 2px solid transparent;
+    }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 3.85rem);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 66ch;
+      margin-bottom: 36px;
+    }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 {
+      font-family: var(--font-display);
+      font-size: 2.05rem;
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 20px 24px;
+      margin: 24px 0;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+    .story-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .story p:last-child { margin-bottom: 0; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 24px 0; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+    }
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    /* Interactive Topology Stepper */
+    .lab {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 24px 0;
+    }
+    .lab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--canvas);
+    }
+    .lab-tab {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 11px 16px;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lab-tab:hover { color: var(--ink); background: var(--surface); }
+    .lab-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    .lab-body { padding: 24px; }
+    .lab-query {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin-bottom: 18px;
+    }
+    .lab-query strong { color: var(--accent); }
+    .lab-canvas {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .lab-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--canvas); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn.primary:hover { background: var(--accent-dark); }
+    .step-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .trace-box {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px 16px;
+      background: var(--surface);
+      font-size: 14px;
+    }
+    .trace-box .trace-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .trace-outcome {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    /* Node Anatomy Clickable Cards */
+    .anatomy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .api-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .api-card.recommended { border-color: var(--accent); background: var(--accent-soft); }
+    .api-card ul { padding-left: 18px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+    .api-card li { margin-bottom: 6px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--canvas);
+    }
+
+    .callout {
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      background: var(--surface);
+      margin: 24px 0;
+    }
+    .callout-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .callout p { font-size: 14.5px; margin-bottom: 0; }
+
+    .prompt-box {
+      background: var(--ink);
+      color: #F8F8F6;
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      margin: 20px 0;
+      white-space: pre-wrap;
+    }
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      color: #5EEAD4;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border: 1px solid rgba(248, 248, 246, 0.35);
+      background: transparent;
+      color: #F8F8F6;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: #5EEAD4; color: #5EEAD4; }
+
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .pager a {
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface);
+    }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3, .grid-2, .anatomy-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangGraph <span>Mastery</span> · 01 / 08</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_graph_vs_functional.html" class="active">01 Foundations</a>
+        <a href="02_state_schemas_and_reducers.html">02 State &amp; Reducers</a>
+        <a href="03_checkpointers_and_external_memory.html">03 Memory &amp; Store</a>
+        <a href="04_streaming_hitl_and_time_travel.html">04 HITL &amp; Travel</a>
+        <a href="05_parallelism_subgraphs_and_map_reduce.html">05 Parallel &amp; Send</a>
+        <a href="06_mcp_studio_and_deployment.html">06 MCP &amp; Deploy</a>
+        <a href="07_capstone_patient_discharge_blueprint.html">07 Blueprint</a>
+        <a href="08_mastery_quiz_and_cheatsheet.html">08 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. When a single loop breaks</a></li>
+        <li><a href="#primitives">2. The 3 core primitives</a></li>
+        <li><a href="#apis">3. Graph API vs Functional API</a></li>
+        <li><a href="#docstrings">4. Tool binding &amp; docstrings</a></li>
+        <li><a href="#lab">5. Interactive topology lab</a></li>
+        <li><a href="#compile">6. Why compile() matters</a></li>
+        <li><a href="#prompt">7. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Domain: Rural Clinic Triage<br />
+        Covers: StateGraph, Nodes, Edges, START/END, bind_tools, ToolNode, tools_condition, ReAct cycle, Graph vs Functional API<br />
+        Prev series: <a href="../langchain_mastery/01_foundations_and_agents.html" style="text-decoration:underline;">LangChain Mastery</a>
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume II · Guide 01 · Architecture Foundations</div>
+        <h1>From black-box loops to <em>explicit floor plans</em></h1>
+        <p class="lead">
+          LangChain taught you how to hand one model a set of tools and let it run inside a pre-built loop.
+          LangGraph pulls the ceiling off that loop so you can draw the exact hallways, checkpoints, branches,
+          and return paths of a healthcare or education system.
+        </p>
+
+        <section id="story">
+          <h2>1. The clinic floor plan story</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · St. Jude Rural Triage Desk</div>
+            <p>
+              After building your LangChain clinic triage agent, week one goes well — until a mother arrives with
+              two requests in one message: <em>"Check whether Maya has a penicillin allergy in her chart, and calculate
+              her weight-based amoxicillin dose."</em>
+            </p>
+            <p>
+              In a naive one-shot router, the assistant checks the allergy tool, gets the result, and walks straight
+              to the exit door — completely forgetting to calculate the dose. Worse, hospital compliance now asks:
+              <em>"Can you draw the exact route every patient note takes, prove a nurse can pause before prescribing,
+              and replay step 3 if an audit happens?"</em> A hidden agent loop cannot answer that. A graph can.
+            </p>
+          </div>
+          <p>
+            That is the real difference between <strong>LangChain</strong> and <strong>LangGraph</strong>.
+            LangChain gives you the individual ingredients — models (<code>gpt-6-luna</code> or free OpenRouter models),
+            prompts, tools, messages, structured output schemas. LangGraph is the <strong>floor plan and traffic controller</strong>
+            that decides who acts next, what gets written onto the shared clipboard, when execution pauses, and when it loops back.
+          </p>
+        </section>
+
+        <section id="primitives">
+          <h2>2. The three primitives of every LangGraph system</h2>
+          <p>
+            No matter how large a clinical orchestrator or adaptive tutoring platform becomes, it is built out of exactly
+            three objects plus two bookend markers (<code>START</code> and <code>END</code>):
+          </p>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-tag">Primitive 01 · State</div>
+              <h3>The Patient Clipboard</h3>
+              <p>A shared dictionary passed across the whole graph. Every node can read keys from it and return only the keys it wants to update (e.g., <code>messages</code>, <code>allergy_status</code>, <code>dose_mg</code>).</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Primitive 02 · Nodes</div>
+              <h3>The Specialists</h3>
+              <p>Plain workers (an LLM call, a database lookup, a dose calculator, a rubric grader). Input: current State. Output: a partial update patch sent back to the clipboard.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Primitive 03 · Edges</div>
+              <h3>The Hallway Rules</h3>
+              <p>Lines connecting nodes. <strong>Normal edges</strong> always go A → B. <strong>Conditional edges</strong> inspect State and pick B or C (or loop back to A) dynamically.</p>
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-caption">Conceptual diagram · The anatomy of a StateGraph (Education example: Lecture Video → Study Guide)</div>
+            <svg viewBox="0 0 780 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="StateGraph diagram showing State clipboard feeding three sequential nodes">
+              <!-- Shared State Rail -->
+              <rect x="20" y="16" width="740" height="44" rx="5" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="36" y="42" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#0F766E">SHARED STATE CLIPBOARD</text>
+              <rect x="235" y="25" width="120" height="26" rx="3" fill="#FFFFFF" stroke="rgba(17,19,18,0.2)"/>
+              <text x="295" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#111312">video_url</text>
+              <rect x="368" y="25" width="120" height="26" rx="3" fill="#FFFFFF" stroke="rgba(17,19,18,0.2)"/>
+              <text x="428" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#111312">transcript</text>
+              <rect x="501" y="25" width="110" height="26" rx="3" fill="#FFFFFF" stroke="rgba(17,19,18,0.2)"/>
+              <text x="556" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#111312">quiz_title</text>
+              <rect x="624" y="25" width="120" height="26" rx="3" fill="#FFFFFF" stroke="rgba(17,19,18,0.2)"/>
+              <text x="684" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#111312">study_guide</text>
+
+              <!-- Vertical read/write arrows -->
+              <line x1="210" y1="60" x2="210" y2="108" stroke="#0F766E" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="395" y1="60" x2="395" y2="108" stroke="#0F766E" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="585" y1="60" x2="585" y2="108" stroke="#0F766E" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+              <!-- Flow Nodes -->
+              <circle cx="52" cy="136" r="24" fill="#111312"/>
+              <text x="52" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#F8F8F6" font-weight="600">START</text>
+
+              <line x1="76" y1="136" x2="128" y2="136" stroke="#111312" stroke-width="1.5"/>
+              <polygon points="128,131 138,136 128,141" fill="#111312"/>
+
+              <rect x="138" y="108" width="144" height="56" rx="5" fill="#FFFFFF" stroke="#111312" stroke-width="1.5"/>
+              <text x="210" y="132" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="600" fill="#111312">extract_transcript</text>
+              <text x="210" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#525855">writes: transcript</text>
+
+              <line x1="282" y1="136" x2="313" y2="136" stroke="#111312" stroke-width="1.5"/>
+              <polygon points="313,131 323,136 313,141" fill="#111312"/>
+
+              <rect x="323" y="108" width="144" height="56" rx="5" fill="#FFFFFF" stroke="#111312" stroke-width="1.5"/>
+              <text x="395" y="132" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="600" fill="#111312">draft_title</text>
+              <text x="395" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#525855">reads: transcript</text>
+
+              <line x1="467" y1="136" x2="498" y2="136" stroke="#111312" stroke-width="1.5"/>
+              <polygon points="498,131 508,136 498,141" fill="#111312"/>
+
+              <rect x="508" y="108" width="154" height="56" rx="5" fill="#FFFFFF" stroke="#111312" stroke-width="1.5"/>
+              <text x="585" y="132" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="600" fill="#111312">write_study_guide</text>
+              <text x="585" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#525855">reads: title + transcript</text>
+
+              <line x1="662" y1="136" x2="695" y2="136" stroke="#111312" stroke-width="1.5"/>
+              <polygon points="695,131 705,136 695,141" fill="#111312"/>
+
+              <circle cx="730" cy="136" r="24" fill="#FFFFFF" stroke="#111312" stroke-width="2"/>
+              <circle cx="730" cy="136" r="18" fill="#111312"/>
+              <text x="730" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#F8F8F6" font-weight="600">END</text>
+            </svg>
+          </div>
+          <p>
+            Notice how <code>write_study_guide</code> can still read <code>transcript</code> even though <code>draft_title</code> ran in between.
+            Because everything lives on the shared State clipboard, downstream nodes never lose upstream facts — and every node stays small,
+            testable, and replaceable.
+          </p>
+        </section>
+
+        <section id="apis">
+          <h2>3. Graph API vs Functional API</h2>
+          <p>
+            The LangGraph course mentions two ways to author a workflow. Think of it like choosing between drawing an
+            <strong>architectural blueprint</strong> versus writing a <strong>standard recipe checklist</strong>:
+          </p>
+          <div class="anatomy-grid">
+            <div class="api-card recommended">
+              <div class="card-tag">Recommended first · Graph API</div>
+              <h3>Explicit Nodes, Edges &amp; StateGraph</h3>
+              <p style="font-size:14px;">You declare every box and arrow upfront. Best when designing multi-agent healthcare/education systems with teams or handing specs to coding agents.</p>
+              <ul>
+                <li>Produces an instant visual diagram for clinicians, teachers, or stakeholders.</li>
+                <li>Makes branches, loops, parallelism, and subgraphs impossible to hide.</li>
+                <li>Native fit for LangGraph Studio inspection, breakpoints, and time travel.</li>
+              </ul>
+            </div>
+            <div class="api-card">
+              <div class="card-tag">Alternative · Functional API</div>
+              <h3>Workflow Steps via Standard Control Flow</h3>
+              <p style="font-size:14px;">Instead of declaring edges separately, you write ordinary <code>if/else</code> and <code>for</code> logic wrapped as durable tasks with an entrypoint.</p>
+              <ul>
+                <li>Faster to migrate existing linear Python scripts into durable workflows.</li>
+                <li>Keeps persistence, interrupts, and streaming underneath.</li>
+                <li>Harder to visualize complex multi-agent handoffs at a glance.</li>
+              </ul>
+            </div>
+          </div>
+          <p>
+            <strong>System-builder rule:</strong> Master the Graph API first. Once you think in <em>state, nodes, edges, and reducers</em>,
+            every coding agent you direct will produce cleaner, safer, auditable workflows.
+          </p>
+        </section>
+
+        <section id="docstrings">
+          <h2>4. Tool binding, docstrings &amp; <code>tools_condition</code></h2>
+          <p>
+            A subtle trap trips up almost every beginner moving from plain chatbots to LangGraph:
+            <strong>binding a tool to an LLM does NOT execute the tool.</strong> It works in two strictly separate phases:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Phase</th>
+                <th>Component</th>
+                <th>What actually happens inside the clinic desk</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Equip (Know)</strong></td>
+                <td><code>bind_tools()</code> + Docstring</td>
+                <td>Hands the LLM a laminated menu of tools. The <strong>docstring</strong> (plain-English description + argument types) is the only contract telling the model <em>when</em> to pick a tool and what arguments to fill. Bad docstring = wrong tool call.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Decide (Emit)</strong></td>
+                <td><code>assistant</code> node</td>
+                <td>The LLM outputs an <code>AIMessage</code> whose text content is empty, carrying a structured <code>tool_calls</code> request (e.g., <code>check_allergy(patient_id="M-104")</code>). Nothing has run yet!</td>
+              </tr>
+              <tr>
+                <td><strong>3. Route</strong></td>
+                <td><code>tools_condition</code></td>
+                <td>A pre-built conditional edge inspector. Rule: <em>if the latest message contains <code>tool_calls</code> → route to node named <code>"tools"</code>; otherwise → route to <code>END</code>.</em></td>
+              </tr>
+              <tr>
+                <td><strong>4. Execute</strong></td>
+                <td><code>ToolNode</code></td>
+                <td>Actually runs the requested tool(s), catches results, and appends a <code>ToolMessage</code> with the matching <code>tool_call_id</code> back onto State.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="lab">
+          <h2>5. Interactive Topology Lab: 4 steps from script to ReAct agent</h2>
+          <p>
+            Click through all four progressive topologies from Module 1 &amp; the LangGraph course. Each tab runs the
+            <strong>exact same two-part patient request</strong>. Watch why adding one single return arrow transforms the entire system.
+          </p>
+
+          <div class="lab" id="topologyLab">
+            <div class="lab-tabs" role="tablist">
+              <button class="lab-tab active" data-mode="simple" role="tab">1. Simple Graph</button>
+              <button class="lab-tab" data-mode="chain" role="tab">2. Chain (bind_tools only)</button>
+              <button class="lab-tab" data-mode="router" role="tab">3. One-Shot Router</button>
+              <button class="lab-tab" data-mode="agent" role="tab">4. ReAct Agent (Cycle)</button>
+            </div>
+            <div class="lab-body">
+              <div class="lab-query">
+                <strong>Patient Query:</strong> "Check Maya's penicillin allergy note AND calculate her amoxicillin dose (18 kg child)."
+              </div>
+              <div class="lab-canvas" id="labSvgWrap"></div>
+              <div class="lab-controls">
+                <button class="btn primary" id="labNext">Step forward →</button>
+                <button class="btn" id="labReset">Reset</button>
+                <span class="step-badge" id="labStepBadge">Step 1 / 4</span>
+              </div>
+              <div class="trace-box">
+                <div class="trace-title" id="labTraceTitle">Step 1 · START</div>
+                <div id="labTraceText"></div>
+                <div class="trace-outcome" id="labOutcome"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div class="callout-label">The one-edge insight (ReAct = Reason · Act · Observe)</div>
+            <p>
+              Compare Tab 3 (<strong>Router</strong>) and Tab 4 (<strong>ReAct Agent</strong>). The nodes are identical.
+              The tools are identical. The model (<code>gpt-6-luna</code>) is identical.
+              Replacing <code>tools → END</code> with <strong><code>tools → assistant</code></strong> creates a feedback cycle:
+              the LLM <em>acts</em> (calls allergy check), <em>observes</em> the result, <em>reasons</em> that the dose calculation is still unanswered,
+              acts again, and exits to <code>END</code> only when the full answer is complete.
+            </p>
+          </div>
+        </section>
+
+        <section id="compile">
+          <h2>6. Why <code>compile()</code> is mandatory before running</h2>
+          <p>
+            Building a <code>StateGraph</code> is like sketching rooms on tracing paper. Nothing can run until you call
+            <code>graph = builder.compile()</code>. Compilation does three critical jobs behind the scenes:
+          </p>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-tag">Check 01</div>
+              <h3>Topology validation</h3>
+              <p>Verifies there are no dangling edges, unreachable dead nodes, or missing <code>START</code>/<code>END</code> links.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Check 02</div>
+              <h3>Runtime attachment</h3>
+              <p>Hooks in your <strong>checkpointer</strong> (short-term visit memory), <strong>store</strong> (cross-visit memory), and static <strong>breakpoints</strong> — all without changing your nodes.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Check 03</div>
+              <h3>Executable interface</h3>
+              <p>Turns the blueprint into a runnable object supporting <code>.invoke()</code>, <code>.stream()</code>, <code>.astream_events()</code>, and LangGraph Studio visualization.</p>
+            </div>
+          </div>
+          <p>
+            Note on basic chatbots: in the course's very first example, State uses <code>messages</code> with the <code>add_messages</code> reducer
+            (covered deeply in <a href="02_state_schemas_and_reducers.html" style="color:var(--accent);text-decoration:underline;">Guide 02</a>)
+            so every human question and AI reply is <strong>appended</strong> instead of wiping the previous turn.
+          </p>
+        </section>
+
+        <section id="prompt">
+          <h2>7. Coding agent brief (copy &amp; adapt)</h2>
+          <p>
+            Remember: you design the architecture; your coding agent writes the syntax. Here is the exact structured brief
+            to generate a clean ReAct triage graph without touching code by hand:
+          </p>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · LangGraph ReAct Intake Agent</span><button class="copy-btn" data-copy="p1">Copy brief</button></div><span id="p1">Build a LangGraph application using the Graph API (StateGraph) for a rural clinic intake assistant.
+
+Model: OpenAI gpt-6-luna via init_chat_model (or a free OpenRouter model if OPENROUTER_API_KEY is set).
+State: MessagesState (messages appended via add_messages reducer).
+Tools (with crisp docstrings explaining when to use each and exact argument types):
+  1. check_allergy_note(patient_id: str) -> str
+  2. calculate_pediatric_dose(drug: str, weight_kg: float) -> dict
+
+Graph Topology:
+  - START -> assistant
+  - assistant uses tools_condition: if tool_calls present -> "tools" (ToolNode), else -> END
+  - tools -> assistant (ReAct cycle so multi-part patient requests finish completely)
+
+Requirements:
+  - Compile the graph and export a Mermaid PNG diagram to docs/graph.png.
+  - Test with a two-part query: allergy lookup + weight-based dose calculation in one sentence.
+  - Print each message role cleanly (Human / AI tool_call / Tool / Final AI).</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="../langchain_mastery/07_readiness_quiz.html">← Back: LangChain Readiness Quiz</a>
+          <a href="02_state_schemas_and_reducers.html">Next: 02 State Schemas &amp; Reducers →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const modes = {
+      simple: {
+        outcome: "Outcome: Picks ONE branch based on a hardcoded rule. No LLM tool calling, no external lookup, no loop.",
+        steps: [
+          {
+            active: "START",
+            title: "Step 1 · START",
+            text: "Patient query enters the graph as plain text inside a simple TypedDict string key (`graph_state`)."
+          },
+          {
+            active: "intake",
+            title: "Step 2 · intake node",
+            text: "Appends 'Patient arrived.' to `graph_state`. By default, without a reducer, each write OVERRIDES the previous string value."
+          },
+          {
+            active: "decide",
+            title: "Step 3 · decide_priority (conditional edge)",
+            text: "Inspects State with plain logic (50/50 rule or keyword match). Sends the patient to either `fast_track` OR `urgent_desk`."
+          },
+          {
+            active: "branch",
+            title: "Step 4 · urgent_desk → END",
+            text: "Single selected branch finishes and exits to END. Great for deterministic triage routing, useless for answering multi-part clinical questions."
+          }
+        ],
+        svg: (active) => {
+          const fill = (id) => active === id ? "#0F766E" : "#FFFFFF";
+          const txt = (id) => active === id ? "#FFFFFF" : "#111312";
+          const bFill = active === "branch" ? "#0F766E" : "#FFFFFF";
+          const bTxt = active === "branch" ? "#FFFFFF" : "#111312";
+          return `<svg viewBox="0 0 740 165" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="52" cy="82" r="24" fill="${active==='START'?'#0F766E':'#111312'}"/>
+            <text x="52" y="86" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#fff">START</text>
+            <line x1="76" y1="82" x2="128" y2="82" stroke="#111312" stroke-width="1.5"/>
+            <polygon points="128,77 138,82 128,87" fill="#111312"/>
+            <rect x="138" y="54" width="128" height="56" rx="5" fill="${fill('intake')}" stroke="#111312" stroke-width="1.5"/>
+            <text x="202" y="86" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="${txt('intake')}">intake</text>
+            <line x1="266" y1="82" x2="314" y2="82" stroke="#111312" stroke-width="1.5"/>
+            <polygon points="314,77 324,82 314,87" fill="#111312"/>
+            <polygon points="374,40 426,82 374,124 322,82" fill="${fill('decide')}" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="4 2"/>
+            <text x="374" y="86" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="${txt('decide')}">decide</text>
+            <path d="M 412 64 L 478 36" fill="none" stroke="#111312" stroke-width="1.5"/>
+            <rect x="478" y="14" width="126" height="44" rx="5" fill="#FFFFFF" stroke="rgba(17,19,18,0.35)" stroke-width="1.2"/>
+            <text x="541" y="40" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" fill="#525855">fast_track</text>
+            <path d="M 412 100 L 478 128" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+            <rect x="478" y="106" width="126" height="44" rx="5" fill="${bFill}" stroke="#111312" stroke-width="1.5"/>
+            <text x="541" y="132" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" font-weight="600" fill="${bTxt}">urgent_desk</text>
+            <path d="M 604 36 L 664 72" fill="none" stroke="rgba(17,19,18,0.4)" stroke-width="1.3"/>
+            <path d="M 604 128 L 664 92" fill="none" stroke="#111312" stroke-width="1.5"/>
+            <circle cx="688" cy="82" r="24" fill="#FFFFFF" stroke="#111312" stroke-width="2"/>
+            <circle cx="688" cy="82" r="18" fill="#111312"/>
+            <text x="688" y="86" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#fff">END</text>
+          </svg>`;
+        }
+      },
+      chain: {
+        outcome: "Outcome: FAILS to answer! The LLM emitted tool_calls intent, because bind_tools() only teaches it what tools exist — there is NO ToolNode to run them.",
+        steps: [
+          {
+            active: "START",
+            title: "Step 1 · START",
+            text: "Query enters `MessagesState` (a list of messages managed by `add_messages`)."
+          },
+          {
+            active: "llm",
+            title: "Step 2 · tool_calling_llm node",
+            text: "Model reads docstrings via `bind_tools()`. It outputs an AIMessage saying: \"I want to call check_allergy_note('M-104')\", content=\"\"."
+          },
+          {
+            active: "END",
+            title: "Step 3 · END (No Tool Executed!)",
+            text: "The graph terminates immediately. No allergy lookup ran. No dose was calculated. The user receives an empty text body with raw unexecuted tool_calls metadata."
+          }
+        ],
+        svg: (active) => `<svg viewBox="0 0 740 130" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="110" cy="65" r="24" fill="${active==='START'?'#0F766E':'#111312'}"/>
+          <text x="110" y="69" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#fff">START</text>
+          <line x1="134" y1="65" x2="256" y2="65" stroke="#111312" stroke-width="1.5"/>
+          <polygon points="256,60 266,65 256,70" fill="#111312"/>
+          <rect x="266" y="33" width="210" height="64" rx="5" fill="${active==='llm'?'#0F766E':'#FFFFFF'}" stroke="#111312" stroke-width="1.5"/>
+          <text x="371" y="60" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="${active==='llm'?'#fff':'#111312'}">tool_calling_llm</text>
+          <text x="371" y="79" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="${active==='llm'?'#CCFBF1':'#525855'}">emits tool_calls only</text>
+          <line x1="476" y1="65" x2="594" y2="65" stroke="#111312" stroke-width="1.5"/>
+          <polygon points="594,60 604,65 594,70" fill="#111312"/>
+          <circle cx="628" cy="65" r="24" fill="${active==='END'?'#0F766E':'#111312'}"/>
+          <text x="628" y="69" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#fff">END</text>
+          <text x="371" y="118" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#525855">⚠ Missing ToolNode — emitted request is never executed</text>
+        </svg>`
+      },
+      router: {
+        outcome: "Outcome: PARTIAL answer! Runs check_allergy_note, dumps raw ToolMessage straight to END. The dose calculation is DROPPED because tools never returns to the LLM.",
+        steps: [
+          {
+            active: "START",
+            title: "Step 1 · START",
+            text: "Two-part patient request enters `MessagesState`."
+          },
+          {
+            active: "llm",
+            title: "Step 2 · assistant (tool_calling_llm)",
+            text: "Picks the first task: emits `tool_call: check_allergy_note(patient_id='M-104')`."
+          },
+          {
+            active: "cond",
+            title: "Step 3 · tools_condition",
+            text: "Detects `tool_calls` on the latest AIMessage → routes into the `tools` node instead of `END`."
+          },
+          {
+            active: "tools",
+            title: "Step 4 · ToolNode executes once",
+            text: "Returns ToolMessage: \"Confirmed penicillin allergy (hives, 2024).\" — and because the edge points to END, execution stops immediately. Dose calculation never runs!"
+          }
+        ],
+        svg: (active) => `<svg viewBox="0 0 740 165" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="82" r="24" fill="${active==='START'?'#0F766E':'#111312'}"/>
+          <text x="60" y="86" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#fff">START</text>
+          <line x1="84" y1="82" x2="148" y2="82" stroke="#111312" stroke-width="1.5"/>
+          <polygon points="148,77 158,82 148,87" fill="#111312"/>
+          <rect x="158" y="52" width="160" height="60" rx="5" fill="${active==='llm'?'#0F766E':'#FFFFFF'}" stroke="#111312" stroke-width="1.5"/>
+          <text x="238" y="79" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="${active==='llm'?'#fff':'#111312'}">assistant</text>
+          <text x="238" y="96" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="${active==='llm'?'#CCFBF1':'#525855'}">bind_tools()</text>
+          <line x1="318" y1="82" x2="362" y2="82" stroke="#111312" stroke-width="1.5"/>
+          <polygon points="362,77 372,82 362,87" fill="#111312"/>
+          <polygon points="418,45 464,82 418,119 372,82" fill="${active==='cond'?'#0F766E':'#FFFFFF'}" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <text x="418" y="80" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="${active==='cond'?'#fff':'#0F766E'}">tools_</text>
+          <text x="418" y="92" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="${active==='cond'?'#fff':'#0F766E'}">condition</text>
+          <path d="M 450 62 L 502 36" fill="none" stroke="rgba(17,19,18,0.4)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="466" y="34" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#525855">no tool</text>
+          <path d="M 450 102 L 502 122" fill="none" stroke="#111312" stroke-width="1.5"/>
+          <rect x="502" y="98" width="110" height="48" rx="5" fill="${active==='tools'?'#0F766E':'#FFFFFF'}" stroke="#111312" stroke-width="1.5"/>
+          <text x="557" y="126" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="${active==='tools'?'#fff':'#111312'}">tools</text>
+          <path d="M 612 122 L 664 94" fill="none" stroke="#111312" stroke-width="1.5"/>
+          <text x="646" y="126" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#525855">no loop!</text>
+          <path d="M 502 36 L 664 70" fill="none" stroke="rgba(17,19,18,0.4)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <circle cx="688" cy="82" r="24" fill="#FFFFFF" stroke="#111312" stroke-width="2"/>
+          <circle cx="688" cy="82" r="18" fill="#111312"/>
+          <text x="688" y="86" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#fff">END</text>
+        </svg>`
+      },
+      agent: {
+        outcome: "Outcome: COMPLETE & SAFE! Flags penicillin allergy, refuses amoxicillin, calculates safe azithromycin alternative for 18 kg, and returns one clear clinical note.",
+        steps: [
+          {
+            active: "llm1",
+            title: "Step 1 · assistant (Reason #1)",
+            text: "Reads both parts of the request. Decides to ACT first: calls `check_allergy_note('M-104')`."
+          },
+          {
+            active: "tools",
+            title: "Step 2 · ToolNode (Act #1) → Loop back!",
+            text: "Returns ToolMessage: \"Confirmed penicillin allergy (hives, 2024).\" Because of the `tools → assistant` return edge, control flows BACK to the assistant."
+          },
+          {
+            active: "llm2",
+            title: "Step 3 · assistant (Observe & Reason #2)",
+            text: "Observes the allergy! Switches safely away from amoxicillin and calls `calculate_pediatric_dose(drug='azithromycin', weight_kg=18)`."
+          },
+          {
+            active: "tools",
+            title: "Step 4 · ToolNode (Act #2) → Loop back!",
+            text: "Computes exact dose (180 mg day 1, 90 mg days 2–5). Loops back to assistant."
+          },
+          {
+            active: "END",
+            title: "Step 5 · assistant → tools_condition → END",
+            text: "Sees zero remaining tasks. Emits a plain-English final AIMessage with no tool_calls. `tools_condition` routes cleanly to END."
+          }
+        ],
+        svg: (active) => {
+          const llmOn = active === "llm1" || active === "llm2";
+          return `<svg viewBox="0 0 740 190" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="62" cy="84" r="24" fill="#111312"/>
+            <text x="62" y="88" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#fff">START</text>
+            <line x1="86" y1="84" x2="156" y2="84" stroke="#111312" stroke-width="1.5"/>
+            <polygon points="156,79 166,84 156,89" fill="#111312"/>
+            <rect x="166" y="50" width="180" height="68" rx="5" fill="${llmOn?'#0F766E':'#FFFFFF'}" stroke="#111312" stroke-width="1.5"/>
+            <text x="256" y="79" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13.5" font-weight="600" fill="${llmOn?'#fff':'#111312'}">assistant (LLM)</text>
+            <text x="256" y="99" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="${llmOn?'#CCFBF1':'#525855'}">Reason · Observe</text>
+            <line x1="346" y1="84" x2="404" y2="84" stroke="#111312" stroke-width="1.5"/>
+            <polygon points="404,79 414,84 404,89" fill="#111312"/>
+            <rect x="414" y="54" width="136" height="60" rx="5" fill="${active==='tools'?'#0F766E':'#FFFFFF'}" stroke="#111312" stroke-width="1.5"/>
+            <text x="482" y="80" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="${active==='tools'?'#fff':'#111312'}">tools</text>
+            <text x="482" y="98" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="${active==='tools'?'#CCFBF1':'#525855'}">ToolNode (Act)</text>
+
+            <!-- THE MAGIC RETURN CYCLE -->
+            <path d="M 482 114 L 482 158 L 256 158 L 256 126" fill="none" stroke="#0F766E" stroke-width="2.5"/>
+            <polygon points="251,126 256,116 261,126" fill="#0F766E"/>
+            <rect x="292" y="144" width="154" height="24" rx="3" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.2"/>
+            <text x="369" y="160" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0F766E">tools → assistant cycle</text>
+
+            <!-- EXIT TO END -->
+            <path d="M 256 50 L 256 20 L 668 20 L 668 54" fill="none" stroke="#111312" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <polygon points="663,54 668,64 673,54" fill="#111312"/>
+            <text x="462" y="14" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#525855">no tool_calls left → tools_condition routes to END</text>
+            <circle cx="668" cy="88" r="24" fill="${active==='END'?'#0F766E':'#111312'}"/>
+            <text x="668" y="92" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#fff">END</text>
+          </svg>`;
+        }
+      }
+    };
+
+    let currentMode = "simple";
+    let stepIdx = 0;
+
+    function renderLab() {
+      const m = modes[currentMode];
+      const s = m.steps[stepIdx];
+      document.getElementById("labSvgWrap").innerHTML = m.svg(s.active);
+      document.getElementById("labTraceTitle").textContent = s.title;
+      document.getElementById("labTraceText").textContent = s.text;
+      document.getElementById("labStepBadge").textContent = `Step ${stepIdx + 1} / ${m.steps.length}`;
+      document.getElementById("labOutcome").textContent =
+        stepIdx === m.steps.length - 1 ? m.outcome : "Click 'Step forward' to watch what happens next.";
+    }
+
+    document.querySelectorAll(".lab-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lab-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        stepIdx = 0;
+        renderLab();
+      });
+    });
+
+    document.getElementById("labNext").addEventListener("click", () => {
+      const max = modes[currentMode].steps.length - 1;
+      stepIdx = stepIdx < max ? stepIdx + 1 : 0;
+      renderLab();
+    });
+
+    document.getElementById("labReset").addEventListener("click", () => {
+      stepIdx = 0;
+      renderLab();
+    });
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = "Copy brief"), 1500);
+        });
+      });
+    });
+
+    renderLab();
+  </script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 · MCP, LangGraph Studio &amp; Deployment — LangGraph Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: #FFFFFF;
+      --canvas: #F2F3F0;
+      --ink: #111312;
+      --muted: #525855;
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: #F0FDFA;
+      --border: rgba(17, 19, 18, 0.12);
+      --border-strong: rgba(17, 19, 18, 0.24);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11.5px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1220px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
+    .lab-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--canvas); }
+    .lab-tab { font-family: var(--font-mono); font-size: 12px; padding: 11px 18px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .lab-body { padding: 22px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .card.active-pillar { border: 2px solid var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 0; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .prompt-box { background: var(--ink); color: #F8F8F6; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #5EEAD4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(248,248,246,0.35); background: transparent; color: #F8F8F6; border-radius: 3px; cursor: pointer; }
+    .copy-btn:hover { border-color: #5EEAD4; color: #5EEAD4; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangGraph <span>Mastery</span> · 06 / 08</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_graph_vs_functional.html">01 Foundations</a>
+        <a href="02_state_schemas_and_reducers.html">02 State &amp; Reducers</a>
+        <a href="03_checkpointers_and_external_memory.html">03 Memory &amp; Store</a>
+        <a href="04_streaming_hitl_and_time_travel.html">04 HITL &amp; Travel</a>
+        <a href="05_parallelism_subgraphs_and_map_reduce.html">05 Parallel &amp; Send</a>
+        <a href="06_mcp_studio_and_deployment.html" class="active">06 MCP &amp; Deploy</a>
+        <a href="07_capstone_patient_discharge_blueprint.html">07 Blueprint</a>
+        <a href="08_mastery_quiz_and_cheatsheet.html">08 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. The USB-C port for tools</a></li>
+        <li><a href="#mcp">2. MCP Server / Client / Host</a></li>
+        <li><a href="#transports">3. stdio vs Streamable HTTP</a></li>
+        <li><a href="#studio">4. Studio, LangSmith &amp; Deploy</a></li>
+        <li><a href="#ecosystem">5. Where LangGraph fits (8 topics)</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Domains: Hospital Tool Hub &amp; LMS Campus<br />
+        Covers: FastMCP, MultiServerMCPClient, langchain-mcp-adapters, stdio vs Streamable HTTP, LangGraph Studio, LangSmith, langgraph.json, langgraph dev, 8-topic Agentic AI map
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume II · Guide 06 · Integration &amp; Production</div>
+        <h1>Plug into <em>any tool server</em> and ship to real users</h1>
+        <p class="lead">
+          A great graph stranded in a Jupyter notebook helps nobody. The final section of the LangGraph course connects your
+          agent to external tools via <strong>MCP</strong>, lets you visually debug with <strong>Studio &amp; LangSmith</strong>,
+          and turns the graph into an HTTP API with <strong><code>langgraph dev</code></strong>.
+        </p>
+
+        <section id="story">
+          <h2>1. The universal USB-C adapter story</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Hospital IT &amp; Campus Systems</div>
+            <p>
+              Imagine your clinic needs three separate AI tools: a triage agent, a billing auditor, and a nurse handoff bot.
+              Without a standard protocol, every developer rewrites custom API wrappers for the EHR, the drug-dose calculator,
+              and the lab lookup service — three times over.
+            </p>
+            <p>
+              <strong>MCP (Model Context Protocol)</strong> is the USB-C standard for AI tools. Build each tool service once as an
+              <strong>MCP Server</strong> (using <code>FastMCP</code>), and any host app — your LangGraph agent, Claude Desktop,
+              or another team's bot — plugs right in via an <strong>MCP Client</strong>.
+            </p>
+          </div>
+        </section>
+
+        <section id="mcp">
+          <h2>2. MCP architecture: Host App ↔ Client ↔ Servers</h2>
+          <div class="diagram-box">
+            <div class="diagram-caption">Architecture · MultiServerMCPClient connecting one LangGraph agent to two MCP tool servers</div>
+            <svg viewBox="0 0 760 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP Host Client Server architecture">
+              <rect x="20" y="34" width="230" height="136" rx="6" fill="#FFFFFF" stroke="#111312" stroke-width="1.5"/>
+              <text x="135" y="58" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#0F766E">HOST APP (LangGraph Agent)</text>
+              <line x1="36" y1="68" x2="234" y2="68" stroke="rgba(17,19,18,0.12)"/>
+              <rect x="44" y="82" width="182" height="32" rx="4" fill="#F2F3F0" stroke="rgba(17,19,18,0.2)"/>
+              <text x="135" y="102" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#111312">gpt-6-luna + tools</text>
+              <rect x="44" y="124" width="182" height="32" rx="4" fill="#0F766E"/>
+              <text x="135" y="144" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#fff">MultiServerMCPClient</text>
+
+              <!-- Connections -->
+              <path d="M 250 130 L 420 56" fill="none" stroke="#111312" stroke-width="1.6"/>
+              <rect x="294" y="70" width="90" height="22" rx="3" fill="#FFFFFF" stroke="#111312"/>
+              <text x="339" y="85" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#111312">stdio</text>
+
+              <path d="M 250 148 L 420 152" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+              <rect x="276" y="140" width="128" height="22" rx="3" fill="#F0FDFA" stroke="#0F766E"/>
+              <text x="340" y="155" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="#0F766E">Streamable HTTP</text>
+
+              <!-- Servers -->
+              <rect x="420" y="18" width="320" height="76" rx="6" fill="#FFFFFF" stroke="#111312" stroke-width="1.4"/>
+              <text x="438" y="42" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#111312">MCP Server A · dose_calc (FastMCP)</text>
+              <text x="438" y="61" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" fill="#525855">Local Python subprocess · stdin/stdout pipes</text>
+              <text x="438" y="79" font-family="JetBrains Mono,monospace" font-size="10" fill="#0F766E">Tools: add, multiply, bmi_calc, mg_per_kg</text>
+
+              <rect x="420" y="114" width="320" height="76" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+              <text x="438" y="138" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#0F766E">MCP Server B · ehr_lookup (FastMCP)</text>
+              <text x="438" y="157" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" fill="#525855">Remote service URL: http://host:8000/mcp</text>
+              <text x="438" y="175" font-family="JetBrains Mono,monospace" font-size="10" fill="#0F766E">Tools: get_allergies, get_lab_panel, booking</text>
+            </svg>
+          </div>
+          <p>
+            <strong>The 4-step handshake:</strong> (1) Client calls <code>client.get_tools()</code> to discover tool names &amp; docstrings
+            from every server; (2) <code>langchain-mcp-adapters</code> turns them into standard LangChain tools;
+            (3) your LLM decides which tool to invoke; (4) the client routes the call over the right transport and returns the result back to the graph.
+          </p>
+        </section>
+
+        <section id="transports">
+          <h2>3. Interactive transport switcher: <code>stdio</code> vs <code>Streamable HTTP</code></h2>
+          <div class="lab">
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-t="stdio">stdio (Local Pipe)</button>
+              <button class="lab-tab" data-t="http">Streamable HTTP (Remote API)</button>
+            </div>
+            <div class="lab-body" id="transportBody"></div>
+          </div>
+        </section>
+
+        <section id="studio">
+          <h2>4. Debugging, monitoring &amp; deployment roadmap</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-tag">Observe &amp; Debug</div>
+              <h3>LangGraph Studio &amp; LangSmith</h3>
+              <p><strong>Studio</strong> gives you a live visual debugger to watch every node fire, pause at breakpoints, edit state, and fork timelines interactively. <strong>LangSmith</strong> traces latency, token cost, and nested tool calls across production traffic (pairable with MLflow / Grafana dashboards in Part 3 of the course).</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Ship &amp; Serve</div>
+              <h3><code>langgraph.json</code> → <code>langgraph dev</code></h3>
+              <p>Point <code>langgraph.json</code> at your compiled graph. Run <code>langgraph dev</code> to start a local API server at <code>http://127.0.0.1:2024</code> (or deploy to LangSmith Cloud / Hugging Face Spaces). Frontends call <code>client.threads.create()</code> and <code>client.runs.stream(..., stream_mode="values")</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="ecosystem">
+          <h2>5. Where LangGraph sits inside your 8-topic Agentic AI map</h2>
+          <p>
+            You are studying 8 core building blocks in this repo. Here is how LangGraph connects to every single other piece:
+          </p>
+          <div class="grid-4">
+            <div class="card">
+              <div class="card-tag">01 · Studied</div>
+              <h3>LangChain</h3>
+              <p>The bricks: models, messages, tools, structured outputs.</p>
+            </div>
+            <div class="card active-pillar">
+              <div class="card-tag">02 · You are here</div>
+              <h3>LangGraph</h3>
+              <p>The orchestrator: state, cycles, HITL, memory, parallelism, MCP.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">03 · Next</div>
+              <h3>RAG</h3>
+              <p>Plugged into a LangGraph node to ground answers in textbooks/EHR PDFs.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">04 · Upcoming</div>
+              <h3>Vectorless RAG</h3>
+              <p>Tree/TOC-based retrieval node when exact policy citations matter.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">05 · Upcoming</div>
+              <h3>Deep Agents</h3>
+              <p>Planning + sub-agents + filesystem workspace built atop LangGraph.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">06 · Upcoming</div>
+              <h3>Guardrails</h3>
+              <p>Safety/PII validator nodes before &amp; after LLM or tool nodes.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">07 · Upcoming</div>
+              <h3>LLM Evals</h3>
+              <p>Score final outputs &amp; trajectories from LangSmith traces.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">08 · Upcoming</div>
+              <h3>LLM Gateways</h3>
+              <p>Route node calls across gpt-6-luna / free OpenRouter models with fallback &amp; rate limits.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="prompt">
+          <h2>6. Coding agent brief</h2>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · Multi-Server MCP + LangGraph Deployment</span><button class="copy-btn" data-copy="p6">Copy brief</button></div><span id="p6">Build a LangGraph deployment bundle with two FastMCP tool servers connected via langchain-mcp-adapters.
+
+1. Server A (calc_server.py, transport="stdio"):
+   - Tools: pediatric_dose(weight_kg: float, mg_per_kg: float) -> float, bmi(weight_kg: float, height_m: float) -> float.
+2. Server B (campus_server.py, transport="streamable-http", port=8000, path="/mcp"):
+   - Tools: lookup_guideline(topic: str) -> str, check_appointment_slot(date: str) -> str.
+3. Host Agent (agent.py):
+   - Uses MultiServerMCPClient to load tools from both servers asynchronously.
+   - Model: gpt-6-luna (or free OpenRouter model).
+   - Wrapped in a LangGraph StateGraph with MemorySaver.
+4. Deployment config (langgraph.json):
+   - Exposes agent graph for `langgraph dev` (localhost:2024) + LangGraph Studio debugging.
+   - Provide a small SDK client script calling threads.create() and runs.stream(..., stream_mode="values").</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="05_parallelism_subgraphs_and_map_reduce.html">← Prev: 05 Parallelism &amp; Send()</a>
+          <a href="07_capstone_patient_discharge_blueprint.html">Next: 07 Complete System Blueprint →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const transports = {
+      stdio: `<table style="margin:0;">
+        <tr><th style="width:28%;">Property</th><th>stdio Transport</th></tr>
+        <tr><td><strong>How it travels</strong></td><td>Standard Input / Output streams (command-line pipes). No port opened, no URL needed.</td></tr>
+        <tr><td><strong>How it starts</strong></td><td>Host client spawns the server script directly (e.g., <code>python calc_server.py</code>).</td></tr>
+        <tr><td><strong>Security &amp; latency</strong></td><td>Zero network overhead; stays strictly inside the same machine.</td></tr>
+        <tr><td><strong>Best fit</strong></td><td>Local prototyping, CLI tools, calculators, reading local SQLite or files on the same host.</td></tr>
+        <tr><td><strong>Gotcha</strong></td><td>Always pass the exact absolute file path in client config — relative paths break silently when run from another directory.</td></tr>
+      </table>`,
+      http: `<table style="margin:0;">
+        <tr><th style="width:28%;">Property</th><th>Streamable HTTP Transport</th></tr>
+        <tr><td><strong>How it travels</strong></td><td>Runs as a standalone web API service at a URL endpoint (e.g., <code>http://localhost:8000/mcp</code>).</td></tr>
+        <tr><td><strong>How it starts</strong></td><td>Deployed independently as a microservice (Docker / cloud). Multiple agent teams share ONE server.</td></tr>
+        <tr><td><strong>Scaling &amp; auth</strong></td><td>Supports load balancing, firewalls, API keys, TLS, and streaming responses.</td></tr>
+        <tr><td><strong>Best fit</strong></td><td>Hospital EHR connectors, shared university LMS APIs, production multi-user web apps.</td></tr>
+        <tr><td><strong>Gotcha</strong></td><td>Make sure the server is actually running and reachable at <code>/mcp</code> before calling <code>client.get_tools()</code>.</td></tr>
+      </table>`
+    };
+    function renderT(key) {
+      document.getElementById("transportBody").innerHTML = transports[key];
+    }
+    document.querySelectorAll("[data-t]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("[data-t]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        renderT(b.dataset.t);
+      });
+    });
+    renderT("stdio");
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = "Copy brief"), 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

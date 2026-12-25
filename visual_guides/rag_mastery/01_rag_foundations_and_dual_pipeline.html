@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 · RAG Foundations &amp; Dual Pipeline — RAG Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --surface: #FFFFFF;
+      --canvas: #F1EFE9;
+      --ink: #161614;
+      --muted: #55544E;
+      --accent: #881337;
+      --accent-dark: #650D29;
+      --accent-soft: #FFF1F2;
+      --border: rgba(22, 22, 20, 0.12);
+      --border-strong: rgba(22, 22, 20, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    .ctrl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+    .ctrl-group label { display: block; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+    .seg button { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 10px; border: 1px solid var(--border-strong); background: var(--canvas); color: var(--ink); border-radius: 4px; cursor: pointer; }
+    .seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .verdict { border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 16px 18px; }
+    .verdict-title { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .prompt-box { background: var(--ink); color: #F9F8F5; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #FDA4AF; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(249,248,245,0.35); background: transparent; color: #F9F8F5; border-radius: 3px; cursor: pointer; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3, .ctrl-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">RAG <span>Mastery</span> · 01 / 09</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_rag_foundations_and_dual_pipeline.html" class="active">01 Foundations</a>
+        <a href="02_data_structuring_parsing_and_chunking.html">02 Parsing &amp; Chunking</a>
+        <a href="03_embeddings_geometry_and_vector_visualization.html">03 Embeddings &amp; UMAP</a>
+        <a href="04_vector_databases_and_ann_indexing.html">04 Vector DBs &amp; HNSW</a>
+        <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">05 Hybrid &amp; Rerank</a>
+        <a href="06_agentic_crag_self_rag_and_graphrag.html">06 Agentic &amp; GraphRAG</a>
+        <a href="07_rag_evaluation_ragas_trulens_and_cicd.html">07 Evaluation</a>
+        <a href="08_production_rag_blueprint_and_agent_prompts.html">08 Blueprint</a>
+        <a href="09_rag_mastery_quiz_and_cheatsheet.html">09 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. Why LLMs alone fail</a></li>
+        <li><a href="#dual">2. The Dual Pipeline</a></li>
+        <li><a href="#chooser">3. RAG vs Fine-Tune vs Long Context</a></li>
+        <li><a href="#enhanced">4. Naive vs Production RAG</a></li>
+        <li><a href="#prompt">5. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Volume III · Deep Production RAG<br />
+        Covers: Knowledge cutoffs, private corpora, offline ingestion vs online R-A-G, citations, score thresholds, abstention<br />
+        Prev volume: <a href="../langgraph_mastery/01_foundations_graph_vs_functional.html" style="text-decoration:underline;">LangGraph Mastery</a>
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume III · Guide 01 · Architecture Foundations</div>
+        <h1>Ground every answer in <em>verifiable evidence</em></h1>
+        <p class="lead">
+          An LLM without retrieval is like a brilliant doctor working strictly from memory during an exam — confident,
+          articulate, and dangerously outdated. RAG gives the model an open-book desk filled with your exact hospital
+          policies, research papers, or course textbooks.
+        </p>
+
+        <section id="story">
+          <h2>1. The City Hospital protocol desk story</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Two fatal gaps of standalone LLMs</div>
+            <p>
+              Suppose a nurse asks <code>gpt-6-luna</code>: <em>"What is Ward 4's updated sepsis antibiotic protocol issued
+              last Tuesday?"</em> Even the strongest model hits two hard walls:
+            </p>
+            <p>
+              <strong>Wall 1 — Knowledge cutoff &amp; hallucination:</strong> The model was frozen before Tuesday. Rather than
+              admitting ignorance, probabilistic generation invents a plausible-sounding dose.<br />
+              <strong>Wall 2 — Private data:</strong> Your hospital's internal SOPs, insurance rules, and university exam rubrics
+              are never on the public internet. Re-training (fine-tuning) billions of weights every time a policy changes is
+              slow, expensive, and still cannot cite exact page numbers.
+            </p>
+          </div>
+          <p>
+            <strong>Retrieval-Augmented Generation (RAG)</strong> solves both walls without retraining the model. It decouples
+            <em>reasoning skill</em> (the LLM) from <em>factual memory</em> (your living external knowledge base).
+          </p>
+        </section>
+
+        <section id="dual">
+          <h2>2. The Dual Pipeline: Offline Ingestion vs Online R-A-G</h2>
+          <p>
+            Every RAG system — from a 50-line prototype to a 10M-document hospital copilot — is actually <strong>two completely
+            separate pipelines</strong> connected by one storage layer:
+          </p>
+          <div class="diagram-box">
+            <div class="diagram-caption">System Map · Offline Ingestion Pipeline (top) &amp; Online Retrieval Pipeline (bottom)</div>
+            <svg viewBox="0 0 780 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual RAG pipeline diagram">
+              <!-- Offline lane -->
+              <rect x="14" y="14" width="752" height="102" rx="6" fill="#F1EFE9" stroke="rgba(22,22,20,0.2)" stroke-dasharray="5 3"/>
+              <text x="28" y="34" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#881337">PIPELINE A · OFFLINE DATA INGESTION (runs when docs arrive or update)</text>
+
+              <rect x="28" y="48" width="128" height="52" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+              <text x="92" y="71" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#161614">1. Raw Sources</text>
+              <text x="92" y="87" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">PDF · SQL · HTML · Img</text>
+              <line x1="156" y1="74" x2="180" y2="74" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="180" y="48" width="132" height="52" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+              <text x="246" y="71" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#161614">2. Parse &amp; Clean</text>
+              <text x="246" y="87" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">Docs + Metadata</text>
+              <line x1="312" y1="74" x2="336" y2="74" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="336" y="48" width="124" height="52" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+              <text x="398" y="71" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#161614">3. Chunk</text>
+              <text x="398" y="87" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">Hierarchical / Context</text>
+              <line x1="460" y1="74" x2="484" y2="74" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="484" y="48" width="120" height="52" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+              <text x="544" y="71" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#161614">4. Embed</text>
+              <text x="544" y="87" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">Dense + Sparse</text>
+              <line x1="604" y1="74" x2="628" y2="74" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="628" y="44" width="124" height="60" rx="5" fill="#881337"/>
+              <text x="690" y="70" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">Vector + BM25</text>
+              <text x="690" y="87" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#FECDD3">Knowledge Index</text>
+
+              <!-- Bridge arrow down -->
+              <line x1="690" y1="104" x2="690" y2="146" stroke="#881337" stroke-width="2" stroke-dasharray="4 3"/>
+
+              <!-- Online lane -->
+              <rect x="14" y="138" width="752" height="108" rx="6" fill="#FFFFFF" stroke="#881337" stroke-width="1.4"/>
+              <text x="28" y="158" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" fill="#881337">PIPELINE B · ONLINE QUERY (R · Retrieve → A · Augment → G · Generate)</text>
+
+              <rect x="28" y="172" width="120" height="54" rx="4" fill="#F1EFE9" stroke="#161614" stroke-width="1.3"/>
+              <text x="88" y="196" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#161614">User Query</text>
+              <text x="88" y="212" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">+ User ACL filter</text>
+              <line x1="148" y1="199" x2="174" y2="199" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="174" y="172" width="144" height="54" rx="4" fill="#FFF1F2" stroke="#881337" stroke-width="1.4"/>
+              <text x="246" y="196" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#881337">R · Retrieve + Rerank</text>
+              <text x="246" y="212" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">Top 50 → Top 5</text>
+              <line x1="318" y1="199" x2="344" y2="199" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="344" y="172" width="142" height="54" rx="4" fill="#FFF1F2" stroke="#881337" stroke-width="1.4"/>
+              <text x="415" y="196" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#881337">A · Augment Prompt</text>
+              <text x="415" y="212" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">Context + Rules</text>
+              <line x1="486" y1="199" x2="512" y2="199" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="512" y="172" width="118" height="54" rx="4" fill="#161614"/>
+              <text x="571" y="196" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">G · Generate</text>
+              <text x="571" y="212" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#FDA4AF">gpt-6-luna</text>
+              <line x1="630" y1="199" x2="652" y2="199" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="652" y="172" width="100" height="54" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.4"/>
+              <text x="702" y="195" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#161614">Cited Answer</text>
+              <text x="702" y="211" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#881337">+ Confidence</text>
+            </svg>
+          </div>
+          <p>
+            <strong>Golden rule of RAG debugging:</strong> Ingestion determines your ceiling. Almost 70% of real-world RAG failures
+            begin inside Pipeline A (bad PDF parsing, stripped tables, broken chunking, missing metadata), not inside the LLM prompt.
+          </p>
+        </section>
+
+        <section id="chooser">
+          <h2>3. Interactive Decision Lab: RAG vs Fine-Tuning vs Long Context</h2>
+          <p>
+            Before building a vector pipeline, check whether RAG is actually the right weapon. Toggle your system constraints below:
+          </p>
+          <div class="lab">
+            <div class="ctrl-grid">
+              <div class="ctrl-group">
+                <label>How often do docs change?</label>
+                <div class="seg" data-g="fresh">
+                  <button class="active" data-v="high">Daily / Weekly</button>
+                  <button data-v="low">Static / Yearly</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <label>Corpus size</label>
+                <div class="seg" data-g="size">
+                  <button data-v="small">&lt; 50 pages</button>
+                  <button class="active" data-v="large">500 – 1M+ pages</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <label>Need exact page citations &amp; ACLs?</label>
+                <div class="seg" data-g="cite">
+                  <button class="active" data-v="yes">Yes (strict)</button>
+                  <button data-v="no">No (style/tone only)</button>
+                </div>
+              </div>
+              <div class="ctrl-group">
+                <label>Goal</label>
+                <div class="seg" data-g="goal">
+                  <button class="active" data-v="facts">Accurate facts</button>
+                  <button data-v="style">Specific writing style</button>
+                </div>
+              </div>
+            </div>
+            <div class="verdict">
+              <div class="verdict-title" id="vTitle"></div>
+              <div style="font-size:14.5px;" id="vBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="enhanced">
+          <h2>4. Naive RAG vs Enhanced Production RAG</h2>
+          <p>
+            The repo's RAG course builds three progressively stronger pipelines. Notice what separates a toy demo from a system
+            a hospital or university can actually trust:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Naive RAG (Demo)</th>
+                <th>Enhanced RAG (Production Baseline)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Source Attribution</strong></td>
+                <td>Returns plain text string — user cannot verify where any claim came from.</td>
+                <td>Returns structured <code>{answer, sources: [{file, page, score, excerpt}]}</code> so clinicians/students click straight to the exact page.</td>
+              </tr>
+              <tr>
+                <td><strong>Low-Confidence Abstention</strong></td>
+                <td>Always forces top-3 chunks into the prompt even when similarity is 0.08 — inviting hallucinations.</td>
+                <td>Enforces a <strong>minimum similarity / rerank threshold</strong>. If nothing passes, returns <em>"No relevant policy found"</em> instead of guessing.</td>
+              </tr>
+              <tr>
+                <td><strong>UX &amp; Multi-Turn</strong></td>
+                <td>Blocking call, single-turn only.</td>
+                <td>Token streaming, conversation history query rewriting, and rolling summarization.</td>
+              </tr>
+              <tr>
+                <td><strong>Security</strong></td>
+                <td>Searches every doc in the DB globally.</td>
+                <td>Metadata ACL filtering (e.g., <code>department="cardiology"</code>, <code>role="attending"</code>) <em>before</em> chunks touch the LLM.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="prompt">
+          <h2>5. Coding agent brief</h2>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · Modular Enhanced RAG Baseline</span><button class="copy-btn" data-copy="p1">Copy brief</button></div><span id="p1">Design a modular RAG baseline for hospital SOP PDFs with clean separation between Pipeline A (ingestion) and Pipeline B (query).
+
+Modules:
+  1. src/loader.py — parse PDFs into Documents preserving source_file, page, department, updated_at metadata.
+  2. src/chunker.py — split documents into chunks with configurable size/overlap.
+  3. src/embedder.py — wrap embedding generation (swappable open-source SentenceTransformers or API embeddings).
+  4. src/store.py — persist embeddings + metadata to disk so ingestion runs once, not on every query.
+  5. src/retriever.py — enforce min_score threshold and department ACL metadata filter; return top-K chunks with scores.
+  6. src/generator.py — prompt gpt-6-luna (or free OpenRouter model) strictly using retrieved context. Output JSON: {answer, sources[], confidence, abstained: bool}.
+
+Test with one in-policy query (verify exact page citation) and one out-of-policy query (verify graceful abstention, zero hallucination).</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="../langgraph_mastery/08_mastery_quiz_and_cheatsheet.html">← Prev Volume: LangGraph Quiz</a>
+          <a href="02_data_structuring_parsing_and_chunking.html">Next: 02 Parsing, Tables &amp; Chunking →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const state = { fresh: "high", size: "large", cite: "yes", goal: "facts" };
+    function decide() {
+      const t = document.getElementById("vTitle");
+      const b = document.getElementById("vBody");
+      if (state.goal === "style" && state.cite === "no" && state.fresh === "low") {
+        t.textContent = "Recommendation: Fine-Tuning (LoRA / SFT)";
+        b.textContent = "You want consistent tone, formatting, or reasoning habits rather than fast-changing cited facts. Fine-tune a small model for style — do not build a vector DB just to teach voice.";
+      } else if (state.size === "small" && state.cite === "yes") {
+        t.textContent = "Recommendation: Long-Context + Prompt Caching (Skip Vector DB)";
+        b.textContent = "Under 50 pages fits comfortably inside modern context windows with prompt caching! Skipping chunking eliminates retrieval misses while keeping exact quotes. Switch to RAG once the corpus grows past ~100 pages or latency/cost spikes.";
+      } else if (state.goal === "style" && state.fresh === "high") {
+        t.textContent = "Recommendation: Hybrid — RAG for Facts + Fine-Tuning for Style";
+        b.textContent = "Fine-tune the model to write like a crisp clinical note or Socratic tutor, and attach RAG to supply live, changing facts and exact citations.";
+      } else {
+        t.textContent = "Recommendation: Production RAG (Hybrid + Rerank + Citations)";
+        b.textContent = "Large, evolving corpora with strict citation and ACL rules are the exact sweet spot for RAG. Zero retraining required when a policy updates — just re-ingest the single changed file.";
+      }
+    }
+    document.querySelectorAll(".seg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = btn.parentElement.dataset.g;
+        btn.parentElement.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        state[g] = btn.dataset.v;
+        decide();
+      });
+    });
+    decide();
+
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => btn.textContent = "Copy brief", 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

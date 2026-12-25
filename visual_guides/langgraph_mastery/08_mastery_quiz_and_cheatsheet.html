@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>08 · Mastery Quiz &amp; Architect's Cheat Sheet — LangGraph Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: #FFFFFF;
+      --canvas: #F2F3F0;
+      --ink: #111312;
+      --muted: #525855;
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: #F0FDFA;
+      --border: rgba(17, 19, 18, 0.12);
+      --border-strong: rgba(17, 19, 18, 0.24);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1220px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11.5px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 48px 24px 96px; }
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.6rem); font-weight: 400; line-height: 1.06; margin-bottom: 14px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 17.5px; color: var(--muted); max-width: 66ch; margin-bottom: 32px; }
+    h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin: 48px 0 14px; padding-top: 28px; border-top: 1px solid var(--border); }
+
+    .score-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 24px; font-family: var(--font-mono); font-size: 12.5px; }
+    .score-bar strong { color: var(--accent); font-size: 15px; }
+    .btn { font-family: var(--font-mono); font-size: 12px; padding: 7px 14px; border-radius: 4px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+    .btn:hover { background: var(--canvas); }
+
+    .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px; }
+    .q-meta { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+    .q-text { font-size: 15.5px; font-weight: 600; margin-bottom: 14px; }
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+    .opt { text-align: left; font-family: var(--font-body); font-size: 14px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); color: var(--ink); cursor: pointer; }
+    .opt:hover:not(:disabled) { border-color: var(--accent); }
+    .opt.correct { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 600; }
+    .opt.wrong { background: var(--canvas); border-color: var(--ink); border-style: dashed; color: var(--muted); text-decoration: line-through; }
+    .opt:disabled { cursor: default; }
+    .explain { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); font-size: 13.5px; display: none; }
+    .explain.show { display: block; }
+
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13.5px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">LangGraph <span>Mastery</span> · 08 / 08</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_foundations_graph_vs_functional.html">01 Foundations</a>
+        <a href="02_state_schemas_and_reducers.html">02 State &amp; Reducers</a>
+        <a href="03_checkpointers_and_external_memory.html">03 Memory &amp; Store</a>
+        <a href="04_streaming_hitl_and_time_travel.html">04 HITL &amp; Travel</a>
+        <a href="05_parallelism_subgraphs_and_map_reduce.html">05 Parallel &amp; Send</a>
+        <a href="06_mcp_studio_and_deployment.html">06 MCP &amp; Deploy</a>
+        <a href="07_capstone_patient_discharge_blueprint.html">07 Blueprint</a>
+        <a href="08_mastery_quiz_and_cheatsheet.html" class="active">08 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="kicker">Volume II · Guide 08 · Self-Check &amp; Quick Reference</div>
+    <h1>Test your <em>architect intuition</em> before moving to RAG</h1>
+    <p class="lead">
+      12 real-world healthcare &amp; education scenarios covering every concept from Modules 1–5 and the LangGraph course.
+      Zero syntax trivia — only system-design judgment.
+    </p>
+
+    <div class="score-bar">
+      <div>Answered: <strong id="answered">0</strong> / 12 &nbsp;|&nbsp; Correct: <strong id="score">0</strong> / 12 &nbsp;|&nbsp; <span id="verdict">Keep going</span></div>
+      <button class="btn" id="resetQuiz">Reset quiz</button>
+    </div>
+
+    <div id="quizRoot"></div>
+
+    <h2>One-Page Architect's Cheat Sheet: Pain → LangGraph Primitive</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36%;">When you hit this real-world problem…</th>
+          <th style="width:30%;">Reach for this primitive</th>
+          <th>Guide</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Multi-part request drops the second question after calling one tool</td><td>Add return edge <code>tools → assistant</code> (ReAct cycle)</td><td><a href="01_foundations_graph_vs_functional.html" style="color:var(--accent);text-decoration:underline;">01</a></td></tr>
+        <tr><td>Two parallel nodes crash with <code>InvalidUpdateError</code></td><td>Attach a reducer (<code>operator.add</code> / safe custom reducer)</td><td><a href="02_state_schemas_and_reducers.html" style="color:var(--accent);text-decoration:underline;">02</a></td></tr>
+        <tr><td>Negative patient weight slips past <code>TypedDict</code></td><td>Switch schema to <code>Pydantic BaseModel</code> + validator</td><td><a href="02_state_schemas_and_reducers.html" style="color:var(--accent);text-decoration:underline;">02</a></td></tr>
+        <tr><td>Raw grading scratchpad leaks into student API output</td><td>Separate <code>PrivateState</code> from <code>OutputState</code></td><td><a href="02_state_schemas_and_reducers.html" style="color:var(--accent);text-decoration:underline;">02</a></td></tr>
+        <tr><td>Chat gets too expensive after 20 turns, but allergies can't be lost</td><td>Rolling summarization + <code>RemoveMessage</code> (or <code>trim_messages</code> to preserve full log)</td><td><a href="02_state_schemas_and_reducers.html" style="color:var(--accent);text-decoration:underline;">02</a></td></tr>
+        <tr><td>Bot forgets patient preferences in a brand-new chat thread</td><td>Add <code>BaseStore</code> keyed by <code>user_id</code> (Checkpointer only covers one <code>thread_id</code>)</td><td><a href="03_checkpointers_and_external_memory.html" style="color:var(--accent);text-decoration:underline;">03</a></td></tr>
+        <tr><td>Prototype loses all conversations on server restart</td><td>Swap <code>MemorySaver</code> → <code>SqliteSaver</code> / <code>PostgresSaver</code></td><td><a href="03_checkpointers_and_external_memory.html" style="color:var(--accent);text-decoration:underline;">03</a></td></tr>
+        <tr><td>Clinician must approve high-risk Rx before external write</td><td><code>interrupt_before</code>, <code>interrupt()</code> + <code>Command(resume)</code>, or <code>NodeInterrupt</code></td><td><a href="04_streaming_hitl_and_time_travel.html" style="color:var(--accent);text-decoration:underline;">04</a></td></tr>
+        <tr><td>Auditor wants to test "what if INR lab had been 3.1?"</td><td><code>get_state_history</code> + <code>update_state(old_config, ...)</code> (Fork)</td><td><a href="04_streaming_hitl_and_time_travel.html" style="color:var(--accent);text-decoration:underline;">04</a></td></tr>
+        <tr><td>Child subgraph collides on unmodified parent keys</td><td>Declare a narrow <code>output_schema</code> on the subgraph</td><td><a href="05_parallelism_subgraphs_and_map_reduce.html" style="color:var(--accent);text-decoration:underline;">05</a></td></tr>
+        <tr><td>Need to grade N essays in parallel (N unknown until runtime)</td><td><code>Send(worker_node, payload)</code> dynamic map-reduce</td><td><a href="05_parallelism_subgraphs_and_map_reduce.html" style="color:var(--accent);text-decoration:underline;">05</a></td></tr>
+        <tr><td>Same EHR/LMS tool needed by 3 different AI apps</td><td>Expose via <code>FastMCP</code> server + <code>Streamable HTTP</code> (<code>/mcp</code>)</td><td><a href="06_mcp_studio_and_deployment.html" style="color:var(--accent);text-decoration:underline;">06</a></td></tr>
+      </tbody>
+    </table>
+
+    <div class="pager">
+      <a href="07_capstone_patient_discharge_blueprint.html">← Prev: 07 Complete System Blueprint</a>
+      <a href="01_foundations_graph_vs_functional.html">Back to 01 Foundations</a>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        tag: "Q01 · Guide 01 · Router vs ReAct",
+        q: "A parent asks your clinic bot: 'Check Maya's penicillin allergy AND calculate her safe dose.' Your bot checks the allergy and immediately stops without calculating the dose. What single change fixes this?",
+        opts: [
+          "Switch the model to a larger context window",
+          "Replace the edge `tools → END` with `tools → assistant` to form a ReAct cycle",
+          "Add a second ToolNode with duplicate tools",
+          "Change `TypedDict` to `dataclass`"
+        ],
+        ans: 1,
+        why: "Without the return edge `tools → assistant`, you have a one-shot router. Returning tool results back to the assistant lets it observe the allergy, reason about the unanswered dose request, and act again."
+      },
+      {
+        tag: "Q02 · Guide 01 · bind_tools",
+        q: "You call `llm.bind_tools(tools)` inside a single-node graph and wire `assistant → END`. What happens when a user asks for today's lab status?",
+        opts: [
+          "The lab tool runs automatically inside `bind_tools`",
+          "The LLM emits an AIMessage containing `tool_calls` metadata, and the graph ends without executing the tool",
+          "LangGraph throws a compile-time error",
+          "The state automatically retries three times"
+        ],
+        ans: 1,
+        why: "`bind_tools()` only equips the LLM with tool schemas/docstrings. Execution requires a `ToolNode` routed via `tools_condition`."
+      },
+      {
+        tag: "Q03 · Guide 02 · Schema Validation",
+        q: "Your pediatric dose calculator requires `weight_kg > 0`. With `TypedDict`, a test accidentally passes `weight_kg = -5` and nothing catches it. What schema fixes this?",
+        opts: [
+          "Add a Python comment above the TypedDict",
+          "Use `Pydantic BaseModel` with a runtime validator",
+          "Switch to `@dataclass`",
+          "Use `add_messages` on the weight key"
+        ],
+        ans: 1,
+        why: "Both `TypedDict` and `dataclass` provide static hints only. Only `Pydantic BaseModel` enforces types and constraints at runtime."
+      },
+      {
+        tag: "Q04 · Guide 02 · Reducers & None",
+        q: "Two parallel specialist nodes both write to `flags: Annotated[list[str], operator.add]`, and one branch returns `None` when no issues are found. What happens?",
+        opts: [
+          "LangGraph silently skips the None",
+          "It crashes with `TypeError` concatenating list and None — use a custom reducer that coerces `None → []`",
+          "The whole graph reverts to `START`",
+          "It creates a second `flags_2` key automatically"
+        ],
+        ans: 1,
+        why: "Standard `operator.add` cannot concatenate `list + None`. A small custom reducer handling `None → []` prevents the crash."
+      },
+      {
+        tag: "Q05 · Guide 02 · Context Hygiene",
+        q: "You want to send only the last 4 messages to the LLM to cut token costs, while keeping ALL 40 messages intact in State for hospital compliance audits. What should you use?",
+        opts: [
+          "`RemoveMessage` inside a cleanup node",
+          "Slicing or `trim_messages` right before calling the LLM",
+          "Restarting the `thread_id` every 4 turns",
+          "Clearing the checkpointer"
+        ],
+        ans: 1,
+        why: "`RemoveMessage` permanently deletes messages from State! `trim_messages`/slicing filters only what the LLM sees while preserving the full audit log in State."
+      },
+      {
+        tag: "Q06 · Guide 03 · Checkpointer vs Store",
+        q: "A student says 'I prefer visual analogies' in Monday's chat (`thread_id='t1'`). On Thursday she opens a fresh chat (`thread_id='t2'`). Which LangGraph component recalls that preference?",
+        opts: [
+          "`MemorySaver` alone",
+          "`SqliteSaver` alone",
+          "`BaseStore` (Long-Term Store) keyed by `user_id` namespace",
+          "`tools_condition`"
+        ],
+        ans: 2,
+        why: "Checkpointers (`MemorySaver`, `SqliteSaver`, `PostgresSaver`) scope memory to ONE `thread_id`. Cross-thread memory requires a `BaseStore` keyed by `user_id`."
+      },
+      {
+        tag: "Q07 · Guide 03 · Profile vs Collection",
+        q: "You need to track an open-ended list of student misconceptions that grows from 1 item to 15 items over a semester without erasing old ones. Best Store pattern?",
+        opts: [
+          "Single fixed-shape Profile overwritten each turn",
+          "Collection of UUID-keyed docs with `store.search()` and Trustcall `enable_inserts=True`",
+          "Store everything inside the system prompt string",
+          "Save inside `PrivateState`"
+        ],
+        ans: 1,
+        why: "Collections handle open-ended, growing lists cleanly via separate UUID documents and `enable_inserts=True`."
+      },
+      {
+        tag: "Q08 · Guide 04 · Streaming Modes",
+        q: "Your nurse dashboard only wants the tiny patch returned by whichever node just finished (not the entire conversation history every step). Which streaming option?",
+        opts: [
+          "`stream_mode='values'`",
+          "`stream_mode='updates'`",
+          "`.invoke()`",
+          "`get_state_history()`"
+        ],
+        ans: 1,
+        why: "`updates` emits only per-node deltas. `values` emits the full accumulated state snapshot after each step."
+      },
+      {
+        tag: "Q09 · Guide 04 · Dynamic Breakpoint Trap",
+        q: "A node raises `NodeInterrupt('Dose > 500mg')`. A nurse sees the alert and calls `graph.stream(None, thread)` WITHOUT updating state. What happens?",
+        opts: [
+          "It automatically approves the 500mg+ dose",
+          "It hits the exact same `NodeInterrupt` again in a stuck loop",
+          "It deletes the checkpoint",
+          "It routes to `END` quietly"
+        ],
+        ans: 1,
+        why: "Resuming with `None` re-runs the paused node against the unchanged high dose, triggering the exact same condition repeatedly. Update state or resume via `Command(resume=...)`."
+      },
+      {
+        tag: "Q10 · Guide 04 · Time Travel",
+        q: "During a grading audit, a professor asks: 'Keep the original score in history, and branch a new run from checkpoint `cp_003` with the corrected rubric.' Which operation?",
+        opts: [
+          "Replay (`stream(None, cp_003.config)`)",
+          "Fork (`update_state(cp_003.config, {'rubric': new})` then resume)",
+          "Run `RemoveMessage` on `cp_004`",
+          "Recompile the graph with a new name"
+        ],
+        ans: 1,
+        why: "Calling `update_state()` on an older checkpoint config creates a NEW forked branch while leaving the original history intact."
+      },
+      {
+        tag: "Q11 · Guide 05 · Subgraphs & Send()",
+        q: "You run two identical `review_worker` subgraphs in parallel and get `InvalidUpdateError` on an unmodified parent input key `topic`. Why?",
+        opts: [
+          "Subgraphs cannot run in parallel",
+          "The subgraph lacked a narrow `output_schema`, so it re-emitted the untouched `topic` key back into the parent",
+          "Missing `langgraph.json`",
+          "Wrong MCP transport"
+        ],
+        ans: 1,
+        why: "Declaring a narrow `output_schema` ensures a subgraph writes back ONLY the keys it owns, preventing parallel collisions on shared parent keys."
+      },
+      {
+        tag: "Q12 · Guide 06 · MCP Transports",
+        q: "Three separate hospital web apps running on different cloud servers all need to call your single EHR allergy-lookup MCP server. Which transport fits?",
+        opts: [
+          "`stdio` (local stdin/stdout pipes)",
+          "`Streamable HTTP` (hosted `/mcp` API endpoint)",
+          "`TypedDict`",
+          "`MemorySaver`"
+        ],
+        ans: 1,
+        why: "`stdio` only runs locally inside a single machine's subprocess pipe. `Streamable HTTP` exposes the MCP server as a shared network service at `/mcp`."
+      }
+    ];
+
+    let correctCount = 0;
+    let answeredCount = 0;
+
+    function renderQuiz() {
+      correctCount = 0;
+      answeredCount = 0;
+      updateScore();
+      const root = document.getElementById("quizRoot");
+      root.innerHTML = questions.map((q, qi) => `
+        <div class="q-card" id="qc-${qi}">
+          <div class="q-meta">${q.tag}</div>
+          <div class="q-text">${q.q}</div>
+          <div class="opts">
+            ${q.opts.map((o, oi) => `<button class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}
+          </div>
+          <div class="explain" id="ex-${qi}"><strong>Why:</strong> ${q.why}</div>
+        </div>
+      `).join("");
+
+      root.querySelectorAll(".opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qi = parseInt(btn.dataset.q, 10);
+          const oi = parseInt(btn.dataset.o, 10);
+          const card = document.getElementById(`qc-${qi}`);
+          if (card.dataset.done) return;
+          card.dataset.done = "1";
+          answeredCount++;
+          const ans = questions[qi].ans;
+          card.querySelectorAll(".opt").forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === ans) b.classList.add("correct");
+            else if (idx === oi) b.classList.add("wrong");
+          });
+          if (oi === ans) correctCount++;
+          document.getElementById(`ex-${qi}`).classList.add("show");
+          updateScore();
+        });
+      });
+    }
+
+    function updateScore() {
+      document.getElementById("answered").textContent = answeredCount;
+      document.getElementById("score").textContent = correctCount;
+      const v = document.getElementById("verdict");
+      if (answeredCount < 12) v.textContent = "Keep going";
+      else if (correctCount >= 10) v.textContent = "Ready for RAG & Deep Agents!";
+      else if (correctCount >= 7) v.textContent = "Solid — revisit missed guide links below";
+      else v.textContent = "Skim the cheat sheet & retry!";
+    }
+
+    document.getElementById("resetQuiz").addEventListener("click", renderQuiz);
+    renderQuiz();
+  </script>
+</body>
+</html>

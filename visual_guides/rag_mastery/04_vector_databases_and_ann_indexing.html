@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 · Vector Databases &amp; ANN Indexing (HNSW vs IVF) — RAG Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --surface: #FFFFFF;
+      --canvas: #F1EFE9;
+      --ink: #161614;
+      --muted: #55544E;
+      --accent: #881337;
+      --accent-dark: #650D29;
+      --accent-soft: #FFF1F2;
+      --border: rgba(22, 22, 20, 0.12);
+      --border-strong: rgba(22, 22, 20, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    .meter-row { display: grid; grid-template-columns: 160px 1fr 64px; gap: 12px; align-items: center; margin: 12px 0; font-family: var(--font-mono); font-size: 12px; }
+    .track { height: 14px; background: var(--canvas); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+    .fill { height: 100%; background: var(--accent); transition: width 0.25s; }
+    .fill.ink { background: var(--ink); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13.5px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .callout { border: 1px solid var(--ink); border-radius: var(--radius); padding: 18px 20px; background: var(--surface); margin: 24px 0; }
+    .callout-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 6px; }
+    .callout p { font-size: 14.5px; margin-bottom: 0; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-2, .meter-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">RAG <span>Mastery</span> · 04 / 09</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_rag_foundations_and_dual_pipeline.html">01 Foundations</a>
+        <a href="02_data_structuring_parsing_and_chunking.html">02 Parsing &amp; Chunking</a>
+        <a href="03_embeddings_geometry_and_vector_visualization.html">03 Embeddings &amp; UMAP</a>
+        <a href="04_vector_databases_and_ann_indexing.html" class="active">04 Vector DBs &amp; HNSW</a>
+        <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">05 Hybrid &amp; Rerank</a>
+        <a href="06_agentic_crag_self_rag_and_graphrag.html">06 Agentic &amp; GraphRAG</a>
+        <a href="07_rag_evaluation_ragas_trulens_and_cicd.html">07 Evaluation</a>
+        <a href="08_production_rag_blueprint_and_agent_prompts.html">08 Blueprint</a>
+        <a href="09_rag_mastery_quiz_and_cheatsheet.html">09 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. 10M charts in 12 ms</a></li>
+        <li><a href="#ann">2. HNSW vs IVF explained</a></li>
+        <li><a href="#tuner">3. Interactive Recall vs Latency Lab</a></li>
+        <li><a href="#dbtable">4. Vector DB comparison matrix</a></li>
+        <li><a href="#filter">5. Pre-filter vs Post-filter ACL trap</a></li>
+      </ul>
+      <div class="toc-meta">
+        Covers: Brute-force vs ANN, HNSW (ef_construction / ef_search), IVF (nprobe), Qdrant, pgvector, Milvus, Chroma, FAISS, Typesense, ACL filtering
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume III · Guide 04 · Storage &amp; Speed</div>
+        <h1>How vector databases find the needle in <em>12 milliseconds</em></h1>
+        <p class="lead">
+          Checking cosine similarity against every chunk works fine at 500 PDF pages. At 10 million clinical records,
+          exact brute-force search melts your CPU. Approximate Nearest Neighbor (ANN) indexes trade a tiny, tunable
+          slice of recall for 100× speed.
+        </p>
+
+        <section id="story">
+          <h2>1. The library floor plan analogy</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · National Medical Library</div>
+            <p>
+              Imagine walking into a library with 10 million unlabeled books and reading <em>every single spine</em> to find
+              one paragraph on neonatal jaundice. That is <strong>exact brute-force search</strong> (FAISS <code>IndexFlatL2</code>).
+            </p>
+            <p>
+              Real vector databases build smart shortcuts: either <strong>multi-layer highway maps (HNSW)</strong> or
+              <strong>topic bookshelves (IVF)</strong>. You skip 99.9% of irrelevant shelves and land near the right book in milliseconds.
+            </p>
+          </div>
+        </section>
+
+        <section id="ann">
+          <h2>2. HNSW vs IVF: the two dominant ANN indexes</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-tag">HNSW · Hierarchical Navigable Small World</div>
+              <h3>Multi-layer Expressways</h3>
+              <p>Upper layers have sparse long-distance jumps across the corpus; bottom layer holds every vector. Search drops down layer by layer toward the closest neighborhood. <strong>Key knob: <code>ef_search</code></strong> (how wide a beam to explore). Higher = better recall, slightly slower, higher RAM.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">IVF · Inverted File Index</div>
+              <h3>K-Means Topic Buckets</h3>
+              <p>Groups vectors into cluster centroids (like aisles). At query time, scans ONLY the nearest <strong><code>nprobe</code></strong> centroids. Lower RAM than HNSW, but if <code>nprobe</code> is too small and the right doc sits just across a bucket boundary, you miss it completely!</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="tuner">
+          <h2>3. Interactive Recall vs Latency Tuner (HNSW <code>ef_search</code>)</h2>
+          <div class="lab">
+            <label for="efSlider" style="font-family:var(--font-mono);font-size:12px;">HNSW Search Beam (<code>ef_search</code>): <strong id="efVal">64</strong></label>
+            <input type="range" id="efSlider" min="8" max="256" step="8" value="64" style="margin:10px 0 18px;" />
+            <div class="meter-row">
+              <span>Recall@10 (Accuracy)</span>
+              <div class="track"><div class="fill" id="recallBar"></div></div>
+              <span id="recallPct">92%</span>
+            </div>
+            <div class="meter-row">
+              <span>Query Latency</span>
+              <div class="track"><div class="fill ink" id="latBar"></div></div>
+              <span id="latMs">14 ms</span>
+            </div>
+            <p style="font-size:13.5px;color:var(--muted);margin-top:12px;margin-bottom:0;" id="efNote"></p>
+          </div>
+        </section>
+
+        <section id="dbtable">
+          <h2>4. Production Vector DB comparison (for Hybrid + Contextual RAG)</h2>
+          <p>
+            Choosing the wrong store forces painful rewrites once you add <strong>hybrid BM25 + dense search</strong> (Guide 05).
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Database / Library</th>
+                <th>Native Hybrid Search?</th>
+                <th>Best Fit</th>
+                <th>Trade-off / Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Qdrant</strong></td>
+                <td><strong>Yes (native)</strong> — dense + sparse (BM25/SPLADE) in one collection</td>
+                <td><strong>Top pick for production RAG</strong> requiring rich ACL payload filtering</td>
+                <td>Written in Rust, low RAM, Docker/Cloud easy.</td>
+              </tr>
+              <tr>
+                <td><strong>pgvector</strong></td>
+                <td><strong>Yes via Postgres SQL</strong> (<code>tsvector</code> + vector column)</td>
+                <td><strong>Best if you already run Postgres</strong> (healthcare/ed apps)</td>
+                <td>Zero extra database to manage under ~100M vectors.</td>
+              </tr>
+              <tr>
+                <td><strong>Milvus</strong></td>
+                <td><strong>Yes</strong> (dense + sparse hybrid)</td>
+                <td>Billion-scale enterprise clusters</td>
+                <td>Heavy distributed Kubernetes ops overhead.</td>
+              </tr>
+              <tr>
+                <td><strong>Chroma</strong></td>
+                <td>Basic (dense-first; DIY hybrid)</td>
+                <td>Fastest local Python prototyping &amp; course notebooks</td>
+                <td>Great starter, swap to Qdrant/pgvector for production.</td>
+              </tr>
+              <tr>
+                <td><strong>FAISS</strong></td>
+                <td><strong>No</strong> (math library only)</td>
+                <td>Raw in-memory vector speed benchmarks</td>
+                <td>No DB persistence, metadata filtering, or BM25 out of the box — pair manually with pickle/Elasticsearch.</td>
+              </tr>
+              <tr>
+                <td><strong>Typesense</strong></td>
+                <td>Yes (keyword-first + vector)</td>
+                <td>Fast typo-tolerant search UIs (mentioned in course)</td>
+                <td>Awesome for instant search-as-you-type catalogs.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="filter">
+          <h2>5. The Pre-Filter vs Post-Filter ACL trap</h2>
+          <div class="callout">
+            <div class="callout-label">⚠ Why healthcare &amp; university filters return 0 results</div>
+            <p>
+              <strong>Post-filtering</strong> pulls global top-10 vectors <em>first</em>, then drops any chunk the user isn't allowed
+              to see — often leaving 0 results when only 5% of docs belong to Pediatrics!
+              <strong>Pre-filtering (filter-aware HNSW)</strong> applies <code>dept=="pediatrics" AND year&gt;=2025</code>
+              <em>during</em> graph traversal so you always get a full, authorized top-10.
+            </p>
+          </div>
+        </section>
+
+        <div class="pager">
+          <a href="03_embeddings_geometry_and_vector_visualization.html">← Prev: 03 Embeddings &amp; UMAP</a>
+          <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">Next: 05 Hybrid, Contextual &amp; Rerank →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const ef = document.getElementById("efSlider");
+    function updateEf() {
+      const v = parseInt(ef.value, 10);
+      document.getElementById("efVal").textContent = v;
+      const recall = Math.min(99.6, 68 + 31.6 * (1 - Math.exp(-v / 42)));
+      const ms = 2 + (v / 256) * 44;
+      document.getElementById("recallBar").style.width = recall.toFixed(1) + "%";
+      document.getElementById("latBar").style.width = Math.min(100, (ms / 48) * 100).toFixed(1) + "%";
+      document.getElementById("recallPct").textContent = recall.toFixed(1) + "%";
+      document.getElementById("latMs").textContent = Math.round(ms) + " ms";
+      document.getElementById("efNote").textContent =
+        v <= 24 ? "Too low! Graph search gets stuck in local minima — visually looks like Signature C on your UMAP debugger (missing obvious neighbors)." :
+        v <= 96 ? "Sweet spot for most production RAG systems: 90–97% recall with sub-20ms search latency." :
+        "High-stakes clinical recall mode: near-exact results, slightly higher CPU/latency cost per query.";
+    }
+    ef.addEventListener("input", updateEf);
+    updateEf();
+  </script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 · RAG Evaluation: RAGAS, TruLens &amp; CI/CD Gates — RAG Mastery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F9F8F5;
+      --surface: #FFFFFF;
+      --canvas: #F1EFE9;
+      --ink: #161614;
+      --muted: #55544E;
+      --accent: #881337;
+      --accent-dark: #650D29;
+      --accent-soft: #FFF1F2;
+      --border: rgba(22, 22, 20, 0.12);
+      --border-strong: rgba(22, 22, 20, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.87em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 840px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 70ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    /* Interactive Triad Diagnostic Lab */
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    .triad-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .triad-ctrl { border: 1px solid var(--border); background: var(--canvas); padding: 14px; border-radius: 4px; }
+    .triad-ctrl label { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 8px; }
+    .tog-btn { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 10px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 4px; cursor: pointer; margin-right: 4px; }
+    .tog-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .diag-out { border: 1.5px solid var(--accent); background: var(--accent-soft); padding: 16px 18px; border-radius: 4px; }
+    .diag-out .d-head { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13.5px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .prompt-box { background: var(--ink); color: #F9F8F5; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #FDA4AF; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(249,248,245,0.35); background: transparent; color: #F9F8F5; border-radius: 3px; cursor: pointer; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-2, .grid-3, .triad-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">RAG <span>Mastery</span> · 07 / 09</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_rag_foundations_and_dual_pipeline.html">01 Foundations</a>
+        <a href="02_data_structuring_parsing_and_chunking.html">02 Parsing &amp; Chunking</a>
+        <a href="03_embeddings_geometry_and_vector_visualization.html">03 Embeddings &amp; UMAP</a>
+        <a href="04_vector_databases_and_ann_indexing.html">04 Vector DBs &amp; HNSW</a>
+        <a href="05_advanced_retrieval_hybrid_contextual_rerank.html">05 Hybrid &amp; Rerank</a>
+        <a href="06_agentic_crag_self_rag_and_graphrag.html">06 Agentic &amp; GraphRAG</a>
+        <a href="07_rag_evaluation_ragas_trulens_and_cicd.html" class="active">07 Evaluation</a>
+        <a href="08_production_rag_blueprint_and_agent_prompts.html">08 Blueprint</a>
+        <a href="09_rag_mastery_quiz_and_cheatsheet.html">09 Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">1. Why "vibe-checking" fails</a></li>
+        <li><a href="#metrics">2. Retrieval vs Generation metrics</a></li>
+        <li><a href="#triad">3. Interactive RAG Triad Debugger</a></li>
+        <li><a href="#frameworks">4. RAGAS vs TruLens</a></li>
+        <li><a href="#golden">5. Golden datasets &amp; CI/CD gates</a></li>
+        <li><a href="#prompt">6. Coding agent brief</a></li>
+      </ul>
+      <div class="toc-meta">
+        Measurable Outcomes Core:<br />
+        RAG Triad, Context Precision &amp; Recall, Faithfulness/Groundedness, Answer Relevance, Judge calibration, Golden dataset, CI/CD regression gates
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="kicker">Volume III · Guide 07 · Measurement &amp; Reliability</div>
+        <h1>Never guess whether retrieval or the LLM <em>broke</em></h1>
+        <p class="lead">
+          You said you want measurable outcomes. Evaluating RAG strictly by reading 5 demo answers is gambling.
+          Modern evaluation splits the pipeline cleanly so every failure points to the <strong>exact layer to fix</strong>.
+        </p>
+
+        <section id="story">
+          <h2>1. The dangerous "lucky right answer"</h2>
+          <div class="story">
+            <div class="story-tag">Real-life scenario · Hospital SOP Audit</div>
+            <p>
+              Suppose you tweak chunk size from 500 to 1,200 tokens. A doctor asks a medication question, and the bot replies
+              with the right answer — so you celebrate!
+            </p>
+            <p>
+              An evaluation run catches the scary truth: the retriever pulled the <strong>wrong paragraph</strong>, and
+              <code>gpt-6-luna</code> answered correctly from its <em>pre-trained memory</em> (<strong>Faithfulness = 0.20!</strong>).
+              Next week, when a hospital-specific exception shows up, that same ungrounded model will hallucinate with total confidence.
+            </p>
+          </div>
+        </section>
+
+        <section id="metrics">
+          <h2>2. The 5 core metrics (isolated by pipeline layer)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Metric</th>
+                <th>Question it answers</th>
+                <th>Needs Ground Truth?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Retrieval</strong></td>
+                <td><strong>Context Precision</strong></td>
+                <td>Of the chunks retrieved, were the <em>relevant</em> ones ranked at the very top (low noise)?</td>
+                <td>Optional / Ref-based</td>
+              </tr>
+              <tr>
+                <td><strong>Retrieval</strong></td>
+                <td><strong>Context Recall</strong></td>
+                <td>Did we fetch <em>ALL</em> facts required to answer the question completely?</td>
+                <td><strong>Yes</strong> (reference answer)</td>
+              </tr>
+              <tr>
+                <td><strong>Retrieval</strong></td>
+                <td><strong>Context Relevance</strong></td>
+                <td>Signal-to-noise ratio of retrieved text relative to the user query (TruLens Triad).</td>
+                <td>No (reference-free)</td>
+              </tr>
+              <tr>
+                <td><strong>Generation</strong></td>
+                <td><strong>Faithfulness (Groundedness)</strong></td>
+                <td>Is <em>every single claim</em> supported ONLY by retrieved chunks? (Ultimate hallucination check!)</td>
+                <td><strong>No</strong> (reference-free)</td>
+              </tr>
+              <tr>
+                <td><strong>Generation</strong></td>
+                <td><strong>Answer Relevance</strong></td>
+                <td>Did the response actually answer the user's question directly (no rambling or dodging)?</td>
+                <td><strong>No</strong> (reference-free)</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="triad">
+          <h2>3. Interactive RAG Triad Diagnostic Lab</h2>
+          <p>
+            Toggle each leg of the <strong>TruLens RAG Triad</strong> between <strong>HIGH</strong> and <strong>LOW</strong>
+            to diagnose the exact production bug and the exact fix:
+          </p>
+          <div class="lab">
+            <div class="triad-row">
+              <div class="triad-ctrl">
+                <label>1. Context Relevance</label>
+                <button class="tog-btn active" data-m="ctx" data-v="high">HIGH</button>
+                <button class="tog-btn" data-m="ctx" data-v="low">LOW</button>
+              </div>
+              <div class="triad-ctrl">
+                <label>2. Faithfulness (Grounded)</label>
+                <button class="tog-btn active" data-m="faith" data-v="high">HIGH</button>
+                <button class="tog-btn" data-m="faith" data-v="low">LOW</button>
+              </div>
+              <div class="triad-ctrl">
+                <label>3. Answer Relevance</label>
+                <button class="tog-btn active" data-m="ans" data-v="high">HIGH</button>
+                <button class="tog-btn" data-m="ans" data-v="low">LOW</button>
+              </div>
+            </div>
+            <div class="diag-out">
+              <div class="d-head" id="diagHead"></div>
+              <div style="font-size:14px;" id="diagBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="frameworks">
+          <h2>4. RAGAS vs TruLens (when to use each)</h2>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-tag">RAGAS · Offline Benchmarks &amp; CI/CD</div>
+              <h3>Compare architectures systematically</h3>
+              <p>Batch-evaluate 100 golden questions every time you swap chunking, embedding model, or reranker. Built to catch regressions automatically in GitHub Actions before shipping.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">TruLens · Live Monitoring &amp; Tracing</div>
+              <h3>Watch production traffic continuously</h3>
+              <p>Instruments LangChain/LangGraph traces in real time using the <strong>RAG Triad</strong> alongside latency and token cost dashboards so drift gets caught immediately.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="golden">
+          <h2>5. Golden datasets, Judge calibration &amp; economics</h2>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-tag">01 · Golden Dataset</div>
+              <h3>Start with 50–100 real Qs</h3>
+              <p>Mix single-hop lookups, multi-hop table Qs, acronyms/codes, AND <strong>unanswerable edge cases</strong> to test abstention! Grow continuously from real user failures.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">02 · Calibrate the Judge</div>
+              <h3>Audit LLM-as-a-Judge</h3>
+              <p>Have a clinician/teacher hand-score 20 samples and check agreement with your automated judge (<code>gpt-6-luna</code>) so you catch "judge drift" or verbosity bias.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">03 · CI/CD + Cost Gate</div>
+              <h3>Quality ≠ Everything</h3>
+              <p>Fail builds if <code>Faithfulness &lt; 0.90</code> or <code>Context Recall &lt; 0.85</code> — AND track <strong>p95 latency</strong> and <strong>cost/query</strong> right beside accuracy.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="prompt">
+          <h2>6. Coding agent brief</h2>
+          <div class="prompt-box"><div class="prompt-header"><span>System-Design Prompt · Automated RAG Evaluation Suite (RAGAS + CI Gate)</span><button class="copy-btn" data-copy="p7">Copy brief</button></div><span id="p7">Build an automated RAG evaluation harness using RAGAS (and optional TruLens tracing) for our healthcare/education RAG pipeline.
+
+Dataset: eval/golden_qa.json with 30 curated rows covering:
+  - Single-hop factual questions
+  - Table/code exact-match questions
+  - Unanswerable / out-of-policy questions (expected_abstention: true)
+Metrics to compute per run:
+  - context_precision, context_recall, faithfulness, answer_relevancy + latency_p95 + cost_per_query.
+Judge model: gpt-6-luna (or free OpenRouter model).
+Output:
+  - Side-by-side comparison markdown + CSV report comparing Baseline (naive dense) vs Upgraded (hybrid + rerank + contextual).
+  - Exit non-zero (fail CI) if faithfulness < 0.90 or context_recall < 0.85 or abstention_accuracy < 0.95.</span></div>
+        </section>
+
+        <div class="pager">
+          <a href="06_agentic_crag_self_rag_and_graphrag.html">← Prev: 06 Agentic &amp; GraphRAG</a>
+          <a href="08_production_rag_blueprint_and_agent_prompts.html">Next: 08 Production Blueprint →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const triad = { ctx: "high", faith: "high", ans: "high" };
+    function diagnose() {
+      const { ctx, faith, ans } = triad;
+      const h = document.getElementById("diagHead");
+      const b = document.getElementById("diagBody");
+      if (ctx==="high" && faith==="high" && ans==="high") {
+        h.textContent = "HEALTHY PIPELINE — Ship & Monitor Economics";
+        b.textContent = "Retriever fetched clean evidence, the LLM stayed 100% grounded, and the answer directly addressed the user. Now track p95 latency and cost/query.";
+      } else if (ctx==="low" && faith==="high") {
+        h.textContent = "RETRIEVAL FAILURE (Garbage In, Faithful Garbage Out)";
+        b.textContent = "The LLM behaved honestly, but your retriever pulled irrelevant chunks! FIX: Debug with UMAP (Guide 03), improve chunking/tables (Guide 02), add Hybrid BM25 + Contextual Retrieval + Rerank (Guide 05).";
+      } else if (ctx==="high" && faith==="low") {
+        h.textContent = "HALLUCINATION BUG (Generator Ignored Good Context!)";
+        b.textContent = "The right facts WERE in the prompt, yet the LLM invented extra claims or used stale pre-training memory. FIX: Tighten grounding system prompt, lower temperature, add inline citation enforcement, or add Self-RAG critique loop.";
+      } else if (ctx==="low" && faith==="low") {
+        h.textContent = "SILENT DANGER ('Lucky Right Answer' or Total Fabrication)";
+        b.textContent = "Both retrieval AND grounding failed! Even if Answer Relevance looks high, the model is winging it from parametric memory. FIX: Enforce a minimum retrieval score threshold + abstention FIRST, then rebuild ingestion/hybrid retrieval.";
+      } else if (ctx==="high" && faith==="high" && ans==="low") {
+        h.textContent = "PROMPT / UX FAILURE (Grounded, True, But Off-Topic or Over-Refusing)";
+        b.textContent = "The answer is factually true and grounded, yet dodged the user's actual question or gave an overly cautious refusal. FIX: Refine prompt instructions, adjust abstention threshold, or apply Query Rewriting.";
+      } else {
+        h.textContent = "MIXED FAILURE — Isolate Layer-by-Layer";
+        b.textContent = "Fix retrieval first (Context Precision & Recall), then tighten generation grounding (Faithfulness), then optimize Answer Relevance.";
+      }
+    }
+    document.querySelectorAll(".tog-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const m = btn.dataset.m;
+        btn.parentElement.querySelectorAll(".tog-btn").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        triad[m] = btn.dataset.v;
+        diagnose();
+      });
+    });
+    diagnose();
+
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+          btn.textContent = "Copied";
+          setTimeout(() => btn.textContent = "Copy brief", 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
