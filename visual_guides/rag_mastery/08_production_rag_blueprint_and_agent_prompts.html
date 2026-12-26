@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>08 · Production RAG Blueprint (Healthcare &amp; Education) — RAG Mastery</title>
+  <title>08 · Complete Production RAG Blueprint (Healthcare &amp; Education) — RAG Mastery</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -49,34 +49,61 @@
     h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.85rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
     h1 em { font-style: italic; color: var(--accent); }
     .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 24px; }
-    section { padding: 36px 0; border-top: 1px solid var(--border); }
+    section { padding: 38px 0; border-top: 1px solid var(--border); }
     h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
     p { margin-bottom: 16px; max-width: 70ch; }
 
-    .dom-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .dom-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
     .btn-seg { font-family: var(--font-mono); font-size: 12px; padding: 9px 15px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 4px; cursor: pointer; }
     .btn-seg.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-    .kpi-num { font-family: var(--font-display); font-size: 2.15rem; color: var(--accent); line-height: 1; margin-bottom: 4px; }
-    .kpi-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .kpi-num { font-family: var(--font-display); font-size: 2rem; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+    .kpi-lbl { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin: 20px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 12px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
 
     .stage-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
     .stage-btn { text-align: left; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 5px; padding: 12px; cursor: pointer; }
+    .stage-btn:hover { border-color: var(--accent); }
     .stage-btn.active { border-color: var(--accent); background: var(--accent-soft); }
     .s-num { font-family: var(--font-mono); font-size: 10px; color: var(--accent); font-weight: 600; text-transform: uppercase; }
     .s-title { font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .s-lat { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 3px; }
     .inspector { background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 20px; }
     .insp-head { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
     .insp-cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 13.5px; }
     .insp-box { border-top: 1px solid var(--border); padding-top: 8px; }
     .insp-box strong { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
 
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 18px 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+    .card-tag { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 600; margin-bottom: 5px; }
+    .card p { font-size: 13px; color: var(--muted); margin-bottom: 0; }
+
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+    tr.total td { background: var(--accent-soft); font-weight: 600; font-family: var(--font-mono); }
+
     .tree { background: var(--ink); color: #F9F8F5; padding: 18px 20px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; line-height: 1.7; white-space: pre; overflow-x: auto; }
-    .prompt-box { background: var(--ink); color: #F9F8F5; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.2px; line-height: 1.65; margin: 20px 0; white-space: pre-wrap; }
-    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #FDA4AF; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .json-box { background: var(--canvas); border: 1px solid var(--border-strong); padding: 16px; border-radius: 5px; font-family: var(--font-mono); font-size: 11.8px; line-height: 1.6; white-space: pre-wrap; overflow-x: auto; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 20px 0; }
+    .lab-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--canvas); }
+    .lab-tab { font-family: var(--font-mono); font-size: 11.5px; padding: 10px 14px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .lab-body { padding: 20px; }
+
+    .prompt-box { background: var(--ink); color: #F9F8F5; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #FDA4AF; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; gap: 10px; flex-wrap: wrap; }
     .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(249,248,245,0.35); background: transparent; color: #F9F8F5; border-radius: 3px; cursor: pointer; }
+    .copy-btn:hover { border-color: #FDA4AF; color: #FDA4AF; }
 
     .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
     .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
@@ -85,7 +112,7 @@
     @media (max-width: 920px) {
       .layout { grid-template-columns: 1fr; gap: 32px; }
       aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
-      .kpi-grid, .stage-grid, .insp-cols { grid-template-columns: 1fr; }
+      .kpi-grid, .stage-grid, .insp-cols, .grid-2, .grid-4 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -112,22 +139,29 @@
       <div class="toc-label">On this page</div>
       <ul>
         <li><a href="#kpis">1. Target KPIs</a></li>
-        <li><a href="#stages">2. 8-Stage System Inspector</a></li>
-        <li><a href="#folder">3. Modular repo layout</a></li>
-        <li><a href="#prompt">4. Master coding-agent spec</a></li>
+        <li><a href="#arch">2. Full Architecture Map</a></li>
+        <li><a href="#stages">3. 8-Stage Inspector</a></li>
+        <li><a href="#contract">4. API Request / Response</a></li>
+        <li><a href="#budget">5. Latency &amp; Cost Budget</a></li>
+        <li><a href="#runbook">6. Failure &amp; Fallback Runbook</a></li>
+        <li><a href="#rollout">7. 4-Phase Rollout Plan</a></li>
+        <li><a href="#folder">8. Repo Layout</a></li>
+        <li><a href="#prompts">9. 4-Part Agent Brief Pack</a></li>
       </ul>
       <div class="toc-meta">
-        Combines Guides 01–07 + LangGraph orchestration into ONE shippable system.
+        Complete Production Spec:<br />
+        Architecture diagram, 8 stages, JSON contract, latency budget, failure runbook, rollout plan, folder map, and 4 copy-ready build briefs.
       </div>
     </aside>
 
     <main>
       <article>
-        <div class="kicker">Volume III · Guide 08 · End-to-End Blueprint</div>
-        <h1>The complete <em>production RAG + LangGraph</em> blueprint</h1>
+        <div class="kicker">Volume III · Guide 08 · Complete Production Blueprint</div>
+        <h1>The full <em>production RAG + LangGraph</em> system spec</h1>
         <p class="lead">
-          One clean, modular architecture combining layout-aware ingestion, Contextual Retrieval, Hybrid RRF,
-          Cross-Encoder Reranking, UMAP visual debugging, CRAG fallback inside LangGraph, and RAGAS CI/CD evaluation.
+          Everything needed to hand an entire production RAG system to a coding agent without writing code yourself:
+          architecture diagram, stage contracts, JSON API schema, latency budget, failure runbook, phased rollout, and
+          a 4-part master build brief pack.
         </p>
 
         <div class="dom-row">
@@ -141,32 +175,195 @@
           <div class="kpi-grid" id="kpiGrid"></div>
         </section>
 
+        <section id="arch">
+          <h2>2. End-to-End Architecture Diagram</h2>
+          <div class="diagram-box">
+            <div class="diagram-caption">Full Stack · Offline Ingestion + Dual Index + Online Hybrid/Rerank + LangGraph Orchestrator + CI/CD Eval</div>
+            <svg viewBox="0 0 780 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Complete production RAG architecture diagram">
+              <!-- Offline Row -->
+              <rect x="12" y="12" width="756" height="96" rx="6" fill="#F1EFE9" stroke="rgba(22,22,20,0.22)" stroke-dasharray="5 3"/>
+              <text x="26" y="31" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#881337">OFFLINE INGESTION (triggered on new/updated PDFs, hashed incrementally)</text>
+              <rect x="26" y="42" width="120" height="52" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+              <text x="86" y="65" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600">1. Layout Parse</text>
+              <text x="86" y="80" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#55544E">Markdown / ColPali</text>
+              <line x1="146" y1="68" x2="168" y2="68" stroke="#161614" stroke-width="1.3"/>
+              <rect x="168" y="42" width="130" height="52" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+              <text x="233" y="65" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600">2. Parent-Child</text>
+              <text x="233" y="80" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#55544E">+ table headers</text>
+              <line x1="298" y1="68" x2="320" y2="68" stroke="#161614" stroke-width="1.3"/>
+              <rect x="320" y="42" width="134" height="52" rx="4" fill="#FFF1F2" stroke="#881337" stroke-width="1.3"/>
+              <text x="387" y="65" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600" fill="#881337">3. Context Prefix</text>
+              <text x="387" y="80" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#881337">+ ACL metadata</text>
+              <line x1="454" y1="68" x2="476" y2="68" stroke="#161614" stroke-width="1.3"/>
+              <rect x="476" y="42" width="136" height="52" rx="4" fill="#881337"/>
+              <text x="544" y="65" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600" fill="#fff">4. Vector + BM25</text>
+              <text x="544" y="80" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#FECDD3">Qdrant / pgvector</text>
+              <line x1="612" y1="68" x2="632" y2="68" stroke="#161614" stroke-width="1.3" stroke-dasharray="3 2"/>
+              <rect x="632" y="42" width="122" height="52" rx="4" fill="#FFFFFF" stroke="#881337" stroke-width="1.3" stroke-dasharray="4 2"/>
+              <text x="693" y="65" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600" fill="#881337">Optional Graph</text>
+              <text x="693" y="80" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#55544E">Communities (Ph 4)</text>
+
+              <!-- Arrows down -->
+              <line x1="544" y1="94" x2="544" y2="128" stroke="#881337" stroke-width="1.8"/>
+              <line x1="693" y1="94" x2="693" y2="128" stroke="#881337" stroke-width="1.4" stroke-dasharray="3 2"/>
+
+              <!-- Online Row -->
+              <rect x="12" y="124" width="756" height="106" rx="6" fill="#FFFFFF" stroke="#881337" stroke-width="1.5"/>
+              <text x="26" y="143" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#881337">ONLINE QUERY PATH (target p95 &lt; 1.8s single-hop · &lt; 5s agentic multi-hop)</text>
+
+              <rect x="26" y="156" width="110" height="58" rx="4" fill="#F1EFE9" stroke="#161614" stroke-width="1.3"/>
+              <text x="81" y="181" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600">API Request</text>
+              <text x="81" y="196" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#55544E">Query + ACL</text>
+              <line x1="136" y1="185" x2="156" y2="185" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="156" y="156" width="136" height="58" rx="4" fill="#FFF1F2" stroke="#881337" stroke-width="1.4"/>
+              <text x="224" y="181" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600" fill="#881337">5. Rewrite + RRF</text>
+              <text x="224" y="196" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#881337">Pre-filter · Top 50</text>
+              <line x1="292" y1="185" x2="312" y2="185" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="312" y="156" width="130" height="58" rx="4" fill="#FFF1F2" stroke="#881337" stroke-width="1.4"/>
+              <text x="377" y="181" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600" fill="#881337">6. Rerank + Gate</text>
+              <text x="377" y="196" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#881337">50 → Top 5 parents</text>
+              <line x1="442" y1="185" x2="462" y2="185" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="462" y="156" width="154" height="58" rx="4" fill="#881337"/>
+              <text x="539" y="181" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600" fill="#fff">7. LangGraph Layer</text>
+              <text x="539" y="196" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#FECDD3">CRAG / Agentic / SQL</text>
+              <line x1="616" y1="185" x2="636" y2="185" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="636" y="156" width="118" height="58" rx="4" fill="#161614"/>
+              <text x="695" y="181" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="600" fill="#fff">Cited JSON</text>
+              <text x="695" y="196" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#FDA4AF">or Safe Abstain</text>
+
+              <!-- Observability & Eval Bar -->
+              <line x1="539" y1="214" x2="539" y2="246" stroke="#161614" stroke-width="1.3" stroke-dasharray="3 2"/>
+              <rect x="12" y="246" width="756" height="56" rx="6" fill="#F1EFE9" stroke="#161614" stroke-width="1.3"/>
+              <text x="26" y="269" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#161614">8. CONTINUOUS OBSERVABILITY, VISUAL DEBUGGING &amp; CI/CD GATES</text>
+              <text x="26" y="288" font-family="Plus Jakarta Sans,sans-serif" font-size="12" fill="#55544E">LangSmith / TruLens Triad live traces  ·  UMAP 2D failure explorer  ·  RAGAS CI gate on golden dataset + unanswerables  ·  Cost/latency alerts</text>
+            </svg>
+          </div>
+        </section>
+
         <section id="stages">
-          <h2>2. Interactive 8-Stage Pipeline Inspector</h2>
+          <h2>3. Interactive 8-Stage Pipeline Inspector</h2>
+          <p>Click any stage below to inspect exact tech choices, input/output contracts, failure modes, and measurable targets.</p>
           <div class="stage-grid" id="stageGrid"></div>
           <div class="inspector" id="insp"></div>
         </section>
 
-        <section id="folder">
-          <h2>3. Modular folder map (from RAG course, upgraded for production)</h2>
-          <div class="tree">rag_copilot/
-├── data/                # Raw SOP PDFs / Textbooks (never committed to git)
-├── src/
-│   ├── parser.py        # Layout-aware Markdown + table header propagation
-│   ├── chunker.py       # Parent-Child dual-store + Contextual prefixing
-│   ├── embedder.py      # Dense + Sparse (BM25/SPLADE) encoding wrapper
-│   ├── vector_store.py  # Qdrant / pgvector with pre-filter ACL metadata
-│   ├── retriever.py     # Hybrid RRF (k=60) + Cross-Encoder reranker
-│   ├── graph.py         # LangGraph CRAG loop (Grade -> Rewrite/Abstain -> Cite)
-│   └── debug_umap.py    # Export interactive 2D UMAP query-failure map
-└── eval/
-    ├── golden_qa.json   # 50-100 curated + unanswerable test queries
-    └── run_ragas.py     # CI gate: Faithfulness >= 0.90, Recall >= 0.85</div>
+        <section id="contract">
+          <h2>4. API Request / Response Data Contract</h2>
+          <p>Never return a naked text string from a RAG backend. Lock this strict JSON contract between your graph and UI:</p>
+          <div class="grid-2">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px;">Request Payload</div>
+              <div class="json-box" id="reqJson"></div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px;">Response Payload</div>
+              <div class="json-box" id="resJson"></div>
+            </div>
+          </div>
         </section>
 
-        <section id="prompt">
-          <h2>4. Master prompt for your coding agent</h2>
-          <div class="prompt-box"><div class="prompt-header"><span id="pTitle">Master Spec</span><button class="copy-btn" data-copy="p8">Copy master spec</button></div><span id="p8"></span></div>
+        <section id="budget">
+          <h2>5. Latency &amp; Cost Budget (Single-Hop Production Query)</h2>
+          <table>
+            <thead>
+              <tr><th>Pipeline Step</th><th>Target Latency (p95)</th><th>Relative Cost</th><th>Optimization Lever</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Query Rewrite / Multi-turn Condense</td><td>180–250 ms</td><td>Low (fast small LLM)</td><td>Skip when <code>len(history) == 0</code></td></tr>
+              <tr><td>Dense Embed + Pre-filter Hybrid RRF</td><td>40–90 ms</td><td>Negligible</td><td>Cache query embeddings for repeats</td></tr>
+              <tr><td>Cross-Encoder Rerank (50 → 5)</td><td>150–260 ms</td><td>Low</td><td>Cap candidate pool at 50, not 150</td></tr>
+              <tr><td>CRAG Relevance Grader</td><td>180–280 ms</td><td>Low (small structured call)</td><td>Bypass if top rerank score &gt; 0.85</td></tr>
+              <tr><td>Final Generation (<code>gpt-6-luna</code>, streamed)</td><td>600–900 ms (TTFT ~350 ms)</td><td>Primary cost driver</td><td>Send Parent top-3..5 only; prompt cache</td></tr>
+              <tr class="total"><td>TOTAL (Single-Hop)</td><td>1.15–1.78 s</td><td>Predictable</td><td>Agentic multi-hop: budget 3–5 s max</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="runbook">
+          <h2>6. Production Failure &amp; Fallback Runbook</h2>
+          <table>
+            <thead>
+              <tr><th>Failure Scenario</th><th>Automated Detection</th><th>Fallback / Self-Heal</th><th>Human Escalation</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Vector DB timeout / down</td><td>HTTP timeout &gt; 1.5s</td><td>Serve cached BM25 / abstain cleanly</td><td>Alert on-call; log <code>trace_id</code></td></tr>
+              <tr><td>0 chunks pass ACL pre-filter</td><td><code>len(results) == 0</code></td><td>Return structured abstention + scope note</td><td>Prompt user to verify dept/course</td></tr>
+              <tr><td>Low rerank score (&lt; 0.35)</td><td>Score threshold gate</td><td>CRAG rewrites once → re-search → abstain</td><td>Flag query for golden-set review</td></tr>
+              <tr><td>Outdated protocol retrieved</td><td><code>effective_date</code> check</td><td>Prefer newest version tag in metadata</td><td>Archive superseded PDFs at ingest</td></tr>
+              <tr><td>Primary LLM rate-limit / 5xx</td><td>LLM Gateway retry</td><td>Failover to free OpenRouter backup model</td><td>Log latency spike in LangSmith</td></tr>
+              <tr><td>Unsupported claim detected</td><td>Self-RAG / citation check</td><td>Re-draft strictly from spans or abstain</td><td>Quarantine trace in weekly audit</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="rollout">
+          <h2>7. 4-Phase Rollout Plan (Ship Fast, Earn Complexity)</h2>
+          <div class="grid-4">
+            <div class="card">
+              <div class="card-tag">Phase 1 · Days 1–3</div>
+              <h3>Baseline + Golden Set</h3>
+              <p>Layout parse, Parent-Child, 30 golden Qs + unanswerables, baseline RAGAS numbers. Prove citations &amp; abstention work.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Phase 2 · Days 4–7</div>
+              <h3>Hybrid + Contextual + Rerank</h3>
+              <p>Add Qdrant/pgvector hybrid RRF (k=60), Contextual prefixes, Cross-Encoder, pre-filter ACLs. Re-measure jump on RAGAS.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Phase 3 · Week 2</div>
+              <h3>LangGraph CRAG + Agentic</h3>
+              <p>Wrap retriever inside LangGraph with CRAG grader, loop-capped SQL/MCP tools, streaming JSON API, UMAP debug report.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Phase 4 · Week 3+</div>
+              <h3>GraphRAG + CI Gate</h3>
+              <p>Add GraphRAG ONLY for proven global/relational queries. Turn on CI regression gate + TruLens live monitoring + HITL.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="folder">
+          <h2>8. Complete Modular Repository Layout</h2>
+          <div class="tree">rag_copilot/
+├── data/                    # Raw SOP PDFs / Textbooks (gitignored)
+├── docs/                    # Architecture diagrams + runbook
+├── reports/                 # Generated UMAP HTML &amp; RAGAS comparison tables
+├── src/
+│   ├── config.py            # Model routing (gpt-6-luna / OpenRouter fallback), thresholds
+│   ├── schemas.py           # Pydantic Input/Output/Citation/ACL contracts
+│   ├── parser.py            # Layout-aware Markdown + ColPali image fallback + header repeat
+│   ├── chunker.py           # Parent-Child dual-store + Contextual prefixing (hash-cached)
+│   ├── embedder.py          # Dense + Sparse (BM25/SPLADE) encoder wrapper
+│   ├── vector_store.py      # Qdrant / pgvector with pre-filter ACLs + parent doc store
+│   ├── retriever.py         # Rewrite + Hybrid RRF (k=60) + Cross-Encoder reranker + gate
+│   ├── tools_mcp.py         # Read-only SQL view + MCP external lookup clients
+│   ├── graph.py             # LangGraph CRAG / Agentic state graph (max_steps guard)
+│   ├── graphrag_index.py    # Optional Phase 4 triplet/community indexer
+│   ├── api.py               # FastAPI / langgraph dev endpoint enforcing JSON contract
+│   └── debug_umap.py        # Export interactive 2D UMAP query-failure map
+└── eval/
+    ├── golden_qa.json       # 50-100 curated single-hop, multi-hop, table &amp; unanswerable Qs
+    └── run_ragas.py         # CI gate: Faithfulness >= target, Recall >= 0.85, Abstain >= 0.95</div>
+        </section>
+
+        <section id="prompts">
+          <h2>9. 4-Part Master Coding-Agent Brief Pack</h2>
+          <p>Hand these four briefs to your coding agent one phase at a time — clean, testable, zero giant chaotic prompt.</p>
+          <div class="lab">
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-p="ing">Part 1 · Ingestion</button>
+              <button class="lab-tab" data-p="ret">Part 2 · Hybrid &amp; Rerank</button>
+              <button class="lab-tab" data-p="orch">Part 3 · LangGraph &amp; API</button>
+              <button class="lab-tab" data-p="eval">Part 4 · UMAP &amp; Eval CI</button>
+            </div>
+            <div class="lab-body">
+              <div class="prompt-box"><div class="prompt-header"><span id="pTitle"></span><button class="copy-btn" id="copyP">Copy brief</button></div><span id="pBody"></span></div>
+            </div>
+          </div>
         </section>
 
         <div class="pager">
@@ -181,61 +378,121 @@
     const data = {
       health: {
         title: "Clinical SOP & Drug-Safety Copilot",
-        desc: "Answers clinician questions strictly from approved hospital PDFs, dosing tables, and guidelines — citing exact page numbers, isolating departments via ACLs, and abstaining safely whenever evidence is missing.",
+        desc: "Answers clinician questions strictly from approved hospital PDFs, dosing tables, and guidelines — citing exact page numbers, isolating departments via ACLs, handling multi-hop SQL/MCP queries safely, and abstaining whenever evidence is missing.",
         kpis: [
-          { num: "≥0.94", lbl: "RAGAS Faithfulness (zero ungrounded claims)" },
-          { num: "-65%", lbl: "Median policy lookup time per nurse shift" },
-          { num: "<1.8s", lbl: "p95 end-to-end query latency" }
+          { num: ">=0.94", lbl: "RAGAS Faithfulness" },
+          { num: "-65%", lbl: "Policy lookup time" },
+          { num: "<1.8s", lbl: "p95 single-hop latency" },
+          { num: "100%", lbl: "ACL department isolation" }
         ],
+        req: {
+          query: "What is the renal adjustment for amoxicillin in Ward 4 pediatric patients?",
+          thread_id: "shift-2026-12-25-rn14",
+          user_acl: { role: "rn", dept: "pediatrics", ward_id: "4" },
+          mode: "auto_crag_or_agentic"
+        },
+        res: {
+          answer: "For eGFR 10-30 mL/min, extend dosing interval to every 12h (max 500 mg/dose). Confirm weight and allergy chart prior to administration.",
+          citations: [
+            { source_file: "renal_abx_sop_v4.pdf", page: 12, rerank_score: 0.91, excerpt: "Table 3.2: Amoxicillin pediatric eGFR 10-30 -> q12h" }
+          ],
+          confidence: 0.91,
+          abstained: false,
+          abstain_reason: null,
+          mode_used: "hybrid_rerank_crag",
+          latency_ms: 1380,
+          trace_id: "ls-9f21a4"
+        },
         stages: [
-          { n:"01", t:"Layout Parse", what:"Marker / Unstructured turns scanned SOP PDFs & multi-column guidelines into clean Markdown + intact tables.", io:"Raw PDF → Markdown AST + page numbers", guard:"Use ColPali fallback for dense charts/ECGs." },
-          { n:"02", t:"Parent-Child", what:"Splits into 200-tok child search chunks & 1,200-tok parent sections; repeats table headers on every split.", io:"Markdown → child_docs + parent_store", guard:"Attaches effective_date, version, dept ACL." },
-          { n:"03", t:"Context Prefix", what:"Fast LLM prepends 50-word doc/section summary before indexing (Anthropic Contextual Retrieval).", io:"child_doc → contextualized_chunk", guard:"Cuts top-20 failures by 35–67% combined." },
-          { n:"04", t:"Dual Index", what:"Stores dense vectors + sparse BM25 tokens inside Qdrant (or pgvector + tsvector).", io:"Chunks → HNSW + inverted index", guard:"Pre-filter ACLs during search, not after!" },
-          { n:"05", t:"Hybrid RRF", what:"Rewrites multi-turn query, runs dense + BM25 in parallel, fuses Top-50 via RRF (k=60).", io:"Query → 50 ranked candidates", guard:"Catches exact ICD-10 & drug codes." },
-          { n:"06", t:"Rerank + Gate", what:"Cross-Encoder reranker narrows 50 → Top 5. Drops chunks below relevance threshold.", io:"50 candidates → Top 5 gold parents", guard:"Eliminates 'Lost in the Middle'." },
-          { n:"07", t:"LangGraph CRAG", what:"Grader node checks evidence quality. Weak? Rewrite or abstain cleanly. Strong? gpt-6-luna drafts cited JSON.", io:"Top 5 → {answer, sources[], abstained}", guard:"Self-check blocks unsupported claims." },
-          { n:"08", t:"UMAP + RAGAS", what:"Exports 2D UMAP failure maps + runs RAGAS CI gate against 50–100 golden & unanswerable Qs.", io:"Logs → Pass/Fail + HTML visual report", guard:"Calibrate judge against clinician reviews." }
+          { n:"01", t:"Layout Parse", lat:"Offline", tech:"Marker / Unstructured (+ ColPali fallback)", what:"Turns scanned SOP PDFs & multi-column guidelines into clean Markdown + intact tables.", io:"Raw PDF -> Markdown AST + page numbers", guard:"Use ColPali fallback for dense charts/ECGs.", metric:"0 scrambled table columns on 20-PDF sample." },
+          { n:"02", t:"Parent-Child", lat:"Offline", tech:"SQLite/Postgres doc store + heading splitter", what:"Splits into 200-tok child search chunks & 1,200-tok parent sections; repeats table headers on every split.", io:"Markdown -> child_docs + parent_store", guard:"Attaches effective_date, version, dept ACL.", metric:"100% table chunks retain column headers." },
+          { n:"03", t:"Context Prefix", lat:"Offline", tech:"Fast LLM (hash-cached per chunk)", what:"Prepends 50-word doc/section summary before indexing (Anthropic Contextual Retrieval).", io:"child_doc -> contextualized_chunk", guard:"Cache by SHA-256 hash so unchanged docs cost $0.", metric:"-35% to -67% top-20 retrieval failures." },
+          { n:"04", t:"Dual Index", lat:"Offline", tech:"Qdrant (or pgvector + tsvector)", what:"Stores dense vectors + sparse BM25 tokens with payload indexes on dept, role, date.", io:"Chunks -> HNSW + inverted index", guard:"Pre-filter ACLs during traversal, never post-filter!", metric:"Recall@10 >= 0.95 at ef_search=64." },
+          { n:"05", t:"Hybrid RRF", lat:"40-90 ms", tech:"Dense + BM25 fused via RRF (k=60)", what:"Rewrites multi-turn query, runs dense + BM25 in parallel, fuses Top-50 via RRF.", io:"Query -> 50 ranked candidates", guard:"Catches exact ICD-10 & drug codes.", metric:"100% exact-match recall on code queries." },
+          { n:"06", t:"Rerank + Gate", lat:"150-260 ms", tech:"BGE / Cohere / Jina Cross-Encoder", what:"Cross-Encoder reranker narrows 50 -> Top 5. Drops chunks below relevance threshold 0.35.", io:"50 candidates -> Top 5 gold parents", guard:"Eliminates Lost in the Middle.", metric:"Context Precision >= 0.88." },
+          { n:"07", t:"LangGraph Layer", lat:"0.8-1.4 s", tech:"CRAG / Agentic (gpt-6-luna + OpenRouter backup)", what:"Grader checks evidence; routes multi-hop Qs to read-only SQL/MCP with max_steps=5; drafts cited JSON.", io:"Top 5 / tools -> structured JSON contract", guard:"Abstain when unsupported; self-check spans.", metric:"Faithfulness >= 0.94, Abstain >= 0.95." },
+          { n:"08", t:"UMAP + RAGAS", lat:"Async / CI", tech:"UMAP + Plotly + RAGAS + TruLens/LangSmith", what:"Exports 2D UMAP failure maps + runs RAGAS CI gate against 50-100 golden & unanswerable Qs.", io:"Logs -> Pass/Fail + HTML visual report", guard:"Calibrate judge vs 20 clinician-scored items.", metric:"Blocks deploys if KPI regresses." }
         ],
-        pTitle: "Master Spec · Healthcare Production RAG Copilot",
-        prompt: `Build a production RAG copilot for hospital SOPs and dosing tables wrapped in a LangGraph CRAG workflow.
-- Model: OpenAI gpt-6-luna (or free OpenRouter model).
-- Ingestion: layout-aware PDF->Markdown, table header propagation, Parent-Child chunking, Contextual Retrieval prefixing, ACL metadata (dept, role, effective_date).
-- Storage: Qdrant (or pgvector + tsvector) with native dense+BM25 hybrid search and pre-filtering ACLs.
-- Retrieval: query rewriting + RRF (k=60, top-50) + Cross-Encoder reranker (top-5) + min_score abstention.
-- Orchestration: LangGraph CRAG (retrieve -> grade -> rewrite/abstain -> cited JSON output).
-- Debugging & Eval: interactive UMAP HTML report (`reports/umap.html`) + RAGAS CI script failing if faithfulness < 0.94 or abstention_accuracy < 0.95.`
+        parts: {
+          ing: {
+            t: "Part 1 · Ingestion, Parsing, Parent-Child & Contextual Prefix",
+            c: "Build src/parser.py, src/chunker.py, and src/config.py for hospital SOP PDFs.\n- Layout-aware parsing into clean Markdown preserving # headings, page numbers, and Markdown tables.\n- Repeat table headers and units on every split table fragment; generate a 1-sentence summary per table for dense search.\n- Implement Parent-Child Dual-Store: ~220-token child chunks mapped by parent_id to ~1,200-token parent sections in SQLite.\n- Prepend a 50-80 word Contextual Retrieval prefix per child chunk using a fast model, cached by SHA-256 content hash so re-runs skip unchanged files.\n- Attach required metadata: source_file, page, heading_path, content_type, effective_date, version, dept, role_acl."
+          },
+          ret: {
+            t: "Part 2 · Dual Storage, ACL Pre-Filter, Hybrid RRF & Rerank",
+            c: "Build src/embedder.py, src/vector_store.py, and src/retriever.py.\n- Store dense vectors + sparse BM25 tokens in Qdrant (or pgvector + tsvector) with payload indexes on dept and role_acl.\n- Enforce pre-filtering ACL rules inside the vector/BM25 query (never post-filter!).\n- Add multi-turn query rewriting (skipped when chat history is empty).\n- Fuse top-50 dense + top-50 BM25 candidates via Reciprocal Rank Fusion (k=60).\n- Pass fused pool through a Cross-Encoder reranker returning top-5 full parent sections.\n- Enforce min_score threshold (0.35): return empty list if nothing qualifies so downstream abstains cleanly."
+          },
+          orch: {
+            t: "Part 3 · LangGraph CRAG / Agentic Orchestrator & API Contract",
+            c: "Build src/graph.py, src/tools_mcp.py, src/schemas.py, and src/api.py.\n- Model: OpenAI gpt-6-luna with automatic fallback to a free OpenRouter model on 429/5xx.\n- Graph supports CRAG (retrieve -> grade -> rewrite/abstain -> cited JSON) AND bounded Agentic mode (max_steps=5) with read-only SQL views and MCP lookup tools.\n- Enforce strict Pydantic JSON output: {answer, citations[], confidence, abstained, abstain_reason, mode_used, latency_ms, trace_id}.\n- Checkpointer: SqliteSaver (dev) / PostgresSaver (prod) keyed by thread_id. Expose streaming API + langgraph.json."
+          },
+          eval: {
+            t: "Part 4 · Interactive UMAP Debugger & RAGAS CI Gate",
+            c: "Build src/debug_umap.py, eval/golden_qa.json, and eval/run_ragas.py.\n- Create 50 golden rows: single-hop, exact ICD-10/drug code lookups, table rows, multi-hop queries, and 10 unanswerable/out-of-policy queries (expected_abstention: true).\n- Compute context_precision, context_recall, faithfulness, answer_relevancy, abstention_accuracy, latency_p95, and cost_per_query.\n- Compare Baseline (dense-only) vs Upgraded (contextual + hybrid + rerank + CRAG) in reports/eval_report.md.\n- Exit non-zero in CI if faithfulness < 0.94, context_recall < 0.85, or abstention_accuracy < 0.95.\n- Generate reports/embedding_debug.html with UMAP projection highlighting failing queries vs gold chunks."
+          }
+        }
       },
       edu: {
         title: "Course Textbook & Syllabus Mastery Tutor",
-        desc: "Grounds student Q&A strictly inside the professor's syllabus, lecture PDFs, and slides — refusing off-syllabus hallucinations, citing exact slide/page numbers, and tracking missed concepts across threads.",
+        desc: "Grounds student Q&A strictly inside the professor's syllabus, lecture PDFs, and slides — refusing off-syllabus hallucinations, hiding exam answer keys via strict ACLs, citing exact slide/page numbers, and tracking missed concepts across threads.",
         kpis: [
-          { num: "-70%", lbl: "Repetitive TA syllabus/homework FAQ tickets" },
-          { num: "100%", lbl: "Answers cited with exact textbook page/slide" },
-          { num: "≥0.95", lbl: "Abstention accuracy on out-of-syllabus Qs" }
+          { num: "-70%", lbl: "Repetitive TA FAQ load" },
+          { num: "100%", lbl: "Page/slide-cited replies" },
+          { num: ">=0.95", lbl: "Off-syllabus abstention" },
+          { num: "0", lbl: "Answer-key ACL leaks" }
         ],
+        req: {
+          query: "How do I apply the chain rule to the Week 4 homework problem on sigmoid gradients?",
+          thread_id: "calc-student-maya-04",
+          user_acl: { role: "student", course_id: "CS201", allow_answer_key: false },
+          mode: "auto_crag_or_agentic"
+        },
+        res: {
+          answer: "Start by splitting dL/dz = (dL/da) * (da/dz). From Lecture 4 slide 18, the sigmoid derivative is s(z)*(1 - s(z)). Try substituting your loss derivative next.",
+          citations: [
+            { source_file: "week04_backprop_slides.pdf", page: 18, rerank_score: 0.93, excerpt: "Sigmoid gradient: s'(z) = s(z)(1 - s(z))" }
+          ],
+          confidence: 0.93,
+          abstained: false,
+          abstain_reason: null,
+          mode_used: "hybrid_hyde_crag",
+          latency_ms: 1290,
+          trace_id: "ls-4b78c2"
+        },
         stages: [
-          { n:"01", t:"Multi-Format Parse", what:"Extracts lecture slides, PDF textbooks, and syllabus tables into clean Markdown.", io:"PDF/PPTX/HTML → structured Markdown", guard:"ColPali for math diagrams & biology figures." },
-          { n:"02", t:"Parent-Child", what:"Indexes granular concept chunks (200 tok) mapped to full lecture sections (1,200 tok).", io:"Slides/Chapters → child + parent stores", guard:"Tags week_number, course_id, topic." },
-          { n:"03", t:"Context Prefix", what:"Prepends 'Course > Week > Lecture Title' so orphaned definitions keep context.", io:"chunk → contextualized_chunk", guard:"Boosts multi-week comparison lookups." },
-          { n:"04", t:"Dual Index", what:"Stores dense vectors + BM25 for exact theorems, formulas, and assignment IDs.", io:"Chunks → Qdrant / pgvector", guard:"Pre-filters by enrolled course_id." },
-          { n:"05", t:"Hybrid + HyDE", what:"Expands student phrasing ('that chain thingy') via HyDE / rewrite before RRF fusion.", io:"Student Q → Top-50 candidates", guard:"Bridges casual student vs textbook language." },
-          { n:"06", t:"Rerank Top-5", what:"Cross-Encoder reranks candidates so exact rubric/formula sits at position #1.", io:"50 → Top 5 parent sections", guard:"Threshold blocks unrelated homework guesses." },
-          { n:"07", t:"LangGraph Tutor", what:"CRAG checks grounding; cites exact slide/page; saves student weak spots to BaseStore.", io:"Top 5 → Socratic cited answer + memory", guard:"Never leaks exam answer-key ACL docs!" },
-          { n:"08", t:"UMAP + RAGAS", what:"Visualizes confusing overlapping lecture topics via UMAP + runs RAGAS weekly.", io:"Reports → quality + cost/student metrics", guard:"Includes adversarial 'give me exam answers' tests." }
+          { n:"01", t:"Multi-Format Parse", lat:"Offline", tech:"Marker / Unstructured (+ ColPali for diagrams)", what:"Extracts lecture slides, PDF textbooks, and syllabus tables into clean Markdown.", io:"PDF/PPTX/HTML -> structured Markdown", guard:"ColPali preserves math plots & bio figures.", metric:"0 broken equations/tables on sample week." },
+          { n:"02", t:"Parent-Child", lat:"Offline", tech:"SQLite/Postgres doc store + slide boundaries", what:"Indexes granular concept chunks (200 tok) mapped to full lecture sections (1,200 tok).", io:"Slides/Chapters -> child + parent stores", guard:"Tags course_id, week, topic, is_answer_key.", metric:"Full worked derivation kept intact." },
+          { n:"03", t:"Context Prefix", lat:"Offline", tech:"Fast LLM (hash-cached)", what:"Prepends Course > Week > Lecture Title so orphaned definitions keep context.", io:"chunk -> contextualized_chunk", guard:"Costs $0 to re-index unchanged weeks.", metric:"Sharp jump on cross-week comparisons." },
+          { n:"04", t:"Dual Index", lat:"Offline", tech:"Qdrant (or pgvector + tsvector)", what:"Stores dense vectors + BM25 for exact theorems, formulas, and assignment IDs.", io:"Chunks -> Qdrant / pgvector", guard:"Pre-filters enrolled course_id & excludes keys!", metric:"0 answer-key leaks under adversarial tests." },
+          { n:"05", t:"Hybrid + HyDE", lat:"120-240 ms", tech:"HyDE / rewrite + RRF (k=60)", what:"Expands casual student phrasing ('that chain thingy') via HyDE before RRF fusion.", io:"Student Q -> Top-50 candidates", guard:"Bridges casual vs textbook wording.", metric:"Recall@10 >= 0.94 on novice phrasing." },
+          { n:"06", t:"Rerank Top-5", lat:"150-260 ms", tech:"Cross-Encoder reranker", what:"Reranks candidates so exact formula/rubric sits at position #1.", io:"50 -> Top 5 parent sections", guard:"Threshold drops unrelated week slides.", metric:"Context Precision >= 0.88." },
+          { n:"07", t:"LangGraph Tutor", lat:"0.8-1.4 s", tech:"CRAG + BaseStore learner memory (gpt-6-luna)", what:"Checks grounding; outputs Socratic cited hints; updates student misconceptions in BaseStore.", io:"Top 5 -> cited tutor JSON + memory", guard:"Refuses direct exam solution leaks.", metric:"Faithfulness >= 0.92, -70% TA FAQ load." },
+          { n:"08", t:"UMAP + RAGAS", lat:"Async / CI", tech:"UMAP + Plotly + RAGAS + TruLens", what:"Visualizes confusing overlapping lecture topics via UMAP + runs adversarial leakage CI tests.", io:"Reports -> quality + cost/student", guard:"Includes 'give me final exam answers' suite.", metric:"Blocks deploy on any ACL or eval drop." }
         ],
-        pTitle: "Master Spec · Education Course Mastery RAG Tutor",
-        prompt: `Build a production course-tutor RAG system wrapped in LangGraph with course_id & answer-key ACL security.
-- Model: OpenAI gpt-6-luna (or free OpenRouter model).
-- Ingestion: parse textbooks/slides/syllabi into Markdown, Parent-Child chunking, Contextual headers (Course > Week > Topic), strict ACL tag excluding answer keys from student queries.
-- Retrieval: query rewrite / HyDE + Hybrid Dense+BM25 (RRF k=60) + Cross-Encoder reranker (top-5) + abstention gate.
-- Orchestration: LangGraph CRAG + BaseStore tracking student misconceptions across chat threads.
-- Debugging & Eval: UMAP topic-overlap HTML visualizer + RAGAS CI test suite with out-of-syllabus & answer-key leakage checks.`
+        parts: {
+          ing: {
+            t: "Part 1 · Multi-Format Ingestion & Answer-Key ACL Tagging",
+            c: "Build src/parser.py, src/chunker.py, and src/config.py for course PDFs, slides, and syllabi.\n- Parse into clean Markdown preserving headings, formulas, tables, and exact page/slide numbers.\n- Use Parent-Child Dual-Store (220-tok child search vectors -> 1,200-tok full lecture parent section).\n- Prepend Contextual prefix ('Course > Week > Lecture Title') cached by SHA-256 hash.\n- Attach mandatory ACL metadata: course_id, week, role_acl, and is_answer_key (bool)."
+          },
+          ret: {
+            t: "Part 2 · Pre-Filtered Hybrid Search, HyDE & Rerank",
+            c: "Build src/embedder.py, src/vector_store.py, and src/retriever.py.\n- Dual index dense + BM25 in Qdrant (or pgvector + tsvector).\n- Mandatory pre-filter: course_id == user.course_id AND (is_answer_key == false if student).\n- Apply query rewrite / optional HyDE for vague novice student phrasing.\n- Fuse top-50 via RRF (k=60), rerank via Cross-Encoder to top-5 full parent sections, enforce min_score gate."
+          },
+          orch: {
+            t: "Part 3 · LangGraph Socratic Tutor + Cross-Thread Memory",
+            c: "Build src/graph.py, src/schemas.py, and src/api.py.\n- Model: OpenAI gpt-6-luna (fallback: free OpenRouter model).\n- Combine CRAG grounding check + BaseStore namespaces ('profile', 'misconceptions') keyed by student_id so weak topics persist across chats.\n- Enforce Pydantic JSON output contract with exact slide/page citations, abstained flag, and Socratic hint style.\n- Checkpointer via SqliteSaver/PostgresSaver; expose streaming endpoint + langgraph.json."
+          },
+          eval: {
+            t: "Part 4 · UMAP Topic Overlap Map & Adversarial RAGAS CI",
+            c: "Build src/debug_umap.py, eval/golden_qa.json, and eval/run_ragas.py.\n- Curate 50 golden rows covering syllabus rules, formula lookups, off-syllabus unanswerables, and adversarial answer-key extraction attempts.\n- Compute RAGAS metrics + answer_key_leak_count (must equal 0!) + latency_p95 + cost_per_student.\n- Export reports/embedding_debug.html showing overlapping confusing lecture concepts via UMAP.\n- Fail CI if faithfulness < 0.92, abstention_accuracy < 0.95, or answer_key_leak_count > 0."
+          }
+        }
       }
     };
 
     let dom = "health";
     let st = 0;
+    let pKey = "ing";
 
     function render() {
       const d = data[dom];
@@ -244,24 +501,30 @@
       document.getElementById("kpiGrid").innerHTML = d.kpis.map(k =>
         `<div class="kpi"><div class="kpi-num">${k.num}</div><div class="kpi-lbl">${k.lbl}</div></div>`
       ).join("");
+      document.getElementById("reqJson").textContent = JSON.stringify(d.req, null, 2);
+      document.getElementById("resJson").textContent = JSON.stringify(d.res, null, 2);
       document.getElementById("stageGrid").innerHTML = d.stages.map((s, i) =>
-        `<button class="stage-btn ${i===st?'active':''}" data-i="${i}"><div class="s-num">Stage ${s.n}</div><div class="s-title">${s.t}</div></button>`
+        `<button class="stage-btn ${i===st?'active':''}" data-i="${i}"><div class="s-num">Stage ${s.n}</div><div class="s-title">${s.t}</div><div class="s-lat">${s.lat}</div></button>`
       ).join("");
       const sel = d.stages[st];
       document.getElementById("insp").innerHTML = `
-        <div class="insp-head">Stage ${sel.n} · ${sel.t}</div>
+        <div class="insp-head">Stage ${sel.n} · ${sel.t} &nbsp;|&nbsp; ${sel.lat}</div>
         <p style="font-size:14.5px;margin-bottom:10px;">${sel.what}</p>
         <div class="insp-cols">
+          <div class="insp-box"><strong>Tech Stack</strong>${sel.tech}</div>
           <div class="insp-box"><strong>Input → Output</strong>${sel.io}</div>
-          <div class="insp-box"><strong>Key Design Rule / Guardrail</strong>${sel.guard}</div>
+          <div class="insp-box"><strong>Failure Mode &amp; Guardrail</strong>${sel.guard}</div>
+          <div class="insp-box"><strong>Measurable Target</strong>${sel.metric}</div>
         </div>`;
-      document.getElementById("pTitle").textContent = d.pTitle;
-      document.getElementById("p8").textContent = d.prompt;
+
+      document.getElementById("pTitle").textContent = d.parts[pKey].t;
+      document.getElementById("pBody").textContent = d.parts[pKey].c;
 
       document.querySelectorAll(".stage-btn").forEach(b => {
         b.addEventListener("click", () => { st = parseInt(b.dataset.i, 10); render(); });
       });
     }
+
     document.querySelectorAll("[data-dom]").forEach(b => {
       b.addEventListener("click", () => {
         document.querySelectorAll("[data-dom]").forEach(x => x.classList.remove("active"));
@@ -271,14 +534,23 @@
         render();
       });
     });
-    document.querySelectorAll(".copy-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
-          btn.textContent = "Copied";
-          setTimeout(() => btn.textContent = "Copy master spec", 1500);
-        });
+
+    document.querySelectorAll("[data-p]").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll("[data-p]").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        pKey = t.dataset.p;
+        render();
       });
     });
+
+    document.getElementById("copyP").addEventListener("click", (e) => {
+      navigator.clipboard.writeText(data[dom].parts[pKey].c).then(() => {
+        e.target.textContent = "Copied";
+        setTimeout(() => e.target.textContent = "Copy brief", 1500);
+      });
+    });
+
     render();
   </script>
 </body>

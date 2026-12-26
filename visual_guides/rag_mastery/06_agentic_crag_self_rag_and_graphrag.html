@@ -51,6 +51,7 @@
     .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 36px; }
     section { padding: 40px 0; border-top: 1px solid var(--border); }
     h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
     p { margin-bottom: 16px; max-width: 70ch; }
 
     .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
@@ -59,7 +60,8 @@
 
     .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 24px 0; }
     .lab-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--canvas); }
-    .lab-tab { font-family: var(--font-mono); font-size: 12px; padding: 11px 16px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab { font-family: var(--font-mono); font-size: 11.5px; padding: 11px 15px; border: none; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .lab-tab:hover { color: var(--ink); background: var(--surface); }
     .lab-tab.active { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
     .lab-body { padding: 22px; }
     .svg-wrap { border: 1px solid var(--border); background: var(--bg); border-radius: 4px; padding: 14px; margin-bottom: 16px; }
@@ -67,6 +69,24 @@
     .meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 13.5px; }
     .meta-cell { border: 1px solid var(--border); background: var(--canvas); padding: 12px 14px; border-radius: 4px; }
     .meta-cell strong { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 0; }
+
+    /* Stepper */
+    .btn { font-family: var(--font-mono); font-size: 12px; padding: 7px 14px; border-radius: 4px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; margin-right: 8px; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .trace-step { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--bg); padding: 14px 16px; border-radius: 4px; margin-bottom: 12px; }
+    .trace-step .ts-head { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+    .trace-step .ts-state { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-strong); font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+    .hop-rail { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .hop-pill { font-family: var(--font-mono); font-size: 10.5px; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: 3px; color: var(--muted); }
+    .hop-pill.done { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .hop-pill.curr { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 
     table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13.5px; background: var(--surface); border: 1px solid var(--border); }
     th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -76,6 +96,11 @@
     .callout-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 6px; }
     .callout p { font-size: 14.5px; margin-bottom: 0; }
 
+    .prompt-box { background: var(--ink); color: #F9F8F5; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.2px; line-height: 1.65; white-space: pre-wrap; }
+    .prompt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #FDA4AF; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; gap: 10px; flex-wrap: wrap; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(249,248,245,0.35); background: transparent; color: #F9F8F5; border-radius: 3px; cursor: pointer; }
+    .copy-btn:hover { border-color: #FDA4AF; color: #FDA4AF; }
+
     .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
     .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
     .pager a:hover { border-color: var(--accent); color: var(--accent); }
@@ -83,7 +108,7 @@
     @media (max-width: 920px) {
       .layout { grid-template-columns: 1fr; gap: 32px; }
       aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
-      .meta-grid { grid-template-columns: 1fr; }
+      .meta-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -109,14 +134,16 @@
     <aside class="toc">
       <div class="toc-label">On this page</div>
       <ul>
-        <li><a href="#story">1. Where Volume II meets Volume III</a></li>
-        <li><a href="#switcher">2. Interactive 4-architecture lab</a></li>
-        <li><a href="#matrix">3. Decision matrix &amp; costs</a></li>
-        <li><a href="#when">4. Don't over-engineer rule</a></li>
+        <li><a href="#story">1. Where Volume II meets III</a></li>
+        <li><a href="#switcher">2. 4-architecture switcher</a></li>
+        <li><a href="#agentic-deep">3. Deep Dive: Agentic RAG</a></li>
+        <li><a href="#graphrag-deep">4. Deep Dive: GraphRAG</a></li>
+        <li><a href="#matrix">5. Decision matrix &amp; costs</a></li>
+        <li><a href="#briefs">6. Coding agent briefs (4)</a></li>
       </ul>
       <div class="toc-meta">
-        Bridges LangGraph + RAG:<br />
-        Corrective RAG (CRAG), Self-RAG, Agentic RAG, GraphRAG (global community summaries + local entity hops), Vectorless RAG preview
+        Expanded Deep Dive:<br />
+        Agentic RAG trace, 5 production guardrails, GraphRAG indexing pipeline, Local vs Global vs DRIFT search, + 4 copy-ready Coding Agent Briefs.
       </div>
     </aside>
 
@@ -139,8 +166,8 @@
             </p>
             <p>
               No single PDF paragraph holds that answer. It spans <strong>three sources</strong>: last week's live web bulletin,
-              the hospital SQL medication table, and the pharmacology interaction graph. Linear RAG chokes.
-              <strong>Cyclic LangGraph RAG architectures</strong> thrive.
+              the hospital SQL medication table, and the pharmacology interaction network. Linear RAG chokes.
+              <strong>Cyclic LangGraph RAG</strong> and <strong>GraphRAG</strong> thrive.
             </p>
           </div>
         </section>
@@ -161,8 +188,129 @@
           </div>
         </section>
 
+        <section id="agentic-deep">
+          <h2>3. Deep Dive: Agentic RAG (Multi-Hop Execution Trace)</h2>
+          <p>
+            In classic RAG, retrieval is a fixed conveyor belt: <em>embed → top-K → generate</em>.
+            In <strong>Agentic RAG</strong>, retrieval is a <strong>menu of tools</strong> inside a LangGraph ReAct cycle.
+            The planner decides <em>whether</em> to retrieve, <em>which</em> silo to query next, <em>how</em> to reformulate
+            sub-queries from earlier findings, and <em>when</em> evidence is finally complete.
+          </p>
+
+          <div class="lab">
+            <div class="lab-body">
+              <div style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">
+                Interactive Trace · Ward 4 Drug-Safety Audit (max_steps = 5 guard active)
+              </div>
+              <div class="hop-rail" id="hopRail"></div>
+              <div class="trace-step" id="hopBox"></div>
+              <div>
+                <button class="btn primary" id="hopNext">Next hop →</button>
+                <button class="btn" id="hopReset">Reset trace</button>
+              </div>
+            </div>
+          </div>
+
+          <h3>The 5 production guardrails every Agentic RAG must have</h3>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-tag">Guard 01 · Loop Cap</div>
+              <h3>Hard <code>max_steps</code> counter</h3>
+              <p>Track <code>step_count</code> inside LangGraph State. At step 5, force transition to synthesis/abstention — stops runaway token bills.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Guard 02 · Tool Contracts</div>
+              <h3>Crisp docstrings + routing</h3>
+              <p>Ambiguous tool descriptions cause the planner to hit Vector DB for live patient counts or SQL for policy prose. Write exact scope rules.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Guard 03 · Read-Only SQL</div>
+              <h3>Sandboxed queries &amp; ACLs</h3>
+              <p>Allow only parameterized <code>SELECT</code> views scoped to the user's <code>ward_id</code> / <code>course_id</code> — never raw destructive SQL.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Guard 04 · Evidence Ledger</div>
+              <h3>Accumulate citations by hop</h3>
+              <p>Store retrieved snippets in a reducer-backed <code>evidence: list[dict]</code> key so final answers keep exact source IDs from Hop 1 through Hop 4.</p>
+            </div>
+            <div class="card">
+              <div class="card-tag">Guard 05 · Abstention Exit</div>
+              <h3>Admit missing links</h3>
+              <p>If FDA bulletin loads but SQL view fails or returns empty, output partial verified findings + clear gap flag rather than guessing.</p>
+            </div>
+            <div class="card highlight">
+              <div class="card-tag">Bonus · Education Mirror</div>
+              <h3>Academic Advisor Agent</h3>
+              <p>Same 3-tool pattern: Transcript SQL (completed courses) + Hybrid Syllabus Vector DB (prerequisites) + Live Catalog API (open seats).</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="graphrag-deep">
+          <h2>4. Deep Dive: GraphRAG (Indexing Pipeline &amp; Query Modes)</h2>
+          <p>
+            Vector search answers <em>"which paragraph looks most like this question?"</em> It breaks down when the answer
+            is distributed across <strong>chains of relationships</strong> or <strong>whole-corpus themes</strong>.
+            <strong>GraphRAG</strong> solves both by turning unstructured documents into an explicit graph of
+            <code>(Entity) —[Relationship]→ (Entity)</code> triplets <em>plus</em> hierarchical community summaries.
+          </p>
+
+          <div class="svg-wrap" style="margin:20px 0;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">
+              GraphRAG Offline Indexing Pipeline (why upfront ingestion costs more)
+            </div>
+            <svg viewBox="0 0 780 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GraphRAG indexing pipeline">
+              <rect x="10" y="34" width="124" height="66" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+              <text x="72" y="61" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600">1. Text Units</text>
+              <text x="72" y="78" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">Clean chunks</text>
+              <text x="72" y="91" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#881337">+ source IDs</text>
+              <line x1="134" y1="67" x2="156" y2="67" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="156" y="34" width="142" height="66" rx="4" fill="#FFF1F2" stroke="#881337" stroke-width="1.4"/>
+              <text x="227" y="61" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#881337">2. Extract Triplets</text>
+              <text x="227" y="78" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.8" fill="#881337">LLM extracts nodes</text>
+              <text x="227" y="91" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.8" fill="#881337">&amp; typed edges</text>
+              <line x1="298" y1="67" x2="320" y2="67" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="320" y="34" width="136" height="66" rx="4" fill="#FFFFFF" stroke="#161614" stroke-width="1.3"/>
+              <text x="388" y="61" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600">3. Entity Resolve</text>
+              <text x="388" y="78" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.8" fill="#55544E">Merge duplicates:</text>
+              <text x="388" y="91" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#881337">"ASA" = "Aspirin"</text>
+              <line x1="456" y1="67" x2="478" y2="67" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="478" y="34" width="138" height="66" rx="4" fill="#881337"/>
+              <text x="547" y="61" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#fff">4. Communities</text>
+              <text x="547" y="78" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.8" fill="#FECDD3">Leiden clustering</text>
+              <text x="547" y="91" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.8" fill="#FECDD3">L0 → L1 → L2 tree</text>
+              <line x1="616" y1="67" x2="638" y2="67" stroke="#161614" stroke-width="1.4"/>
+
+              <rect x="638" y="34" width="132" height="66" rx="4" fill="#161614"/>
+              <text x="704" y="61" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11.5" font-weight="600" fill="#fff">5. Summaries</text>
+              <text x="704" y="78" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.8" fill="#FDA4AF">Report per cluster</text>
+              <text x="704" y="91" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.8" fill="#FDA4AF">+ vector index</text>
+            </svg>
+          </div>
+
+          <h3>Interactive GraphRAG Query Mode Switcher: Local vs Global vs DRIFT</h3>
+          <div class="lab">
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-gm="local">Local Search (1–2 Hops)</button>
+              <button class="lab-tab" data-gm="global">Global Search (Map-Reduce)</button>
+              <button class="lab-tab" data-gm="drift">DRIFT Search (Hybrid)</button>
+            </div>
+            <div class="lab-body" id="gmBody"></div>
+          </div>
+
+          <p>
+            <strong>Hidden cost warning:</strong> Extracting triplets and summarizing communities runs LLM calls over
+            <em>every chunk</em> during ingestion (often 10×–30× more expensive to build than plain vector embeddings).
+            Start with <strong>LightRAG / incremental entity updates</strong> or restrict GraphRAG strictly to high-value relational
+            corpora — pharmacology, patient comorbidity graphs, or university prerequisite trees.
+          </p>
+        </section>
+
         <section id="matrix">
-          <h2>3. Architecture comparison matrix</h2>
+          <h2>5. Architecture comparison matrix</h2>
           <table>
             <thead>
               <tr>
@@ -178,24 +326,35 @@
               <tr><td><strong>Corrective RAG (CRAG)</strong></td><td>Medium</td><td>Medium (+1 grader call)</td><td>Low</td><td>Weak grader discards good docs</td></tr>
               <tr><td><strong>Self-RAG</strong></td><td>Medium</td><td>High (critique loops)</td><td>Low</td><td>Over-loops on ambiguous queries</td></tr>
               <tr><td><strong>Agentic RAG</strong></td><td><strong>High</strong></td><td><strong>High</strong> (multiple turns)</td><td>Low</td><td>Infinite loops — enforce <code>max_steps</code>!</td></tr>
-              <tr><td><strong>GraphRAG</strong></td><td><strong>Very High</strong></td><td>Medium–Low at query</td><td><strong>Very High</strong> (LLM triplet extraction)</td><td>Missing entities during ingestion</td></tr>
+              <tr><td><strong>GraphRAG</strong></td><td><strong>Very High</strong></td><td>Medium–Low (Local) / High (Global)</td><td><strong>Very High</strong> (LLM triplet extraction)</td><td>Unresolved duplicate entities during ingestion</td></tr>
             </tbody>
           </table>
         </section>
 
-        <section id="when">
-          <h2>4. The anti-hype rule + what comes next (Vectorless RAG)</h2>
+        <section id="briefs">
+          <h2>6. Coding agent briefs (copy &amp; adapt)</h2>
+          <p>
+            Pick the exact pattern your problem needs and hand its brief straight to your coding agent. Each brief uses
+            <code>gpt-6-luna</code> (or a free OpenRouter model) and includes hard safety caps, state schemas, and verification tests.
+          </p>
+
+          <div class="lab">
+            <div class="lab-tabs">
+              <button class="lab-tab active" data-bp="agentic">1. Agentic RAG Brief</button>
+              <button class="lab-tab" data-bp="graph">2. GraphRAG Brief</button>
+              <button class="lab-tab" data-bp="crag">3. CRAG Brief</button>
+              <button class="lab-tab" data-bp="self">4. Self-RAG Brief</button>
+            </div>
+            <div class="lab-body">
+              <div class="prompt-box"><div class="prompt-header"><span id="bpTitle"></span><button class="copy-btn" id="copyActiveBp">Copy brief</button></div><span id="bpCode"></span></div>
+            </div>
+          </div>
+
           <div class="callout">
-            <div class="callout-label">Build ladder — never start at the top!</div>
+            <div class="callout-label">Coming in Volume IV · Vectorless RAG</div>
             <p>
-              <strong>Start at Hybrid + Rerank (Guide 05).</strong> Only add <strong>CRAG</strong> if dirty/stale docs trigger hallucinations.
-              Only add <strong>Agentic RAG</strong> when queries span SQL + Vector DB + APIs. Only pay for <strong>GraphRAG</strong>
-              when your corpus is deeply relational (drug interactions, curriculum prerequisites, legal contracts) and users ask
-              whole-dataset ("global") questions.
-            </p>
-            <p style="margin-top:8px;">
-              <em>Coming in Volume IV:</em> <strong>Vectorless RAG (PageIndex / Reasoning-based Tree Traversal)</strong> — skipping embeddings
-              entirely for structured policy manuals where table-of-contents reasoning beats vector similarity!
+              For tightly structured policy manuals and clinical SOP trees where table-of-contents reasoning beats embeddings
+              altogether, <strong>Vectorless RAG (PageIndex / tree-traversal agents)</strong> skips vector DBs completely.
             </p>
           </div>
         </section>
@@ -256,7 +415,7 @@
           ["Core Idea", "Checks BOTH retrieved context AND its own generated answer using 4 reflection checks (Need Retrieval? Relevant? Supported? Useful?)."],
           ["LangGraph Pattern", "Draft → Critique Node → conditional rewind back to Rewrite/Retrieve if unsupported."],
           ["Healthcare / Ed Fit", "High-stakes explanations requiring sentence-level grounding &amp; zero invented citations."],
-          ["Watch-out", "Always cap retry counter (`max_retries=2`) so it exits gracefully instead of looping."]
+          ["Watch-out", "Always cap retry counter (max_retries=2) so it exits gracefully instead of looping."]
         ]
       },
       agentic: {
@@ -282,14 +441,13 @@
         </svg>`,
         meta: [
           ["Core Idea", "RAG is no longer a fixed pipeline — it becomes a set of tools an autonomous ReAct agent invokes as needed across silos."],
-          ["LangGraph Pattern", "Standard ReAct cycle (`agent → tools → agent`) with loop-limit state guard + MCP servers."],
+          ["LangGraph Pattern", "Standard ReAct cycle (agent → tools → agent) with loop-limit state guard + MCP servers."],
           ["Healthcare / Ed Fit", "Ward 4 drug-safety audit combining FDA bulletins + patient SQL table + guideline PDFs."],
-          ["Watch-out", "Highest token cost &amp; latency. Always track `step_count` in State to stop runaway loops."]
+          ["Watch-out", "Highest token cost &amp; latency. Always track step_count in State to stop runaway loops."]
         ]
       },
       graph: {
         svg: `<svg viewBox="0 0 740 165" xmlns="http://www.w3.org/2000/svg">
-          <!-- Mini Knowledge Graph -->
           <rect x="20" y="18" width="286" height="128" rx="6" fill="#F1EFE9" stroke="#881337" stroke-width="1.4"/>
           <text x="163" y="38" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600" fill="#881337">KNOWLEDGE GRAPH (Entities + Edges)</text>
           <circle cx="80" cy="86" r="24" fill="#881337"/><text x="80" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#fff">Warfarin</text>
@@ -299,13 +457,11 @@
           <line x1="196" y1="70" x2="238" y2="62" stroke="#161614" stroke-width="1.3"/>
           <circle cx="262" cy="64" r="20" fill="#FFFFFF" stroke="#881337" stroke-width="1.6"/><text x="262" y="68" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#881337">Bleed</text>
           <text x="163" y="132" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#55544E">+ Community Summaries for global Qs</text>
-
           <line x1="306" y1="82" x2="360" y2="82" stroke="#161614" stroke-width="1.6"/>
           <rect x="360" y="34" width="176" height="96" rx="5" fill="#FFFFFF" stroke="#161614" stroke-width="1.4"/>
           <text x="448" y="68" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600">Hybrid Retrieval</text>
           <text x="448" y="88" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#55544E">Graph Hops + Vectors</text>
           <text x="448" y="106" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#881337">Local OR Global Search</text>
-
           <line x1="536" y1="82" x2="582" y2="82" stroke="#161614" stroke-width="1.6"/>
           <rect x="582" y="56" width="138" height="52" rx="4" fill="#161614"/>
           <text x="651" y="86" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#fff">Connected Answer</text>
@@ -326,14 +482,204 @@
         `<div class="meta-cell"><strong>${h}</strong>${p}</div>`
       ).join("");
     }
-    document.querySelectorAll(".lab-tab").forEach(t => {
+    document.querySelectorAll("[data-a]").forEach(t => {
       t.addEventListener("click", () => {
-        document.querySelectorAll(".lab-tab").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll("[data-a]").forEach(x => x.classList.remove("active"));
         t.classList.add("active");
         renderArch(t.dataset.a);
       });
     });
     renderArch("crag");
+
+    // Agentic RAG Trace Stepper
+    const hops = [
+      { pill: "1. Plan", head: "Hop 1 · Planner decomposes 3-source question",
+        body: "User asks about Ward 4 patients + interactions + last week's FDA bulletin. Planner sees no single tool has all three facts — decides to fetch the flagged supplement name FIRST.",
+        state: "step_count = 1/5 | tool_call = fda_bulletin_search(date='last_7_days') | evidence = []" },
+      { pill: "2. FDA MCP", head: "Hop 2 · Observes FDA bulletin → Ginkgo biloba flagged",
+        body: "Tool returns FDA Safety Notice #2026-41: Ginkgo biloba extract linked to bleeding risk with anticoagulants/antiplatelets. Planner writes this into evidence ledger and chooses the interaction lookup next.",
+        state: "step_count = 2/5 | tool_call = drug_interaction_rag(substance='Ginkgo biloba') | evidence = [FDA-2026-41]" },
+      { pill: "3. Vector DB", head: "Hop 3 · Observes interacting drugs → Warfarin, Apixaban, Aspirin",
+        body: "Hybrid RAG returns Pharmacology Monograph p.88 listing high-severity interactions with Warfarin and Apixaban. Planner now knows EXACT drug names to query in SQL!",
+        state: "step_count = 3/5 | tool_call = query_ward_meds_sql(ward='4', drugs=['warfarin','apixaban','aspirin']) | evidence = [2 items]" },
+      { pill: "4. SQL EHR", head: "Hop 4 · Read-only SQL returns 3 Ward 4 patients",
+        body: "Sandboxed SQL view returns Bed 402 (Warfarin), Bed 408 (Apixaban), Bed 411 (Aspirin). Zero PII leaked outside ward_id='4' ACL scope.",
+        state: "step_count = 4/5 | evidence = [FDA-2026-41, Monograph p.88, Ward4-SQL] | remaining_gaps = none" },
+      { pill: "5. Synthesize", head: "Hop 5 · Complete cited answer → END",
+        body: "Planner exits tool loop cleanly with step_count 4 < max_steps 5. Emits structured alert listing all 3 beds, interaction severity, and clickable citations from all 3 sources — ready for pharmacist review.",
+        state: "abstained = false | citations = 3 verified | routed -> END" }
+    ];
+    let hopIdx = 0;
+    function renderHop() {
+      document.getElementById("hopRail").innerHTML = hops.map((h, i) =>
+        `<span class="hop-pill ${i < hopIdx ? 'done' : i === hopIdx ? 'curr' : ''}">${h.pill}</span>`
+      ).join("");
+      const cur = hops[hopIdx];
+      document.getElementById("hopBox").innerHTML =
+        `<div class="ts-head">${cur.head}</div><div>${cur.body}</div><div class="ts-state">${cur.state}</div>`;
+    }
+    document.getElementById("hopNext").addEventListener("click", () => {
+      hopIdx = hopIdx < hops.length - 1 ? hopIdx + 1 : 0;
+      renderHop();
+    });
+    document.getElementById("hopReset").addEventListener("click", () => { hopIdx = 0; renderHop(); });
+    renderHop();
+
+    // GraphRAG Query Modes
+    const gmodes = {
+      local: `<div class="meta-grid">
+        <div class="meta-cell"><strong>How it runs</strong>Maps query entities ("Warfarin") to graph nodes, walks 1–2 edge hops outward, pulls attached text chunks + neighbor summaries.</div>
+        <div class="meta-cell"><strong>Example query (Healthcare)</strong>"Which lab values and herbal supplements interact with Warfarin in elderly renal patients?"</div>
+        <div class="meta-cell"><strong>Example query (Education)</strong>"Which MATH-101 concepts are prerequisites for Neural Network Backpropagation?"</div>
+        <div class="meta-cell"><strong>Cost / Speed</strong>Fast &amp; targeted — reads only the local subgraph around the named entities.</div>
+      </div>`,
+      global: `<div class="meta-grid">
+        <div class="meta-cell"><strong>How it runs</strong>Uses Map-Reduce across pre-computed Leiden community summary reports (L0/L1/L2) — NO single vector top-K lookup!</div>
+        <div class="meta-cell"><strong>Example query (Healthcare)</strong>"What are the top 3 recurring medication-error themes across 2,000 incident reports this year?"</div>
+        <div class="meta-cell"><strong>Example query (Education)</strong>"Across all 150 student capstone proposals, what methodological gaps appear most often?"</div>
+        <div class="meta-cell"><strong>Cost / Speed</strong>Higher query-time token cost (map step scores many community summaries), unmatched global recall.</div>
+      </div>`,
+      drift: `<div class="meta-grid">
+        <div class="meta-cell"><strong>How it runs</strong>Combines Global &amp; Local: primes search with community summaries FIRST, generates follow-up entity questions, then runs focused Local graph hops.</div>
+        <div class="meta-cell"><strong>Example query (Healthcare)</strong>"Summarize systemic fall risks on Ward 4 and trace which specific sedation drugs link to those cases."</div>
+        <div class="meta-cell"><strong>Example query (Education)</strong>"Which course modules cause the widest drop in quiz scores and which textbook chapters explain them?"</div>
+        <div class="meta-cell"><strong>Cost / Speed</strong>Best balance of breadth + exact entity citations when questions mix big-picture themes with specifics.</div>
+      </div>`
+    };
+    function renderGM(k) { document.getElementById("gmBody").innerHTML = gmodes[k]; }
+    document.querySelectorAll("[data-gm]").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll("[data-gm]").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        renderGM(t.dataset.gm);
+      });
+    });
+    renderGM("local");
+
+    // 4 Coding Agent Briefs (zero nested backticks!)
+    const briefs = {
+      agentic: {
+        title: "Coding Agent Brief · Agentic RAG (LangGraph Multi-Source ReAct)",
+        code: [
+          "Build an Agentic RAG orchestrator using LangGraph (StateGraph) for multi-hop healthcare/education queries.",
+          "",
+          "Model: OpenAI gpt-6-luna (or free OpenRouter model via OPENROUTER_API_KEY).",
+          "State Schema (Pydantic / TypedDict):",
+          "  - messages: Annotated[list[AnyMessage], add_messages]",
+          "  - step_count: int (initialized to 0)",
+          "  - max_steps: int = 5",
+          "  - evidence: Annotated[list[dict], safe_list_reducer]  # {source_id, tool, snippet}",
+          "  - user_acl: dict  # e.g. ward_id or enrolled course_id",
+          "",
+          "Tools (with strict docstrings specifying WHEN to use each):",
+          "  1. search_policy_vectors(query: str) -> list[dict]  # Hybrid Qdrant/pgvector + rerank, ACL pre-filtered",
+          "  2. query_readonly_sql(metric: str, filter_ids: list[str]) -> list[dict]  # Parameterized SELECT views only, NO raw SQL",
+          "  3. fetch_external_bulletin(topic: str, days: int) -> list[dict]  # MCP web/FDA/catalog lookup",
+          "",
+          "Graph Topology:",
+          "  - START -> planner (increments step_count)",
+          "  - Conditional edge after planner:",
+          "      if step_count >= max_steps -> synthesize_partial (flag incomplete gaps)",
+          "      elif tool_calls present -> tools (ToolNode appends snippets to evidence ledger) -> planner",
+          "      else -> synthesize_final -> END",
+          "",
+          "Output Contract (JSON):",
+          "  {answer, citations: [{source_id, excerpt, hop}], steps_used, gaps_or_abstained: str | null}",
+          "",
+          "Tests required:",
+          "  1. 3-hop query spanning bulletin + vector monograph + SQL ward view completes in <= 4 steps with all 3 citations.",
+          "  2. Forced unanswerable query triggers max_steps guard cleanly without infinite looping."
+        ].join("\n")
+      },
+      graph: {
+        title: "Coding Agent Brief · GraphRAG (Triplets + Communities + Local/Global Router)",
+        code: [
+          "Build a modular GraphRAG pipeline with BOTH Local (entity-hop) and Global (community-summary) retrieval.",
+          "",
+          "Model: OpenAI gpt-6-luna (or free OpenRouter model for batch dev extraction).",
+          "Storage: NetworkX / Neo4j for entity-relationship graph + Qdrant/pgvector for entity & chunk embeddings.",
+          "",
+          "Pipeline A — Offline Graph Indexing (src/graph_index.py):",
+          "  1. Chunk docs into clean text units retaining source_id & page.",
+          "  2. Extract typed triplets (head, relation, tail, evidence_source_id) using structured Pydantic output.",
+          "  3. Entity Resolution: normalize aliases & merge duplicate nodes (e.g., ASA == Aspirin) via cosine similarity + LLM check.",
+          "  4. Run Leiden community detection to cluster tightly connected entities (levels L0, L1, L2).",
+          "  5. Generate structured summary report per community and persist reports + embeddings.",
+          "  6. Cache LLM extraction results by chunk hash so re-runs only process changed docs (controls cost!).",
+          "",
+          "Pipeline B — Online LangGraph Router (src/graph_query.py):",
+          "  - route_query node classifies incoming question: LOCAL (specific entity/hop) | GLOBAL (corpus-wide theme) | DRIFT (both).",
+          "  - local_search: embed entities -> walk 2 graph hops -> fetch linked source chunks -> synthesize with citations.",
+          "  - global_search: parallel Send() map across relevant community summaries -> reduce into ranked thematic synthesis.",
+          "  - drift_search: prime with top community summaries -> spawn follow-up local entity hops -> finalize.",
+          "",
+          "Verify with two test queries:",
+          "  1. Local: 'What interacts with Warfarin and which patients/labs are affected?'",
+          "  2. Global: 'Top 3 recurring safety themes across all uploaded incident reports?'"
+        ].join("\n")
+      },
+      crag: {
+        title: "Coding Agent Brief · Corrective RAG (CRAG in LangGraph)",
+        code: [
+          "Build a Corrective RAG (CRAG) workflow using LangGraph StateGraph to stop stale/irrelevant context hallucinations.",
+          "",
+          "Model: gpt-6-luna (or free OpenRouter model).",
+          "State: question, rewritten_query, documents, grade_status ('correct'|'ambiguous'|'incorrect'), retry_count, answer, sources.",
+          "",
+          "Nodes & Edges:",
+          "  1. retrieve (Hybrid Dense + BM25 + Cross-Encoder top-5).",
+          "  2. grade_documents (structured Pydantic yes/no relevance score per chunk -> sets grade_status).",
+          "  3. Conditional edge after grading:",
+          "       correct -> generate",
+          "       ambiguous/incorrect (and retry_count < 1) -> rewrite_query -> fallback_web_search -> generate",
+          "       still weak after fallback -> abstain_safely ('No verified source found')",
+          "  4. generate outputs JSON with inline source IDs and abstained flag.",
+          "",
+          "Test: Inject one off-topic corpus query and prove it triggers rewrite + fallback (or abstains) instead of inventing facts."
+        ].join("\n")
+      },
+      self: {
+        title: "Coding Agent Brief · Self-RAG (Critique & Bounded Rewind Loop)",
+        code: [
+          "Build a Self-RAG pipeline in LangGraph that audits BOTH retrieved chunks and its own draft answer.",
+          "",
+          "Model: gpt-6-luna (or free OpenRouter model).",
+          "State: question, documents, draft_answer, critique: {relevant, supported, useful}, retry_count, max_retries=2.",
+          "",
+          "Nodes & Edges:",
+          "  1. decide_retrieve (skip vector DB only for pure greeting/format requests; else retrieve).",
+          "  2. generate_draft (strict grounding instruction with inline [chunk_id] citations).",
+          "  3. self_critique (verifies every factual claim against retrieved chunks; flags unsupported spans).",
+          "  4. Conditional edge:",
+          "       supported & useful -> finalize -> END",
+          "       unsupported and retry_count < max_retries -> rewrite_query -> retrieve (loop back)",
+          "       retry_count >= max_retries -> abstain_with_caveat -> END",
+          "",
+          "Test: Include a tricky question with a subtle numeric trap (wrong dose unit) and verify self_critique catches and rejects the ungrounded draft."
+        ].join("\n")
+      }
+    };
+
+    let activeBp = "agentic";
+    function renderBp(k) {
+      activeBp = k;
+      document.getElementById("bpTitle").textContent = briefs[k].title;
+      document.getElementById("bpCode").textContent = briefs[k].code;
+    }
+    document.querySelectorAll("[data-bp]").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll("[data-bp]").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        renderBp(t.dataset.bp);
+      });
+    });
+    document.getElementById("copyActiveBp").addEventListener("click", (e) => {
+      navigator.clipboard.writeText(briefs[activeBp].code).then(() => {
+        e.target.textContent = "Copied";
+        setTimeout(() => e.target.textContent = "Copy brief", 1500);
+      });
+    });
+    renderBp("agentic");
   </script>
 </body>
 </html>

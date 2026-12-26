@@ -6,6 +6,7 @@
 - your main goal is to make me understand every concept that is given. 
 - try to explain things visually rather than with a ton of text.
 - use interactive excersises/showcasing of concepts to explain concepts in best way possible
+- do not put the references in the .html file. every file should be like a complete basic to advance guide in itself.
 
 
 ## UI & HTML Generation Rules

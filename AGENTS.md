@@ -47,7 +47,7 @@ always try to make me understand stuff as fast as you can. remember that I do no
 
 I want to learn by visualisation most of the time.
 
-Most of the time, create an awesome `.html` file that explains everything visually and awesomely. when creating a .html file you must look here in this `instructions_to_create_html.md` file. and follow the instructions to create the awesome html files which makes me understand all the concepts.
+Most of the time, create awesome `.html` files that explains everything visually and awesomely. when creating a .html file you must look here in this `instructions_to_create_html.md` file. and follow the instructions to create the awesome html files which makes me understand all the concepts.
 keep examples related to healthcare or education.
 i want you to be maximally creative while making these .htmlfiles.
 
