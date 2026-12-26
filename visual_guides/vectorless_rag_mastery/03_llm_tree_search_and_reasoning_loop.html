@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 · LLM Tree Search &amp; Reasoning Loop — Vectorless RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --surface: #FFFFFF;
+      --canvas: #ECEFE9;
+      --ink: #141916;
+      --muted: #4B5750;
+      --accent: #0F6258;
+      --accent-dark: #0A463F;
+      --accent-soft: #E8F3F1;
+      --border: rgba(20, 25, 22, 0.12);
+      --border-strong: rgba(20, 25, 22, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1260px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1260px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 860px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.9rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 32px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 72ch; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    .lab-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .lab-title { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
+    .btn { font-family: var(--font-mono); font-size: 11.5px; padding: 7px 14px; border: 1px solid var(--border-strong); background: var(--canvas); color: var(--ink); border-radius: 4px; cursor: pointer; font-weight: 500; }
+    .btn:hover { border-color: var(--ink); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; }
+    .btn.primary:hover { background: var(--accent-dark); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .step-bar { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .step-pill { font-family: var(--font-mono); font-size: 10.5px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); background: var(--bg); }
+    .step-pill.done { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+    .step-pill.current { border-color: var(--accent); background: var(--accent); color: #FFFFFF; font-weight: 600; }
+
+    .sim-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    .mini-tree { border: 1px solid var(--border); border-radius: 4px; padding: 12px; background: var(--canvas); }
+    .mt-node { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 9px; margin-bottom: 5px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); display: flex; justify-content: space-between; }
+    .mt-node.indent { margin-left: 18px; }
+    .mt-node.scanned { border-color: var(--ink); color: var(--ink); }
+    .mt-node.selected { border-color: var(--accent); border-width: 1.5px; background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+    .mt-node.hop2 { border-color: var(--accent); background: var(--accent); color: #FFFFFF; font-weight: 600; }
+
+    .trace-box { background: var(--ink); color: #EDF2EE; border-radius: 4px; padding: 16px 18px; font-family: var(--font-mono); font-size: 12px; line-height: 1.65; min-height: 230px; }
+    .trace-tag { color: #7FD1C4; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .trace-note { margin-top: 12px; font-family: var(--font-body); font-size: 13.5px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 4px; padding: 12px 14px; color: var(--ink); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .prompt-box { background: var(--ink); color: #EDF2EE; padding: 18px 20px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; line-height: 1.65; margin: 18px 0; white-space: pre-wrap; }
+    .prompt-tag { color: #7FD1C4; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: block; font-weight: 600; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .sim-grid, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">Vectorless RAG <span>Mastery</span> · 03 / 07</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_vectorless_foundations_and_why_vectors_fail.html">01 Foundations</a>
+        <a href="02_tree_builder_and_json_index_anatomy.html">02 Tree Builder</a>
+        <a href="03_llm_tree_search_and_reasoning_loop.html" class="active">03 Tree Search</a>
+        <a href="04_storage_scaling_and_tree_operations.html">04 Storage &amp; Scale</a>
+        <a href="05_tradeoffs_and_decision_matrix.html">05 Trade-offs</a>
+        <a href="06_hybrid_rag_and_langgraph_orchestration.html">06 Hybrid &amp; Stack</a>
+        <a href="07_mastery_quiz_and_cheatsheet.html">07 Quiz &amp; Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#loop-diagram">The Online Retrieval Loop</a></li>
+        <li><a href="#simulator">Live Traversal Simulator</a></li>
+        <li><a href="#two-roles">Two Separate LLM Roles</a></li>
+        <li><a href="#prompts">What the Navigator Actually Reads</a></li>
+        <li><a href="#sufficiency">Guardrails Against Loops</a></li>
+      </ul>
+      <div class="toc-meta">
+        Part 3 of 7<br />
+        Pipeline: Online Retrieval<br />
+        Key Mechanism: Backtracking<br />
+        Output: Cited Path + Answer
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Module 03 · Online Retrieval Pipeline</div>
+      <h1>Walking the Tree Like a <em>Human Expert</em></h1>
+      <p class="lead">Here is where Vectorless RAG earns its keep: a structured reasoning loop that inspects the thin tree, selects candidate nodes, checks if the fetched text is actually enough — and <strong>loops back</strong> for cross-referenced sections before writing a single word of the answer.</p>
+
+      <section id="loop-diagram">
+        <h2>The 5-Step Online Retrieval Loop</h2>
+        <p>Notice the diamond in the middle: <strong>"Is the extracted text sufficient?"</strong> That single feedback loop turns retrieval from a blind one-shot guess into deliberate research — and maps cleanly to a <strong>LangGraph conditional edge</strong>.</p>
+
+        <div class="diagram-box">
+          <div class="diagram-caption">Online Retrieval Architecture · Including Sufficiency Self-Check</div>
+          <svg viewBox="0 0 820 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Online tree search and sufficiency loop flowchart">
+            <rect x="14" y="42" width="118" height="58" rx="6" fill="#FFFFFF" stroke="#141916" stroke-width="1.2"/>
+            <text x="73" y="67" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">User Query</text>
+            <text x="73" y="85" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">+ thin JSON tree</text>
+
+            <line x1="132" y1="71" x2="156" y2="71" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="156,67 164,71 156,75" fill="#0F6258"/>
+
+            <rect x="164" y="34" width="150" height="74" rx="6" fill="#E8F3F1" stroke="#0F6258" stroke-width="1.6"/>
+            <text x="239" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#0F6258">STEP 1 · NAVIGATOR</text>
+            <text x="239" y="75" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#141916">Reason &amp; Pick Nodes</text>
+            <text x="239" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0A463F">returns thinking + IDs</text>
+
+            <line x1="314" y1="71" x2="338" y2="71" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="338,67 346,71 338,75" fill="#0F6258"/>
+
+            <rect x="346" y="42" width="136" height="58" rx="6" fill="#FFFFFF" stroke="#0F6258" stroke-width="1.2"/>
+            <text x="414" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#0F6258">STEP 2 · LOOKUP</text>
+            <text x="414" y="85" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">Fetch Full Sections</text>
+
+            <line x1="482" y1="71" x2="508" y2="71" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="508,67 516,71 508,75" fill="#0F6258"/>
+
+            <!-- Decision Box -->
+            <rect x="516" y="34" width="132" height="74" rx="6" fill="#FFFFFF" stroke="#141916" stroke-width="1.8"/>
+            <text x="582" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#4B5750">STEP 3 · CHECK</text>
+            <text x="582" y="75" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">Sufficient?</text>
+            <text x="582" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#4B5750">max hops: 2–3</text>
+
+            <!-- YES branch -->
+            <line x1="648" y1="71" x2="676" y2="71" stroke="#0F6258" stroke-width="1.8"/>
+            <polygon points="676,67 684,71 676,75" fill="#0F6258"/>
+            <text x="662" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#0F6258">YES</text>
+
+            <rect x="684" y="34" width="124" height="74" rx="6" fill="#0F6258"/>
+            <text x="746" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#E8F3F1">STEP 4 · ANSWER</text>
+            <text x="746" y="75" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Generate + Cite</text>
+            <text x="746" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#E8F3F1">section + page #</text>
+
+            <!-- NO Loop Back -->
+            <path d="M 582 108 L 582 178 L 239 178 L 239 116" fill="none" stroke="#141916" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <polygon points="234,116 239,108 244,116" fill="#141916"/>
+            <rect x="315" y="164" width="194" height="28" rx="4" fill="#141916"/>
+            <text x="412" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#FFFFFF">NO · Explore Missing Cross-Refs</text>
+
+            <!-- Audit Output Footer -->
+            <rect x="14" y="218" width="794" height="44" rx="4" fill="#ECEFE9" stroke="#141916" stroke-width="1"/>
+            <text x="30" y="244" font-family="JetBrains Mono, monospace" font-size="11" fill="#141916">FINAL PAYLOAD =  { answer: "...",  citations: ["Sec 2.2 (p. 35)", "App. B (p. 98)"],  visited_nodes: ["0004","0005","0009"],  reasoning_trace: "..." }</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="simulator">
+        <h2>Interactive Simulator: Watch a Live 2-Hop Traversal</h2>
+        <p>Step through how <code>gpt-6-luna</code> answers a real ED clinician's question inside a 112-page sepsis protocol. Watch what happens at Step 4 when it discovers a missing cross-reference and loops back!</p>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-title">Live Trace · "Severe Penicillin Allergy + CRRT Kidney Dialysis"</div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn" id="prev-step">← Back</button>
+              <button type="button" class="btn primary" id="next-step">Next Step →</button>
+            </div>
+          </div>
+
+          <div class="step-bar" id="step-bar"></div>
+          <div class="sim-grid">
+            <div class="mini-tree" id="sim-tree"></div>
+            <div>
+              <div class="trace-box" id="trace-box"></div>
+              <div class="trace-note" id="trace-note"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="two-roles">
+        <h2>Why Separate the "Navigator" from the "Writer"?</h2>
+        <p>Never ask one giant prompt to simultaneously browse the whole tree, fetch text, decide sufficiency, AND write a bedside-ready answer. Separating the roles cuts cost, boosts accuracy, and lets you pick the right model tier for each job:</p>
+
+        <div class="grid-2">
+          <div class="card highlight">
+            <div class="card-tag">Role 1 · The Navigator (LLM Tree Search)</div>
+            <h3>Input: Query + Thin JSON Tree</h3>
+            <p>Optimizes for <strong>structural reasoning</strong>. Can use a crisp reasoning model (<code>gpt-6-luna</code> or a free reasoning model on OpenRouter). Strict JSON output: <code>{ thinking, node_list }</code>. Never writes prose for the user!</p>
+          </div>
+          <div class="card">
+            <div class="card-tag">Role 2 · The Answer Writer (Synthesizer)</div>
+            <h3>Input: Query + Full Winning Sections Only</h3>
+            <p>Optimizes for <strong>faithful grounding &amp; citation</strong>. Sees ONLY the verbatim winning sections — no distracting TOC noise. Instructed: <em>"Answer strictly from provided context. Cite section title and page number for every claim."</em></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="prompts">
+        <h2>What the Two Core Prompts Look Like (Conceptual Blueprint)</h2>
+        <p>You don't need to memorize Python to direct a coding agent — you just need to know what instructions drive each stage:</p>
+
+        <div class="prompt-box"><span class="prompt-tag">Stage 1 · Tree Search Prompt (Returns JSON Only)</span>You are given a user question and a document's hierarchical Table of Contents (JSON with node_id, title, page range, and summary).
+Your job: Identify which node_id(s) are most likely to contain the complete answer, INCLUDING any exception, override, or appendix sections.
+Think step by step first, then output JSON only:
+{ "thinking": "why these nodes cover both main rule and exceptions", "node_list": ["0004", "0005"] }</div>
+
+        <div class="prompt-box"><span class="prompt-tag">Stage 2 · Grounded Answer Prompt (Strict Citations)</span>You are a clinical/academic policy analyst. Answer the question using ONLY the full section texts retrieved below.
+Rules:
+1. For EVERY claim, include (Section Title, p. X) in parentheses.
+2. If the sections reference an exception or table NOT present here, explicitly flag it as missing rather than guessing.
+3. State clearly if the document does not cover the question.</div>
+      </section>
+
+      <section id="sufficiency">
+        <h2>Production Guardrails Against Infinite Loops</h2>
+        <p>Because the sufficiency check can loop back, always design these 3 stop conditions into your LangGraph state:</p>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-tag">Hard Cap · Max Hops</div>
+            <h3>Limit to 2–3 Traversal Rounds</h3>
+            <p>Track <code>hop_count</code> in LangGraph state. If hop 3 still lacks an answer, stop and return: <em>"Insufficient evidence found in the manual; escalate to human specialist."</em></p>
+          </div>
+          <div class="card">
+            <div class="card-tag">Visited Set · Deduplication</div>
+            <h3>Never Re-Open the Same Node</h3>
+            <p>Track <code>visited_node_ids</code> in state so the navigator never loops endlessly on the same tempting chapter summary that turns out to be irrelevant.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="02_tree_builder_and_json_index_anatomy.html">← 02 Tree Builder</a>
+        <a href="04_storage_scaling_and_tree_operations.html">Next: 04 Storage, Scaling &amp; Caching →</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const treeNodes = [
+      { id: '0001', label: '0001 · 1. Early Screening (pp. 5–19)', indent: false },
+      { id: '0002', label: '0002 · 1.1 NEWS2 Scoring (pp. 8–12)', indent: true },
+      { id: '0003', label: '0003 · 2. Hour-1 Bundle (pp. 20–48)', indent: false },
+      { id: '0004', label: '0004 · 2.1 Empiric Antibiotics (pp. 26–34)', indent: true },
+      { id: '0005', label: '0005 · 2.2 Allergy & Renal (pp. 35–40)', indent: true },
+      { id: '0008', label: '0008 · App A: Fluid Charts (pp. 89–95)', indent: false },
+      { id: '0009', label: '0009 · App B: CRRT Dosing Table (pp. 96–104)', indent: false }
+    ];
+
+    const steps = [
+      {
+        pill: '1 · Query',
+        state: {},
+        tag: 'INPUT RECEIVED',
+        text: 'Query:\n"Patient has septic shock, documented penicillin anaphylaxis, and is on CRRT dialysis. What empiric IV regimen and dosing adjustment apply?"\n\nLoaded from S3/Postgres:\nthin_tree_sepsis_v2026.json  (2,410 tokens)',
+        note: '<strong>What happened:</strong> Only the compressed TOC + summaries are loaded — NOT all 112 pages. Cost stays tiny.'
+      },
+      {
+        pill: '2 · Scan',
+        state: { '0001': 'scanned', '0002': 'scanned', '0003': 'scanned', '0004': 'scanned', '0005': 'scanned', '0008': 'scanned', '0009': 'scanned' },
+        tag: 'LLM TREE SEARCH · HOP 1',
+        text: '{\n  "thinking": "The question asks for empiric sepsis antibiotics with two modifiers: penicillin anaphylaxis and CRRT dialysis. Node 0004 gives the baseline regimen, and 0005 specifically summarizes allergy and renal overrides. Skipping Screening (0001) and Fluids (0008).",\n  "node_list": ["0004", "0005"]\n}',
+        note: '<strong>Key insight:</strong> Notice the human-readable reasoning trace! No cosine similarity guess — pure structural logic.'
+      },
+      {
+        pill: '3 · Fetch',
+        state: { '0004': 'selected', '0005': 'selected' },
+        tag: 'NODE LOOKUP · FULL TEXT RETRIEVED',
+        text: 'Fetched full text for ["0004", "0005"] (pp. 26–40):\n\n• 0004: "Standard shock = Cefepime + Vancomycin..."\n• 0005: "True anaphylaxis: replace beta-lactam with Aztreonam 2g IV q8h. For patients on CRRT, do NOT use standard eGFR cutoffs — consult Appendix B (p. 96) for dialysate flow-rate dosing."',
+        note: '<strong>Aha moment!</strong> Because the whole section stayed intact, we caught the pointer to <em>Appendix B</em> that chunking would have shredded.'
+      },
+      {
+        pill: '4 · Check',
+        state: { '0004': 'selected', '0005': 'selected', '0009': 'hop2' },
+        tag: 'SUFFICIENCY CHECK → NO (LOOP BACK TO HOP 2)',
+        text: '{\n  "sufficient": false,\n  "missing": "Exact CRRT dose adjustment for Aztreonam and Vancomycin",\n  "next_nodes": ["0009"],\n  "hop_count": 2\n}\n\n→ Fetching Node 0009 (Appendix B: CRRT Dosing Table, pp. 96–104)...',
+        note: '<strong>Why this beats one-shot RAG:</strong> The system noticed its own gap, checked <code>hop_count &lt;= 3</code>, and made one surgical hop to Appendix B.'
+      },
+      {
+        pill: '5 · Answer',
+        state: { '0004': 'selected', '0005': 'selected', '0009': 'hop2' },
+        tag: 'FINAL CITED OUTPUT (VERIFIABLE AUDIT TRAIL)',
+        text: 'Regimen:\n• Substitute Aztreonam 2g IV load + CRRT maintenance per dialysate rate (Sec 2.2, p. 35; App. B, p. 97).\n• Add Vancomycin loading dose with ICU pharmacist trough check (Sec 2.1, p. 28; App. B, p. 101).\n• Avoid Cefepime due to severe anaphylaxis (Sec 2.2, p. 35).\n\nAudit Path: 0004 → 0005 → 0009  |  Total Hops: 2',
+        note: '<strong>Measurable win:</strong> An ED attending or safety auditor can verify every single claim in under 15 seconds by jumping straight to pages 28, 35, 97, and 101.'
+      }
+    ];
+
+    let curStep = 0;
+    function renderSim() {
+      document.getElementById('step-bar').innerHTML = steps.map((s, i) =>
+        `<span class="step-pill ${i === curStep ? 'current' : i < curStep ? 'done' : ''}">${s.pill}</span>`
+      ).join('');
+
+      const st = steps[curStep].state;
+      document.getElementById('sim-tree').innerHTML = treeNodes.map(n =>
+        `<div class="mt-node ${n.indent ? 'indent' : ''} ${st[n.id] || ''}">
+          <span>${n.indent ? '└ ' : ''}${n.label}</span>
+          <span>${st[n.id] === 'hop2' ? 'HOP 2' : st[n.id] === 'selected' ? 'FETCHED' : st[n.id] === 'scanned' ? 'READ' : ''}</span>
+        </div>`
+      ).join('');
+
+      const cur = steps[curStep];
+      document.getElementById('trace-box').innerHTML = `<div class="trace-tag">${cur.tag}</div><pre style="white-space:pre-wrap; font-family:inherit;">${cur.text}</pre>`;
+      document.getElementById('trace-note').innerHTML = cur.note;
+      document.getElementById('prev-step').disabled = curStep === 0;
+      document.getElementById('next-step').disabled = curStep === steps.length - 1;
+    }
+
+    document.getElementById('prev-step').addEventListener('click', () => { if (curStep > 0) { curStep--; renderSim(); } });
+    document.getElementById('next-step').addEventListener('click', () => { if (curStep < steps.length - 1) { curStep++; renderSim(); } });
+    renderSim();
+  </script>
+</body>
+</html>

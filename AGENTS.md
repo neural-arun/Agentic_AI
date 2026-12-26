@@ -60,3 +60,4 @@ use the referred material just for the topic list or concept list you do not nee
 In examples use gpt-6-luna unless mentioned other wise if you are using openai. 
 use free models from openrouter unless mentioned otherwise if you are using openrouter.
 
+Make me awesome.

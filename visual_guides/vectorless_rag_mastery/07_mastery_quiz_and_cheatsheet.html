@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 · Mastery Quiz &amp; Cheat Sheet — Vectorless RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --surface: #FFFFFF;
+      --canvas: #ECEFE9;
+      --ink: #141916;
+      --muted: #4B5750;
+      --accent: #0F6258;
+      --accent-dark: #0A463F;
+      --accent-soft: #E8F3F1;
+      --border: rgba(20, 25, 22, 0.12);
+      --border-strong: rgba(20, 25, 22, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1260px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1260px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 860px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.9rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 32px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    p { margin-bottom: 16px; max-width: 72ch; }
+
+    .score-bar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 14px 20px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .score-num { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--accent); }
+    .reset-btn { font-family: var(--font-mono); font-size: 11px; padding: 5px 12px; border: 1px solid var(--border-strong); background: var(--canvas); border-radius: 4px; cursor: pointer; }
+
+    .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .q-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .q-text { font-weight: 600; font-size: 15px; margin-bottom: 12px; }
+    .opt-btn { display: block; width: 100%; text-align: left; padding: 10px 13px; margin-bottom: 6px; border: 1px solid var(--border-strong); background: var(--bg); border-radius: 4px; cursor: pointer; font-family: var(--font-body); font-size: 14px; color: var(--ink); }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.correct { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--ink); background: var(--canvas); opacity: 0.72; text-decoration: line-through; }
+    .q-exp { margin-top: 10px; font-size: 13.5px; padding: 11px 14px; background: var(--canvas); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 18px 0; }
+    .sheet-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px; }
+    .sheet-tag { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+    .sheet-card p, .sheet-card li { font-size: 13.5px; color: var(--ink); }
+    .sheet-card ul { margin-left: 16px; }
+    .sheet-card li { margin-bottom: 5px; }
+
+    .next-box { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: var(--radius); padding: 20px 24px; margin-top: 28px; }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">Vectorless RAG <span>Mastery</span> · 07 / 07</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_vectorless_foundations_and_why_vectors_fail.html">01 Foundations</a>
+        <a href="02_tree_builder_and_json_index_anatomy.html">02 Tree Builder</a>
+        <a href="03_llm_tree_search_and_reasoning_loop.html">03 Tree Search</a>
+        <a href="04_storage_scaling_and_tree_operations.html">04 Storage &amp; Scale</a>
+        <a href="05_tradeoffs_and_decision_matrix.html">05 Trade-offs</a>
+        <a href="06_hybrid_rag_and_langgraph_orchestration.html">06 Hybrid &amp; Stack</a>
+        <a href="07_mastery_quiz_and_cheatsheet.html" class="active">07 Quiz &amp; Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#quiz">12-Question Mastery Quiz</a></li>
+        <li><a href="#cheatsheet">One-Page Cheat Sheet</a></li>
+        <li><a href="#next">Bridge to Deep Agents</a></li>
+      </ul>
+      <div class="toc-meta">
+        Part 7 of 7<br />
+        Quiz: 12 Scenarios<br />
+        Goal: Architect Intuition<br />
+        Print-Ready Reference
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Module 07 · Verification &amp; Reference</div>
+      <h1>Mastery Quiz &amp; <em>System Designer's</em> Cheat Sheet</h1>
+      <p class="lead">Test whether you can make real architectural calls without touching a single line of code. Finish with a one-page cheat sheet you can keep beside you whenever you prompt a coding agent.</p>
+
+      <section id="quiz">
+        <h2>Interactive Architecture Quiz (12 Scenarios)</h2>
+        <div class="score-bar">
+          <div class="score-num" id="score-text">Score: 0 / 0 answered · 12 total</div>
+          <button type="button" class="reset-btn" id="reset-quiz">Reset Quiz</button>
+        </div>
+        <div id="quiz-container"></div>
+      </section>
+
+      <section id="cheatsheet">
+        <h2>One-Page System Designer's Cheat Sheet</h2>
+        <div class="grid-2">
+          <div class="sheet-card">
+            <div class="sheet-tag">1 · Core Mental Model</div>
+            <p><strong>Traditional Vector RAG:</strong> Shred into token chunks → embed to floats → Vector DB → cosine similarity → flat fragments.</p>
+            <p style="margin-bottom:0;"><strong>Vectorless RAG:</strong> Detect TOC (or infer headings) → split on logical sections → LLM summarizes nodes → JSON Tree Index → LLM reasons over thin tree → fetches full winning sections → cites section + page.</p>
+          </div>
+          <div class="sheet-card">
+            <div class="sheet-tag">2 · The Node Schema (5 Fields)</div>
+            <ul>
+              <li><code>node_id</code> — unique address (<code>"0005"</code>)</li>
+              <li><code>title</code> — section heading</li>
+              <li><code>start_index / end_index</code> — verified PDF page span</li>
+              <li><code>summary</code> — concise LLM preview (rules + exceptions)</li>
+              <li><code>nodes</code> — nested child sections</li>
+            </ul>
+          </div>
+          <div class="sheet-card">
+            <div class="sheet-tag">3 · Non-Negotiable Prod Patterns</div>
+            <ul>
+              <li><strong>Thin Tree Trick:</strong> Strip raw text during Stage 1 search (~97% token drop).</li>
+              <li><strong>2-Role Split:</strong> Navigator returns JSON node IDs; Writer answers from full text only.</li>
+              <li><strong>Loop Guardrails:</strong> <code>hop_count &lt;= 3</code> + <code>visited_node_ids</code> dedup.</li>
+              <li><strong>Prompt Caching:</strong> Put static thin JSON tree first in the prompt.</li>
+            </ul>
+          </div>
+          <div class="sheet-card">
+            <div class="sheet-tag">4 · Scale &amp; Hybrid Rules</div>
+            <ul>
+              <li><strong>1–50 docs:</strong> Direct Thin Tree in Postgres JSONB / Mongo / S3.</li>
+              <li><strong>50–1,000 docs:</strong> Two-Level Catalog (doc summaries → doc trees).</li>
+              <li><strong>&gt;1,000 / mixed:</strong> Vector/BM25 funnel narrows to top 3 → Vectorless Tree Search reasons inside.</li>
+              <li><strong>Zero drift:</strong> Swap reasoning models without re-indexing!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="next-box">
+          <div class="sheet-tag">Where You Go Next</div>
+          <p style="margin-bottom:0;">You now command <strong>LangChain</strong> (blocks), <strong>LangGraph</strong> (loops &amp; HITL), <strong>Vector RAG</strong> (scale), and <strong>Vectorless RAG</strong> (structured reasoning). Next up is <strong>Deep Agents</strong> — autonomous planners that coordinate sub-agents, filesystems, and multi-step research loops using these exact retrieval tools!</p>
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="06_hybrid_rag_and_langgraph_orchestration.html">← 06 Hybrid &amp; Stack</a>
+        <a href="01_vectorless_foundations_and_why_vectors_fail.html">Restart Series: 01 Foundations ↺</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const questions = [
+      { cat: 'Foundations', q: 'Why did Vector RAG fail on the 9-year-old kidney-impairment antibiotic question?', opts: ['Embeddings cannot read numbers', 'Token chunking severed the baseline dose from the renal exception & Appendix C pointer', 'Vector DBs only work on images', 'The LLM forgot how to multiply'], ans: 1, exp: 'Fixed-size chunking breaks logical boundaries; cosine search matched the phrase "pediatric dose" and missed the separated exception table.' },
+      { cat: 'Tree Builder', q: 'What happens if a 48-page syllabus PDF has NO Table of Contents (or missing page numbers)?', opts: ['Vectorless RAG crashes and falls back to chunks', 'The LLM scans pages to infer logical headings and boundaries, then summarizes each section', 'You must manually type every page number first', 'It switches to random 500-token splits'], ans: 1, exp: 'No-TOC fallback uses the LLM itself to read pages sequentially, identify logical sections, and build the exact same JSON tree hierarchy.' },
+      { cat: 'Optimization', q: 'What is the "Thin Tree Trick" during Stage 1 tree search?', opts: ['Compressing PDFs as ZIP files', 'Sending only node_id, title, page range, and short summary (stripping heavy raw text)', 'Deleting half the chapters randomly', 'Using a 10-word system prompt'], ans: 1, exp: 'Stripping raw prose cuts the search prompt by ~95%+, keeping reasoning fast, cheap, and cache-friendly. Full text is fetched ONLY for winning nodes.' },
+      { cat: 'Retrieval Loop', q: 'During Stage 2 retrieval, what should happen if a fetched section says "See Appendix B for CRRT dosing"?', opts: ['Guess the dose from training memory', 'Fail the sufficiency check and loop back (within max hops) to fetch Appendix B', 'Ask the user to open the PDF themselves', 'Re-embed the entire document'], ans: 1, exp: 'The sufficiency loop lets the system catch cross-references and make one surgical second hop before generating a cited answer.' },
+      { cat: 'Guardrails', q: 'Which two LangGraph state fields prevent infinite loops in Vectorless Tree Search?', opts: ['temperature and top_p', 'hop_count (max 2–3) and visited_node_ids', 'embedding_dim and chunk_overlap', 'api_key and doc_title'], ans: 1, exp: 'Capping hop_count stops runaway cost/latency, and visited_node_ids prevents re-opening dead-end branches.' },
+      { cat: 'Storage', q: 'A hospital needs role-based access (ICU vs. Billing) plus immutable audit logs for JSON trees. Best store?', opts: ['Local laptop Desktop folder', 'Postgres (JSONB) paired with S3 for heavy PDFs/raw blobs', 'In-memory Python list only', 'A vector database cluster'], ans: 1, exp: 'Postgres JSONB supports relational ACL permissions, metadata filtering, and thin tree JSON queries in one compliant stack.' },
+      { cat: 'Maintenance', q: 'Your team upgrades from one LLM generation to a newer model. How many documents must you re-embed?', opts: ['All 100% of your documents', 'Only the longest 10%', 'Zero — JSON trees are readable text, not vendor-locked vector spaces', 'Only appendices'], ans: 2, exp: 'Eliminating embedding drift is a core Vectorless advantage: swap the reasoning model without rebuilding your index.' },
+      { cat: 'Scaling', q: 'You have 400 structured university accreditation handbooks. Why not dump all 400 thin trees into one prompt?', opts: ['JSON stops working after 100 files', 'Blows up token cost, latency, and attention noise — use a Two-Level Catalog or Hybrid Funnel', 'Students only read 1 page anyway', 'OpenAI bans JSON inputs'], ans: 1, exp: 'Add a lightweight Document Catalog (Level 1) or Vector/SQL pre-filter to select 1–3 manuals before loading their thin trees.' },
+      { cat: 'Trade-offs', q: 'A campus IT team wants sub-100ms answers across 2 million unstructured Slack/ticket logs. Which engine wins?', opts: ['Pure Vectorless Tree Search', 'Traditional Vector RAG + BM25', 'Manual spreadsheet search', 'Sending all 2M logs in one prompt'], ans: 1, exp: 'Massive, unstructured, latency-sensitive, high-QPM corpora are exactly where Traditional Vector RAG dominates.' },
+      { cat: 'Explainability', q: 'What makes a Vectorless citation superior for hospital compliance audits?', opts: ['It returns a bigger decimal like 0.9412', 'It includes the reasoning trace, visited node IDs, section titles, and exact page numbers', 'It hides which document was used', 'It uses purple gradients'], ans: 1, exp: 'Auditors need "show your work" — a human-verifiable navigation path beats an opaque cosine similarity score.' },
+      { cat: 'Hybrid RAG', q: 'How does the Two-Stage Hybrid Funnel work across 10,000 mixed medical documents?', opts: ['Vector RAG narrows to top 2–4 candidate manuals fast → Vectorless Tree Search reasons inside them', 'Tree search checks all 10,000 first → then Vector chunks the winner', 'Run both and pick whichever is shorter', 'Delete the Vector DB after 1 query'], ans: 0, exp: 'Vector supplies millisecond scale across the library; Vectorless supplies lossless whole-section reasoning on the finalists.' },
+      { cat: 'Operations', q: 'Why does prompt caching help Vectorless RAG so dramatically during finals week or busy clinic shifts?', opts: ['It deletes old PDFs automatically', 'The thin JSON tree prefix stays identical across hundreds of different questions to the same manual', 'It eliminates the need for page numbers', 'It converts JSON back to vectors'], ans: 1, exp: 'Putting the static thin JSON tree at the top of the prompt lets providers reuse the cached prefix for much lower cost and latency.' }
+    ];
+
+    let answered = {};
+    function renderQuiz() {
+      const correct = Object.keys(answered).filter(k => answered[k] === questions[k].ans).length;
+      document.getElementById('score-text').textContent = `Score: ${correct} / ${Object.keys(answered).length} answered · ${questions.length} total`;
+      document.getElementById('quiz-container').innerHTML = questions.map((item, qi) => {
+        const picked = answered[qi];
+        const isDone = picked !== undefined;
+        return `<div class="q-card">
+          <div class="q-meta">Q${qi + 1} · ${item.cat}</div>
+          <div class="q-text">${item.q}</div>
+          ${item.opts.map((opt, oi) => {
+            let cls = '';
+            if (isDone) {
+              if (oi === item.ans) cls = 'correct';
+              else if (oi === picked) cls = 'wrong';
+            }
+            return `<button type="button" class="opt-btn ${cls}" data-q="${qi}" data-o="${oi}" ${isDone ? 'disabled' : ''}>${opt}</button>`;
+          }).join('')}
+          ${isDone ? `<div class="q-exp"><strong>${picked === item.ans ? 'Spot on!' : 'Not quite —'}</strong> ${item.exp}</div>` : ''}
+        </div>`;
+      }).join('');
+      document.querySelectorAll('.opt-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          answered[Number(b.dataset.q)] = Number(b.dataset.o);
+          renderQuiz();
+        });
+      });
+    }
+    document.getElementById('reset-quiz').addEventListener('click', () => { answered = {}; renderQuiz(); });
+    renderQuiz();
+  </script>
+</body>
+</html>

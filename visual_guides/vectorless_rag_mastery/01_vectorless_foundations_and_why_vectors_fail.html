@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 · Foundations &amp; Why Vectors Fail — Vectorless RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --surface: #FFFFFF;
+      --canvas: #ECEFE9;
+      --ink: #141916;
+      --muted: #4B5750;
+      --accent: #0F6258;
+      --accent-dark: #0A463F;
+      --accent-soft: #E8F3F1;
+      --border: rgba(20, 25, 22, 0.12);
+      --border-strong: rgba(20, 25, 22, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1260px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1260px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 860px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 4rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 32px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.1rem; font-weight: 400; line-height: 1.14; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 72ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    .lab-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .lab-title { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg button { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 12px; border: 1px solid var(--border-strong); background: var(--canvas); color: var(--ink); border-radius: 4px; cursor: pointer; }
+    .seg button:hover { border-color: var(--ink); }
+    .seg button.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; }
+
+    .doc-page { background: var(--canvas); border: 1px solid var(--border); border-radius: 4px; padding: 18px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; }
+    .chunk-block { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 4px; padding: 12px 14px; margin-bottom: 10px; position: relative; }
+    .chunk-block.picked { border-color: var(--accent); background: var(--accent-soft); }
+    .chunk-block.missed { border-style: dashed; opacity: 0.62; }
+    .chunk-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .chunk-block.picked .chunk-label { color: var(--accent); font-weight: 600; }
+    .outcome-box { margin-top: 14px; border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 14px 16px; font-size: 14px; }
+    .outcome-box.bad { border-color: var(--ink); background: var(--canvas); }
+    .outcome-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 600; margin-bottom: 4px; color: var(--accent); }
+    .outcome-box.bad .outcome-label { color: var(--ink); }
+
+    .io-strip { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 22px 0; background: var(--surface); }
+    .io-cell { padding: 16px 18px; border-right: 1px solid var(--border); }
+    .io-cell:last-child { border-right: none; }
+    .io-cell .tag { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+    .io-cell p { font-size: 13.5px; margin-bottom: 0; color: var(--ink); }
+
+    .failure-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+    .failure-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; cursor: pointer; text-align: left; }
+    .failure-card:hover { border-color: var(--accent); }
+    .failure-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .failure-num { font-family: var(--font-mono); font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+    .failure-title { font-weight: 700; font-size: 14.5px; margin-bottom: 4px; }
+    .failure-sub { font-size: 13px; color: var(--muted); }
+    .failure-detail { background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); padding: 18px 20px; border-radius: 0 var(--radius) var(--radius) 0; margin-top: 12px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--canvas); }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-2, .grid-3, .io-strip, .failure-grid { grid-template-columns: 1fr; }
+      .io-cell { border-right: none; border-bottom: 1px solid var(--border); }
+      .io-cell:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">Vectorless RAG <span>Mastery</span> · 01 / 07</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_vectorless_foundations_and_why_vectors_fail.html" class="active">01 Foundations</a>
+        <a href="02_tree_builder_and_json_index_anatomy.html">02 Tree Builder</a>
+        <a href="03_llm_tree_search_and_reasoning_loop.html">03 Tree Search</a>
+        <a href="04_storage_scaling_and_tree_operations.html">04 Storage &amp; Scale</a>
+        <a href="05_tradeoffs_and_decision_matrix.html">05 Trade-offs</a>
+        <a href="06_hybrid_rag_and_langgraph_orchestration.html">06 Hybrid &amp; Stack</a>
+        <a href="07_mastery_quiz_and_cheatsheet.html">07 Quiz &amp; Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">The Library vs. The Blender</a></li>
+        <li><a href="#stack-fit">Where It Fits in Your Stack</a></li>
+        <li><a href="#comparison-diagram">Vector vs. Vectorless Flow</a></li>
+        <li><a href="#chunking-lab">Interactive Lab: Chunking Failure</a></li>
+        <li><a href="#five-failures">The 5 Failure Modes</a></li>
+        <li><a href="#contract">Input · Engine · Output</a></li>
+      </ul>
+      <div class="toc-meta">
+        Part 1 of 7<br />
+        Focus: System intuition<br />
+        No code syntax required<br />
+        Domains: Healthcare &amp; EdTech
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Module 01 · The Mental Shift</div>
+      <h1>Vectorless RAG: <em>Navigate</em> the Document, Don't Shred It</h1>
+      <p class="lead">Traditional RAG shreds a 200-page hospital protocol into confetti and grabs the confetti that smells closest to your question. Vectorless RAG hands the model a Table of Contents with section summaries — and lets it read like a senior doctor.</p>
+
+      <section id="story">
+        <h2>The Library vs. The Blender</h2>
+        <div class="story">
+          <div class="story-tag">Real-Life Story · St. Jude Pediatric Clinic, 2:14 AM</div>
+          <p>A junior resident asks an AI assistant: <em>"Can I give Drug X to a 9-year-old with mild penicillin allergy and Stage 2 kidney impairment?"</em></p>
+          <p>The hospital's <strong>Pediatric Antibiotic Formulary</strong> is a structured 140-page PDF. Traditional Vector RAG ran a shredder across it — slicing it into 500-token chunks and stuffing those into a vector database. When the resident asked, vector search grabbed Chunk #114: <em>"Drug X standard pediatric dose: 20 mg/kg/day."</em> It scored <strong>0.87 cosine similarity</strong> — super confident!</p>
+          <p>What did it miss? Two pages later, under <strong>Section 4.3 · Renal &amp; Allergy Exceptions</strong>, a boxed table said: <em>"Reduce dose by 50% if eGFR &lt; 60; contraindicated in severe beta-lactam hypersensitivity; consult ID for mild rash."</em> That exception lived in a separate chunk whose wording did not look similar to the resident's question. A shredder threw away the document's structure — and with it, the warning.</p>
+        </div>
+
+        <p>Now imagine asking the <strong>Chief Pharmacist</strong> the same question. Does she blend the formulary into strips and sniff for matching words? Never. She flips open the <strong>Table of Contents</strong>, sees <em>Chapter 4: Drug X → 4.1 Dosing (p. 62), 4.2 Pediatrics (p. 65), 4.3 Renal &amp; Allergy Exceptions (p. 67)</em>, reads all three connected pages together, and answers with exact section citations.</p>
+        <p><strong>Vectorless RAG</strong> encodes that exact human workflow into an AI system. No chunker. No embedding model. No vector database. Just a hierarchical <strong>JSON Tree Index</strong> built once, navigated by reasoning whenever a question arrives.</p>
+      </section>
+
+      <section id="stack-fit">
+        <h2>Where It Fits in Your Stack</h2>
+        <p>You have already learned <strong>LangChain</strong>, <strong>LangGraph</strong>, and <strong>Traditional Vector RAG</strong>. Vectorless RAG is not a replacement for your stack — it is a <em>new retrieval engine</em> that plugs directly into the exact same orchestration layer.</p>
+
+        <div class="diagram-box">
+          <div class="diagram-caption">System Map · How the 4 Pieces Connect</div>
+          <svg viewBox="0 0 820 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Full stack connection diagram showing LangChain, LangGraph, Vector RAG, and Vectorless RAG">
+            <rect x="10" y="20" width="170" height="120" rx="6" fill="#FFFFFF" stroke="#141916" stroke-width="1.2"/>
+            <text x="24" y="46" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F6258">1 · LANGCHAIN</text>
+            <text x="24" y="70" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" fill="#141916">The Building Blocks</text>
+            <text x="24" y="92" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#4B5750">Calls gpt-6-luna, parses</text>
+            <text x="24" y="109" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#4B5750">JSON outputs, wraps tools</text>
+            <text x="24" y="126" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#4B5750">&amp; message schemas.</text>
+
+            <line x1="180" y1="80" x2="215" y2="80" stroke="#141916" stroke-width="1.5"/>
+            <polygon points="215,75 225,80 215,85" fill="#141916"/>
+
+            <rect x="225" y="20" width="180" height="120" rx="6" fill="#FFFFFF" stroke="#141916" stroke-width="1.2"/>
+            <text x="239" y="46" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F6258">2 · LANGGRAPH</text>
+            <text x="239" y="70" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" fill="#141916">The Brain &amp; Loops</text>
+            <text x="239" y="92" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#4B5750">Routes queries, checks</text>
+            <text x="239" y="109" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#4B5750">if context is sufficient,</text>
+            <text x="239" y="126" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#4B5750">loops or pauses for HITL.</text>
+
+            <line x1="405" y1="62" x2="455" y2="52" stroke="#141916" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <polygon points="454,47 464,50 456,57" fill="#141916"/>
+            <line x1="405" y1="98" x2="455" y2="118" stroke="#0F6258" stroke-width="2"/>
+            <polygon points="455,112 464,121 452,122" fill="#0F6258"/>
+
+            <rect x="465" y="12" width="345" height="72" rx="6" fill="#ECEFE9" stroke="#141916" stroke-width="1"/>
+            <text x="481" y="35" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#4B5750">3A · VECTOR RAG (SPEED &amp; SCALE)</text>
+            <text x="481" y="56" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600" fill="#141916">Millions of unstructured docs, blogs, tickets</text>
+            <text x="481" y="73" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4B5750">Chunks → Embeddings → Vector DB → Top-K Cosine</text>
+
+            <rect x="465" y="96" width="345" height="78" rx="6" fill="#E8F3F1" stroke="#0F6258" stroke-width="2"/>
+            <text x="481" y="119" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F6258">3B · VECTORLESS RAG (YOU ARE HERE)</text>
+            <text x="481" y="140" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#141916">Long structured manuals, SOPs, syllabi, policies</text>
+            <text x="481" y="159" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0A463F">TOC / Headings → JSON Tree Index → LLM Reasoning</text>
+
+            <text x="10" y="196" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4B5750">NEXT UP IN YOUR JOURNEY:  05 Deep Agents  →  06 Guardrails  →  07 LLM Evaluations  →  08 LLM Gateways</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-tag">What Gets Removed</div>
+            <h3>Zero Vector Infrastructure</h3>
+            <p>No text-chunking heuristics, no embedding API bill, no vector DB cluster (Pinecone/Qdrant/Chroma), and no re-embedding migration when models update.</p>
+          </div>
+          <div class="card highlight">
+            <div class="card-tag">What Replaces It</div>
+            <h3>Hierarchical JSON Tree</h3>
+            <p>Every PDF becomes a compact Table-of-Contents tree containing node IDs, titles, page ranges, and short LLM-written summaries of each whole section.</p>
+          </div>
+          <div class="card">
+            <div class="card-tag">What You Gain</div>
+            <h3>Relevance + Audit Trail</h3>
+            <p>Instead of an opaque score like <code>0.74</code>, the system returns its thinking trace, the exact nodes visited, and page-level citations a doctor or dean can verify.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="comparison-diagram">
+        <h2>Vector vs. Vectorless: Side-by-Side Pipeline</h2>
+        <p>Freeze both architectures on one screen. Notice the <strong>fundamental swap</strong>: Vector RAG moves intelligence into <em>geometry</em> (distances between number arrays). Vectorless RAG moves intelligence into <em>structure and reasoning</em> (reading a map and choosing where to look).</p>
+
+        <div class="diagram-box">
+          <div class="diagram-caption">Architecture Comparison · Offline Indexing &amp; Online Querying</div>
+          <svg viewBox="0 0 820 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of traditional vector RAG pipeline and vectorless RAG pipeline">
+            <!-- Row 1: Traditional Vector RAG -->
+            <rect x="8" y="8" width="804" height="140" rx="6" fill="#F6F7F4" stroke="#141916" stroke-width="1"/>
+            <text x="24" y="30" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#4B5750">TRADITIONAL VECTOR RAG · "SHRED &amp; MATCH"</text>
+
+            <rect x="24" y="46" width="110" height="52" rx="4" fill="#FFFFFF" stroke="#141916" stroke-width="1"/>
+            <text x="79" y="69" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">Long PDF</text>
+            <text x="79" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">140 pages</text>
+
+            <line x1="134" y1="72" x2="158" y2="72" stroke="#141916" stroke-width="1.2"/>
+            <polygon points="158,68 165,72 158,76" fill="#141916"/>
+
+            <rect x="165" y="46" width="115" height="52" rx="4" fill="#FFFFFF" stroke="#141916" stroke-width="1"/>
+            <text x="222" y="69" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">Chunking</text>
+            <text x="222" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">token count cuts</text>
+
+            <line x1="280" y1="72" x2="304" y2="72" stroke="#141916" stroke-width="1.2"/>
+            <polygon points="304,68 311,72 304,76" fill="#141916"/>
+
+            <rect x="311" y="46" width="115" height="52" rx="4" fill="#FFFFFF" stroke="#141916" stroke-width="1"/>
+            <text x="368" y="69" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">Embedding</text>
+            <text x="368" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">[0.12, -0.4, ...]</text>
+
+            <line x1="426" y1="72" x2="450" y2="72" stroke="#141916" stroke-width="1.2"/>
+            <polygon points="450,68 457,72 450,76" fill="#141916"/>
+
+            <rect x="457" y="46" width="115" height="52" rx="4" fill="#FFFFFF" stroke="#141916" stroke-width="1"/>
+            <text x="514" y="69" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">Vector DB</text>
+            <text x="514" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">cosine top-K</text>
+
+            <line x1="572" y1="72" x2="596" y2="72" stroke="#141916" stroke-width="1.2"/>
+            <polygon points="596,68 603,72 596,76" fill="#141916"/>
+
+            <rect x="603" y="46" width="192" height="52" rx="4" fill="#ECEFE9" stroke="#141916" stroke-width="1"/>
+            <text x="699" y="69" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">Flat Chunks → LLM</text>
+            <text x="699" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">score: 0.87 (no path)</text>
+
+            <text x="24" y="128" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4B5750">Signal used: lexical/semantic similarity of isolated strips  ·  Query cost: 1 embed + 1 ANN search + 1 LLM call</text>
+
+            <!-- Row 2: Vectorless RAG -->
+            <rect x="8" y="164" width="804" height="143" rx="6" fill="#E8F3F1" stroke="#0F6258" stroke-width="1.8"/>
+            <text x="24" y="186" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F6258">VECTORLESS RAG · "INDEX &amp; REASON"</text>
+
+            <rect x="24" y="202" width="110" height="56" rx="4" fill="#FFFFFF" stroke="#0F6258" stroke-width="1.2"/>
+            <text x="79" y="226" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">Long PDF</text>
+            <text x="79" y="243" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0F6258">structured doc</text>
+
+            <line x1="134" y1="230" x2="158" y2="230" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="158,226 165,230 158,234" fill="#0F6258"/>
+
+            <rect x="165" y="202" width="132" height="56" rx="4" fill="#FFFFFF" stroke="#0F6258" stroke-width="1.2"/>
+            <text x="231" y="226" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">LLM Tree Builder</text>
+            <text x="231" y="243" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0F6258">logical sections</text>
+
+            <line x1="297" y1="230" x2="321" y2="230" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="321,226 328,230 321,234" fill="#0F6258"/>
+
+            <rect x="328" y="202" width="132" height="56" rx="4" fill="#FFFFFF" stroke="#0F6258" stroke-width="1.2"/>
+            <text x="394" y="226" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">JSON Tree Index</text>
+            <text x="394" y="243" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0F6258">id + page + summary</text>
+
+            <line x1="460" y1="230" x2="484" y2="230" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="484,226 491,230 484,234" fill="#0F6258"/>
+
+            <rect x="491" y="202" width="128" height="56" rx="4" fill="#FFFFFF" stroke="#0F6258" stroke-width="1.2"/>
+            <text x="555" y="226" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#141916">LLM Tree Search</text>
+            <text x="555" y="243" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0F6258">picks node IDs</text>
+
+            <line x1="619" y1="230" x2="643" y2="230" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="643,226 650,230 643,234" fill="#0F6258"/>
+
+            <rect x="650" y="202" width="145" height="56" rx="4" fill="#0F6258"/>
+            <text x="722" y="226" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Whole Section → LLM</text>
+            <text x="722" y="243" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#E8F3F1">section + page cite</text>
+
+            <text x="24" y="288" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#0A463F">Signal used: structural hierarchy + reasoning over summaries  ·  Output includes exact navigation path (auditable)</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="chunking-lab">
+        <h2>Interactive Lab: Watch Chunking Break a Real Rule</h2>
+        <p>Toggle between <strong>Fixed-Token Chunking (Vector RAG)</strong> and <strong>Section-Aware Tree Indexing (Vectorless RAG)</strong> on a real excerpt from an education accreditation handbook and a clinical guideline. See which parts actually reach the LLM.</p>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-title">Simulator · What Reaches the LLM?</div>
+            <div class="seg" role="tablist" aria-label="Domain selector">
+              <button type="button" class="active" data-domain="health">Healthcare: Formulary</button>
+              <button type="button" data-domain="edu">Education: Exam Policy</button>
+            </div>
+            <div class="seg" role="tablist" aria-label="Mode selector">
+              <button type="button" class="active" data-mode="vector">Vector Chunks</button>
+              <button type="button" data-mode="vectorless">Vectorless Tree</button>
+            </div>
+          </div>
+          <p id="lab-query" style="font-size:14.5px; margin-bottom:14px;"></p>
+          <div class="doc-page" id="lab-canvas"></div>
+          <div id="lab-outcome"></div>
+        </div>
+      </section>
+
+      <section id="five-failures">
+        <h2>The 5 Failure Modes of Traditional Vector RAG</h2>
+        <p>Click any failure mode below to see why vector geometry fails silently in healthcare and education — and what Vectorless RAG replaces it with.</p>
+
+        <div class="failure-grid" id="failure-grid"></div>
+        <div class="failure-detail" id="failure-detail"></div>
+      </section>
+
+      <section id="contract">
+        <h2>System Contract: Input · Engine · Output</h2>
+        <p>Think like a systems architect, not a coder. Every time you plug Vectorless RAG into a workflow, this is the exact contract you are designing around.</p>
+
+        <div class="io-strip">
+          <div class="io-cell">
+            <div class="tag">Input</div>
+            <p><strong>1.</strong> Structured PDF(s) (manuals, policies, textbooks, syllabi, SOPs)<br /><strong>2.</strong> User question requiring accuracy or cross-section reasoning</p>
+          </div>
+          <div class="io-cell">
+            <div class="tag">Engine (2 Stages)</div>
+            <p><strong>Offline:</strong> LLM Tree Builder → JSON Tree Index with section summaries.<br /><strong>Online:</strong> Reasoning model (e.g. <code>gpt-6-luna</code>) walks tree → fetches full sections → checks sufficiency.</p>
+          </div>
+          <div class="io-cell">
+            <div class="tag">Output</div>
+            <p><strong>1.</strong> Grounded final answer<br /><strong>2.</strong> Exact <code>node_id</code> list visited<br /><strong>3.</strong> Thinking trace ("why I opened Ch. 4.3")<br /><strong>4.</strong> Section title + page citations</p>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Question You Should Ask</th>
+              <th>Vector RAG Answer</th>
+              <th>Vectorless RAG Answer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>"How does it know where to look?"</strong></td>
+              <td>Nearest vector angle in high-dimensional math space.</td>
+              <td>Reads the Table of Contents &amp; section summaries, then reasons.</td>
+            </tr>
+            <tr>
+              <td><strong>"Why did it cite that paragraph?"</strong></td>
+              <td><code>cosine_score: 0.81</code> (no human reason).</td>
+              <td><code>"User asked about renal exception; node 004.3 covers eGFR &lt; 60."</code></td>
+            </tr>
+            <tr>
+              <td><strong>"What happens if I switch models?"</strong></td>
+              <td>Embedding drift — re-embed the entire corpus.</td>
+              <td>Keep the exact same JSON tree; swap the reasoning LLM freely.</td>
+            </tr>
+            <tr>
+              <td><strong>"What if a rule spans 4 pages?"</strong></td>
+              <td>Often cut in half across chunks; exceptions missed.</td>
+              <td>Entire logical section stays intact inside its node's page range.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="pager">
+        <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--muted);">Start of Series · Vectorless RAG Mastery</span>
+        <a href="02_tree_builder_and_json_index_anatomy.html">Next: 02 Tree Builder &amp; JSON Index →</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const labData = {
+      health: {
+        query: 'Query: <strong>"What is the safe dose of Drug X for a 9-year-old with eGFR 48 (Stage 3a kidney impairment)?"</strong>',
+        vector: [
+          { label: 'Chunk #113 · tokens 4800–5300', status: 'missed', badge: 'NOT RETRIEVED (sim 0.49)', text: '4.1 Pharmacology: Drug X is primarily cleared renally within 8 hours. Peak plasma concentration occurs in 90 minutes...' },
+          { label: 'Chunk #114 · tokens 5250–5750', status: 'picked', badge: 'RETRIEVED (sim 0.88)', text: '4.2 Pediatric Dosing: For children aged 6–12 years, administer 20 mg/kg/day divided every 12 hours. Give with food to reduce nausea. Maximum daily dose is...' },
+          { label: 'Chunk #115 · tokens 5700–6200', status: 'missed', badge: 'CUT MID-TABLE (sim 0.56)', text: '...1,000 mg. | 4.3 Renal Exceptions: See Appendix C table for dose adjustments when eGFR falls below 60 mL/min...' },
+          { label: 'Chunk #219 · Appendix C', status: 'missed', badge: 'NOT RETRIEVED (sim 0.51)', text: 'eGFR 30–59: Reduce total daily dose by 50% and extend interval to once every 24 hours. Monitor serum creatinine at 48h.' }
+        ],
+        vectorOutcome: {
+          bad: true,
+          label: 'Vector RAG Output · Confidently Dangerous',
+          text: '“Give 20 mg/kg/day divided every 12 hours.” — Cosine search matched the phrasing “dose … 9-year-old” in Chunk #114 and missed the split sentence pointing to Appendix C. No renal reduction was applied.'
+        },
+        vectorless: [
+          { label: 'Node 004.2 · 4.2 Pediatric Dosing (pp. 65–66)', status: 'picked', badge: 'SELECTED BY TREE SEARCH', text: 'Full intact section covering ages 6–12 baseline dosing (20 mg/kg/day q12h, max 1,000 mg) + cross-reference sentence: “Always check 4.3 for renal/allergy overrides.”' },
+          { label: 'Node 004.3 · 4.3 Renal & Allergy Exceptions (pp. 67–68)', status: 'picked', badge: 'SELECTED BY TREE SEARCH', text: 'Full intact exception rules including the explicit pointer to Appendix C for eGFR < 60.' },
+          { label: 'Node 012.3 · Appendix C: Renal Adjustment Table (p. 119)', status: 'picked', badge: 'FOLLOW-UP HOP', text: 'Table row eGFR 30–59: Reduce dose by 50% (10 mg/kg/day), extend to q24h, monitor creatinine at 48h.' }
+        ],
+        vectorlessOutcome: {
+          bad: false,
+          label: 'Vectorless RAG Output · Complete & Cited',
+          text: '“Baseline pediatric dose is 20 mg/kg/day (Sec 4.2, p. 65), BUT because eGFR is 48 (30–59 range), reduce by 50% to 10 mg/kg/day once every 24 hours and recheck creatinine at 48h (Sec 4.3, p. 67; Appendix C, p. 119).”'
+        }
+      },
+      edu: {
+        query: 'Query: <strong>"Can a student retake the Final Exam if they missed it due to a family emergency without prior approval?"</strong>',
+        vector: [
+          { label: 'Chunk #41 · tokens 1600–2100', status: 'picked', badge: 'RETRIEVED (sim 0.84)', text: '7.1 Deferred Examinations: Students who cannot attend a scheduled final exam due to documented illness or family emergency may apply for a deferred retake...' },
+          { label: 'Chunk #42 · tokens 2050–2550', status: 'missed', badge: 'CUT AFTER RULE (sim 0.58)', text: '...within 72 hours. However, EXCEPTIONS APPLY: Unapproved absences from repeat courses or second deferrals in the same academic year are strictly ineligible unless...' },
+          { label: 'Chunk #43 · tokens 2500–3000', status: 'missed', badge: 'NOT RETRIEVED (sim 0.44)', text: '...signed by the Dean of Academic Standing within 5 business days. Late requests without pre-notification forfeit the retake fee and convert to Grade I-F.' }
+        ],
+        vectorOutcome: {
+          bad: true,
+          label: 'Vector RAG Output · Half-True & Misleading',
+          text: '“Yes, students may apply for a deferred retake for a family emergency.” — Missed Chunks #42–43 containing the 72-hour window, second-deferral ban, and Dean signature requirement. A student acting on this misses the deadline.'
+        },
+        vectorless: [
+          { label: 'Node 007.1 · 7.1 Deferred Examinations (pp. 44–46)', status: 'picked', badge: 'WHOLE SECTION KEPT INTACT', text: 'Entire logical policy from eligibility → 72-hour documentation window → unapproved absence exception → Dean sign-off → Grade I-F conversion penalty.' },
+          { label: 'Node 007.4 · 7.4 Fee Waiver & Emergency Appeals (p. 49)', status: 'picked', badge: 'SELECTED BY SUMMARY MATCH', text: 'Explains retrospective waiver criteria when prior notification was impossible (hospitalization, bereavement).' }
+        ],
+        vectorlessOutcome: {
+          bad: false,
+          label: 'Vectorless RAG Output · Actionable & Verifiable',
+          text: '“Conditionally yes — only if documentation is filed within 72 hours and it is not a second deferral this year; otherwise the Dean must co-sign within 5 business days or the grade converts to I-F (Sec 7.1, pp. 44–46). Retroactive fee waivers exist for sudden emergencies (Sec 7.4, p. 49).”'
+        }
+      }
+    };
+
+    let currentDomain = 'health';
+    let currentMode = 'vector';
+
+    function renderLab() {
+      const d = labData[currentDomain];
+      document.getElementById('lab-query').innerHTML = d.query;
+      const blocks = currentMode === 'vector' ? d.vector : d.vectorless;
+      document.getElementById('lab-canvas').innerHTML = blocks.map(b => `
+        <div class="chunk-block ${b.status}">
+          <div class="chunk-label"><span>${b.label}</span><span>${b.badge}</span></div>
+          <div>${b.text}</div>
+        </div>
+      `).join('');
+      const o = currentMode === 'vector' ? d.vectorOutcome : d.vectorlessOutcome;
+      document.getElementById('lab-outcome').innerHTML = `
+        <div class="outcome-box ${o.bad ? 'bad' : ''}">
+          <div class="outcome-label">${o.label}</div>
+          <div>${o.text}</div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('[data-domain]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-domain]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDomain = btn.dataset.domain;
+        renderLab();
+      });
+    });
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        renderLab();
+      });
+    });
+
+    const failures = [
+      { num: '01', title: 'Chunking Destroys Context', sub: 'Token cuts sever rules from caveats.', why: 'Vector DBs have size limits, so documents are chopped every 500–1,000 tokens. A rule in paragraph 1 gets separated from its “except when...” table in paragraph 4. Even with overlap, multi-page tables and footnotes break.', example: 'Healthcare: Baseline dose retrieved, renal override table left in the next chunk. Education: Scholarship award criteria retrieved, GPA maintenance clawback left behind.', fix: 'Vectorless splits only along logical headings and section boundaries — keeping every rule and its exception together inside one node.' },
+      { num: '02', title: 'Similarity ≠ Relevance', sub: 'Embeddings match vibes, not truth.', why: 'A vector embedding asks: “Do these two sentences use related words?” In compliance, medicine, and law, the MOST relevant passage often uses completely different terminology (e.g., user says “kidney issue”, appendix says “CrCl < 50”).', example: 'Healthcare: Query “heartburn drug” matches marketing brochures over “CYP2C19 contraindications”. Education: “Skipping thesis” matches course catalog fluff over “Academic Dismissal Policy”.', fix: 'An LLM reading titles + summaries understands that “eGFR 48” belongs inside “Renal Exceptions” even without matching keywords.' },
+      { num: '03', title: 'No Cross-Section Reasoning', sub: 'Blind to “compare X vs. Y”.', why: 'Flat Top-K search returns disconnected fragments sorted by one vector distance. It struggles with questions like “Compare the 2024 vs 2025 accreditation staffing rules” or “Does our sepsis risk section match our mitigation checklist?”', example: 'Healthcare: Checking whether discharge advice conflicts with inpatient allergy notes. Education: Mapping prerequisites across 6 separate syllabus chapters.', fix: 'The tree navigator explicitly selects multiple sibling/distant branches simultaneously and passes all whole sections to the answer LLM.' },
+      { num: '04', title: 'Zero Explainability', sub: '“0.78 cosine” is not an audit.', why: 'When a hospital safety officer or university auditor asks “Why did your AI pick that paragraph?”, vector search has nothing better than a floating-point number. In regulated industries, that fails compliance reviews.', example: 'Medical legal review: Auditors demand the exact path through the official manual, not a dot product.', fix: 'Vectorless returns its explicit reasoning trace + visited node list + section title + page numbers. Every answer shows its work.' },
+      { num: '05', title: 'Embedding Drift & Re-indexing Tax', sub: 'Model upgrades invalidate old vectors.', why: 'Vectors only make sense inside the exact embedding model space that created them. Upgrade from Embedding Model v1 to v2? Every single document in your vector DB must be re-embedded — expensive and operationally painful.', example: 'A hospital with 2,000 SOP PDFs faces downtime, cost spikes, and mismatched vector spaces whenever vendors deprecate an embedding model.', fix: 'A JSON Tree Index is plain human-readable text + summaries. Upgrade your reasoning model from one generation to the next without rebuilding the index.' }
+    ];
+
+    function renderFailures(activeIdx = 0) {
+      document.getElementById('failure-grid').innerHTML = failures.map((f, i) => `
+        <button type="button" class="failure-card ${i === activeIdx ? 'active' : ''}" data-idx="${i}">
+          <div class="failure-num">FAILURE ${f.num}</div>
+          <div class="failure-title">${f.title}</div>
+          <div class="failure-sub">${f.sub}</div>
+        </button>
+      `).join('');
+      const f = failures[activeIdx];
+      document.getElementById('failure-detail').innerHTML = `
+        <div class="story-tag">Deep Dive · Failure ${f.num}: ${f.title}</div>
+        <p style="margin-bottom:10px;"><strong>Why it happens:</strong> ${f.why}</p>
+        <p style="margin-bottom:10px;"><strong>In the wild:</strong> ${f.example}</p>
+        <p style="margin-bottom:0; color:var(--accent-dark);"><strong>How Vectorless fixes it:</strong> ${f.fix}</p>
+      `;
+      document.querySelectorAll('.failure-card').forEach(card => {
+        card.addEventListener('click', () => renderFailures(Number(card.dataset.idx)));
+      });
+    }
+
+    renderLab();
+    renderFailures(0);
+  </script>
+</body>
+</html>

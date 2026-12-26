@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · Tree Builder &amp; JSON Index Anatomy — Vectorless RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --surface: #FFFFFF;
+      --canvas: #ECEFE9;
+      --ink: #141916;
+      --muted: #4B5750;
+      --accent: #0F6258;
+      --accent-dark: #0A463F;
+      --accent-soft: #E8F3F1;
+      --border: rgba(20, 25, 22, 0.12);
+      --border-strong: rgba(20, 25, 22, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1260px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1260px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 860px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.9rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 32px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 72ch; }
+
+    .story { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 20px 24px; margin: 24px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+    .story-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .story p:last-child { margin-bottom: 0; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    .lab-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .lab-title { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg button { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 12px; border: 1px solid var(--border-strong); background: var(--canvas); color: var(--ink); border-radius: 4px; cursor: pointer; }
+    .seg button.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; }
+
+    .tree-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; align-items: start; }
+    .tree-list { border: 1px solid var(--border); border-radius: 4px; background: var(--canvas); padding: 12px; }
+    .tree-node { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 4px; border: 1px solid transparent; background: transparent; border-radius: 4px; cursor: pointer; font-family: var(--font-body); font-size: 13.5px; color: var(--ink); }
+    .tree-node:hover { background: var(--surface); border-color: var(--border); }
+    .tree-node.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 600; }
+    .tree-node.child { padding-left: 26px; font-size: 13px; }
+    .tree-node.grandchild { padding-left: 44px; font-size: 12.5px; }
+    .node-pg { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+    .json-pane { background: var(--ink); color: #EDF2EE; border-radius: 4px; padding: 16px 18px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+    .tok-key { color: #7FD1C4; }
+    .tok-str { color: #E4ECD9; }
+    .tok-num { color: #F5C77E; }
+    .tok-cmt { color: #8A9A91; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 14px; color: var(--muted); margin-bottom: 0; }
+
+    .lifecycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; margin: 20px 0; background: var(--surface); }
+    .life-step { padding: 16px; border-right: 1px solid var(--border); cursor: pointer; text-align: left; background: var(--surface); border-top: none; border-bottom: none; border-left: none; }
+    .life-step:last-child { border-right: none; }
+    .life-step.active { background: var(--accent-soft); }
+    .life-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+    .life-name { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; color: var(--ink); }
+    .life-time { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+    .life-detail { background: var(--canvas); border: 1px solid var(--border); border-radius: 4px; padding: 14px 18px; font-size: 14px; margin-top: 12px; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .tree-split, .grid-3, .lifecycle { grid-template-columns: 1fr; }
+      .life-step { border-right: none; border-bottom: 1px solid var(--border); }
+      .life-step:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">Vectorless RAG <span>Mastery</span> · 02 / 07</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_vectorless_foundations_and_why_vectors_fail.html">01 Foundations</a>
+        <a href="02_tree_builder_and_json_index_anatomy.html" class="active">02 Tree Builder</a>
+        <a href="03_llm_tree_search_and_reasoning_loop.html">03 Tree Search</a>
+        <a href="04_storage_scaling_and_tree_operations.html">04 Storage &amp; Scale</a>
+        <a href="05_tradeoffs_and_decision_matrix.html">05 Trade-offs</a>
+        <a href="06_hybrid_rag_and_langgraph_orchestration.html">06 Hybrid &amp; Stack</a>
+        <a href="07_mastery_quiz_and_cheatsheet.html">07 Quiz &amp; Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#story">Two Books, One Without a TOC</a></li>
+        <li><a href="#toc-flow">TOC vs. No-TOC Pipeline</a></li>
+        <li><a href="#anatomy">Interactive JSON Tree Inspector</a></li>
+        <li><a href="#compression">The Thin Tree Trick</a></li>
+        <li><a href="#async">Async Indexing Lifecycle</a></li>
+        <li><a href="#build-options">Managed API vs. Self-Built</a></li>
+      </ul>
+      <div class="toc-meta">
+        Part 2 of 7<br />
+        Pipeline: Offline Indexing<br />
+        Key Artifact: JSON Tree<br />
+        Token Strategy: Thin Tree
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Module 02 · Offline Indexing Pipeline</div>
+      <h1>Building the <em>Brain Map</em> of a Document</h1>
+      <p class="lead">Before a single user asks a question, Vectorless RAG reads your PDF once and compiles it into a clean, hierarchical <strong>JSON Tree Index</strong>. Even if the PDF has no Table of Contents — or broken page numbers — the tree builder infers the real structure.</p>
+
+      <section id="story">
+        <h2>Two Books, One Without a Table of Contents</h2>
+        <div class="story">
+          <div class="story-tag">Real-Life Story · National Medical University Syllabus Office</div>
+          <p>Dr. Meera uploads two files to build an academic advisor assistant. File A is the <strong>2026 MBBS Curriculum Handbook</strong> (90 pages, crisp Table of Contents with exact page numbers). File B is a <strong>48-page AI-in-Healthcare Course Syllabus</strong> exported from slides — it lists module titles on page 2, has <em>no page numbers</em> in the table of contents, and buries grading rules inside a late section.</p>
+          <p>A naive parser gives up on File B. A <strong>Vectorless LLM Tree Builder</strong> handles both: it detects whether a trustworthy Table of Contents exists, verifies page offsets, and — when no usable TOC is found — scans the actual pages to infer logical chapter and subsection boundaries itself.</p>
+        </div>
+      </section>
+
+      <section id="toc-flow">
+        <h2>Inside the LLM Tree Builder: TOC vs. No-TOC</h2>
+        <p>Follow the branching logic carefully. Notice the golden rule: <strong>split on logical boundaries, never on arbitrary token counts.</strong></p>
+
+        <div class="diagram-box">
+          <div class="diagram-caption">Offline Indexing Flowchart · How Any Structured PDF Becomes a JSON Tree</div>
+          <svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TOC detection and tree building flowchart">
+            <!-- Input -->
+            <rect x="315" y="12" width="190" height="48" rx="6" fill="#FFFFFF" stroke="#141916" stroke-width="1.3"/>
+            <text x="410" y="34" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#141916">Raw Structured PDF</text>
+            <text x="410" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#4B5750">SOP · Syllabus · Report</text>
+
+            <line x1="410" y1="60" x2="410" y2="84" stroke="#141916" stroke-width="1.4"/>
+            <polygon points="405,84 410,92 415,84" fill="#141916"/>
+
+            <!-- TOC Detection -->
+            <rect x="285" y="92" width="250" height="50" rx="6" fill="#E8F3F1" stroke="#0F6258" stroke-width="1.6"/>
+            <text x="410" y="114" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0F6258">1 · TOC Detection Scan</text>
+            <text x="410" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0A463F">Check first/last pages for headers + pages</text>
+
+            <!-- Left Branch: YES TOC -->
+            <path d="M 320 142 L 320 164 L 185 164 L 185 182" fill="none" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="180,182 185,190 190,182" fill="#0F6258"/>
+            <rect x="206" y="152" width="84" height="20" rx="3" fill="#0F6258"/>
+            <text x="248" y="166" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">HAS VALID TOC</text>
+
+            <rect x="55" y="190" width="260" height="56" rx="6" fill="#FFFFFF" stroke="#0F6258" stroke-width="1.2"/>
+            <text x="185" y="213" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#141916">2A · Parse Chapters &amp; Verify Offset</text>
+            <text x="185" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">Map printed p.1 → real PDF page index</text>
+
+            <!-- Right Branch: NO TOC -->
+            <path d="M 500 142 L 500 164 L 635 164 L 635 182" fill="none" stroke="#141916" stroke-width="1.5"/>
+            <polygon points="630,182 635,190 640,182" fill="#141916"/>
+            <rect x="518" y="152" width="108" height="20" rx="3" fill="#141916"/>
+            <text x="572" y="166" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">NO / BROKEN TOC</text>
+
+            <rect x="505" y="190" width="260" height="56" rx="6" fill="#FFFFFF" stroke="#141916" stroke-width="1.2"/>
+            <text x="635" y="213" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#141916">2B · LLM Infers Headings &amp; Spans</text>
+            <text x="635" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">Reads pages sequentially; marks boundaries</text>
+
+            <!-- Merge -->
+            <path d="M 185 246 L 185 268 L 410 268 L 410 278" fill="none" stroke="#0F6258" stroke-width="1.4"/>
+            <path d="M 635 246 L 635 268 L 410 268" fill="none" stroke="#141916" stroke-width="1.4"/>
+            <polygon points="405,274 410,282 415,274" fill="#0F6258"/>
+
+            <!-- Step 3 & 4 -->
+            <rect x="75" y="282" width="310" height="48" rx="6" fill="#FFFFFF" stroke="#0F6258" stroke-width="1.4"/>
+            <text x="230" y="303" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#141916">3 · Section-Aware Split + LLM Summary</text>
+            <text x="230" y="319" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">Each whole node gets a concise summary</text>
+
+            <line x1="385" y1="306" x2="425" y2="306" stroke="#0F6258" stroke-width="1.5"/>
+            <polygon points="425,302 433,306 425,310" fill="#0F6258"/>
+
+            <rect x="433" y="282" width="312" height="48" rx="6" fill="#0F6258"/>
+            <text x="589" y="303" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">4 · Assemble Hierarchical JSON Tree</text>
+            <text x="589" y="319" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#E8F3F1">Parent → Child → Grandchild + page ranges</text>
+          </svg>
+        </div>
+
+        <p><strong>Subtle detail pros know:</strong> Printed page numbers rarely match PDF page indices (cover, copyright, Roman numerals <code>i–vi</code>). Good tree builders detect and verify that page offset automatically — otherwise when the retriever asks for "page 22," it grabs page 16 by mistake!</p>
+      </section>
+
+      <section id="anatomy">
+        <h2>Interactive Inspector: Anatomy of a JSON Tree Node</h2>
+        <p>Click any node on the left to inspect its exact JSON representation on the right. Toggle between the <strong>Thin Search Tree</strong> (what the LLM reads while navigating) and the <strong>Full Node Record</strong> (including raw section text fetched only after a node wins).</p>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-title">Inspector · Hospital Sepsis &amp; ICU Protocol (112 Pages)</div>
+            <div class="seg" role="tablist">
+              <button type="button" class="active" data-view="thin">Thin Tree (For Search)</button>
+              <button type="button" data-view="full">Full Node (For Answer)</button>
+            </div>
+          </div>
+          <div class="tree-split">
+            <div class="tree-list" id="tree-list"></div>
+            <div class="json-pane" id="json-pane"></div>
+          </div>
+        </div>
+
+        <p style="font-size:14px; color:var(--muted);">Look closely at the 5 essential fields every production node needs: <code>node_id</code> (unique address), <code>title</code> (heading), <code>start_index / end_index</code> (exact PDF page span), <code>summary</code> (short LLM-generated preview so the navigator never guesses blind), and <code>nodes</code> (nested child array).</p>
+      </section>
+
+      <section id="compression">
+        <h2>The "Thin Tree" Trick: Why Search Stays Fast &amp; Cheap</h2>
+        <p>A common beginner question: <em>"Wait — if I stuff the entire 112-page manual into the LLM on every query, won't that cost a fortune?"</em></p>
+        <p>Yes — <strong>that's why you never do that.</strong> Production Vectorless RAG compresses every node during Stage 1 search, stripping out raw prose and sending <em>only</em> the tree skeleton + short summaries.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-tag">Raw 112-Page Manual</div>
+            <h3>~78,000 tokens</h3>
+            <p>Full text, tables, footnotes, appendices. Too expensive and noisy to dump into every single query.</p>
+          </div>
+          <div class="card highlight">
+            <div class="card-tag">Compressed (Thin) Tree</div>
+            <h3>~2,400 tokens (97% smaller)</h3>
+            <p>Only <code>node_id</code>, <code>title</code>, page range, and 2-line <code>summary</code>. Fits effortlessly in one fast reasoning call — and can be prompt-cached!</p>
+          </div>
+          <div class="card">
+            <div class="card-tag">Fetched Winning Nodes</div>
+            <h3>~3,200 tokens (Exact!)</h3>
+            <p>Only the 2–3 winning whole sections are pulled from storage and handed to the answer generator. High precision, intact context.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="async">
+        <h2>Async Indexing Lifecycle (What Happens When You Upload)</h2>
+        <p>Building a tree requires reading every page and summarizing every section, so it runs <strong>asynchronously</strong> in the background. For a 50-page syllabus or policy PDF, expect roughly <strong>30–90 seconds</strong> once — then zero indexing work for all future queries. Click each stage:</p>
+
+        <div class="lifecycle" id="lifecycle"></div>
+        <div class="life-detail" id="life-detail"></div>
+      </section>
+
+      <section id="build-options">
+        <h2>Two Ways to Build the Tree (No Hand-Coding Required)</h2>
+        <p>You can direct a coding agent to wire up either approach depending on privacy rules (HIPAA/FERPA) and budget:</p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-tag">Option A · Managed API</div>
+            <h3>Dedicated Tree Index Service</h3>
+            <p>Services like <strong>PageIndex</strong> expose simple upload → poll → fetch-tree endpoints and handle TOC detection, page offsets, and node summarization out of the box. Great for rapid prototypes and non-sensitive docs.</p>
+          </div>
+          <div class="card highlight">
+            <div class="card-tag">Option B · Self-Hosted Builder</div>
+            <h3>Open-Source / Custom Pipeline</h3>
+            <p>For sensitive hospital records or private school policies, keep everything inside your own cloud: PDF parser extracts pages + TOC → <code>gpt-6-luna</code> (or a free OpenRouter model for learning) writes section boundaries &amp; summaries → saved locally or in your DB.</p>
+          </div>
+          <div class="card">
+            <div class="card-tag">Option C · Doc-Native Input</div>
+            <h3>Markdown / HTML Headers First</h3>
+            <p>If your SOPs or syllabi already live in Notion, Confluence, or Markdown (<code>#</code>, <code>##</code>, <code>###</code>), skip LLM boundary detection completely! The headings <em>already are</em> your tree — only ask the LLM to write node summaries.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="01_vectorless_foundations_and_why_vectors_fail.html">← 01 Foundations</a>
+        <a href="03_llm_tree_search_and_reasoning_loop.html">Next: 03 Tree Search &amp; Reasoning Loop →</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const nodes = [
+      { id: '0000', depth: 0, title: '0. Document Scope & Governance', pages: '1–4', summary: 'Defines clinical scope for adult ED/ICU sepsis screening, version 2026.2, mandatory compliance audit trail, and escalation authority.', text: 'Full text (pp. 1–4): Applies to all adult patients >=18 years presenting to ED or inpatient wards with suspected infection. Pediatric cases (<18) must divert to Pediatric Protocol P-204. Annual review owned by Hospital Antimicrobial Stewardship Committee...' },
+      { id: '0001', depth: 0, title: '1. Early Recognition & Screening', pages: '5–19', summary: 'Covers SIRS, qSOFA, and NEWS2 bedside scoring criteria, lactate ordering triggers, and nurse-initiated sepsis alert thresholds.', text: 'Full text (pp. 5–19): Trigger Sepsis Alert when NEWS2 >= 5 OR qSOFA >= 2 with suspected infection. Draw stat serum lactate within 15 minutes of alert timestamp. Document baseline mental status...' },
+      { id: '0002', depth: 1, title: '1.1 NEWS2 Scoring Matrix', pages: '8–12', summary: 'Point-by-point vital sign scoring table (respiratory rate, SpO2, BP, pulse, consciousness, temp) and red-score escalation.', text: 'Full text (pp. 8–12): [Table: Respiratory rate <=8 or >=25 = 3 pts; Systolic BP <=90 = 3 pts; SpO2 <=91% = 3 pts...] Any single parameter scoring 3 triggers immediate physician bedside review within 10 minutes...' },
+      { id: '0003', depth: 0, title: '2. First-Hour Resuscitation Bundle', pages: '20–48', summary: 'Time-zero actions: blood cultures before antibiotics, broad-spectrum antimicrobial selection, 30 mL/kg crystalloid fluid bolus, vasopressors.', text: 'Full text (pp. 20–48): Complete Hour-1 Bundle from T0 (triage recognition). Obtain 2 sets of aerobic/anaerobic blood cultures without delaying antibiotics >45 minutes...' },
+      { id: '0004', depth: 1, title: '2.1 Empiric Antibiotic Matrix', pages: '26–34', summary: 'First-line IV antibiotics stratified by infection source (pulmonary, abdominal, urinary, unknown) and MRSA/Pseudomonas risk factors.', text: 'Full text (pp. 26–34): Unknown source, immunocompetent: Cefepime 2g IV q8h + Vancomycin loading dose. For severe beta-lactam anaphylaxis, see Section 2.2 Alternative Regimens...' },
+      { id: '0005', depth: 2, title: '2.2 Allergy & Renal Overrides', pages: '35–40', summary: 'Alternative non-beta-lactam regimens (Aztreonam + Vancomycin) and mandatory renal dose adjustments when eGFR < 50 or on CRRT.', text: 'Full text (pp. 35–40): True anaphylaxis to penicillin/cephalosporin: Substitute Aztreonam 2g IV q8h. If eGFR 30–50 mL/min, extend Cefepime interval to q12h. Consult ICU Pharmacist before 2nd dose for CRRT patients...' },
+      { id: '0006', depth: 0, title: '3. Escalation & Audit Checklists', pages: '49–62', summary: 'ICU transfer criteria, refractory shock escalation to attending intensivist, and mandatory EHR documentation fields for quality audits.', text: 'Full text (pp. 49–62): Transfer to ICU immediately if lactate remains >4 mmol/L after fluid bolus or norepinephrine dose exceeds 0.25 mcg/kg/min...' }
+    ];
+
+    let selectedId = '0005';
+    let treeView = 'thin';
+
+    function renderTree() {
+      document.getElementById('tree-list').innerHTML = nodes.map(n => {
+        const cls = n.depth === 1 ? 'child' : n.depth === 2 ? 'grandchild' : '';
+        return `<button type="button" class="tree-node ${cls} ${n.id === selectedId ? 'active' : ''}" data-nid="${n.id}">
+          <span>${n.depth > 0 ? '└ ' : ''}${n.title}</span>
+          <span class="node-pg">p.${n.pages}</span>
+        </button>`;
+      }).join('');
+
+      const n = nodes.find(x => x.id === selectedId);
+      const [s, e] = n.pages.split('–');
+      const esc = str => str.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      if (treeView === 'thin') {
+        document.getElementById('json-pane').innerHTML =
+`<span class="tok-cmt">// Sent to LLM during Stage 1 Tree Search (~97% smaller)</span>
+{
+  <span class="tok-key">"node_id"</span>: <span class="tok-str">"${n.id}"</span>,
+  <span class="tok-key">"title"</span>: <span class="tok-str">"${esc(n.title)}"</span>,
+  <span class="tok-key">"start_index"</span>: <span class="tok-num">${s}</span>,
+  <span class="tok-key">"end_index"</span>: <span class="tok-num">${e}</span>,
+  <span class="tok-key">"summary"</span>: <span class="tok-str">"${esc(n.summary)}"</span>,
+  <span class="tok-key">"nodes"</span>: [ <span class="tok-cmt">/* nested child nodes if any */</span> ]
+}`;
+      } else {
+        document.getElementById('json-pane').innerHTML =
+`<span class="tok-cmt">// Fetched ONLY after this node wins Stage 1 search</span>
+{
+  <span class="tok-key">"node_id"</span>: <span class="tok-str">"${n.id}"</span>,
+  <span class="tok-key">"title"</span>: <span class="tok-str">"${esc(n.title)}"</span>,
+  <span class="tok-key">"page_range"</span>: <span class="tok-str">"${n.pages}"</span>,
+  <span class="tok-key">"summary"</span>: <span class="tok-str">"${esc(n.summary)}"</span>,
+  <span class="tok-key">"text"</span>: <span class="tok-str">"${esc(n.text)}"</span>
+}`;
+      }
+
+      document.querySelectorAll('.tree-node').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedId = btn.dataset.nid;
+          renderTree();
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        treeView = btn.dataset.view;
+        renderTree();
+      });
+    });
+
+    const lifeSteps = [
+      { num: 'STEP 01', name: 'Submit PDF', time: '< 1 sec', detail: 'Input: raw PDF bytes. System stores the file, validates page count, and immediately returns a unique <code>doc_id</code> ticket (e.g., <code>pi_sepsis_2026</code>) so your app never hangs.' },
+      { num: 'STEP 02', name: 'Parse & Detect TOC', time: '5–20 sec', detail: 'Extracts text + layout per page, checks first/last pages for a real Table of Contents, verifies printed-to-PDF page offsets, or switches to LLM boundary inference.' },
+      { num: 'STEP 03', name: 'Summarize Nodes', time: '20–65 sec', detail: 'Processes every logical section in parallel. Writes a tight, information-dense 2–3 sentence summary for each node — highlighting rules, tables, and exceptions contained inside.' },
+      { num: 'STEP 04', name: 'Persist Tree JSON', time: 'status: ready', detail: 'Assembles parent/child hierarchy, checks token size of the thin tree, saves to Object Storage / MongoDB / Postgres JSONB. Ready for thousands of queries without rebuilding!' }
+    ];
+
+    function renderLife(active = 0) {
+      document.getElementById('lifecycle').innerHTML = lifeSteps.map((s, i) => `
+        <button type="button" class="life-step ${i === active ? 'active' : ''}" data-li="${i}">
+          <div class="life-num">${s.num}</div>
+          <div class="life-name">${s.name}</div>
+          <div class="life-time">${s.time}</div>
+        </button>
+      `).join('');
+      document.getElementById('life-detail').innerHTML = `<strong>${lifeSteps[active].name}:</strong> ${lifeSteps[active].detail}`;
+      document.querySelectorAll('.life-step').forEach(b => {
+        b.addEventListener('click', () => renderLife(Number(b.dataset.li)));
+      });
+    }
+
+    renderTree();
+    renderLife(0);
+  </script>
+</body>
+</html>

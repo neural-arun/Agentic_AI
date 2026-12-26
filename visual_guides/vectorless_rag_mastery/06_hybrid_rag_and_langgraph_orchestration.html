@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 · Hybrid RAG &amp; LangGraph Orchestration — Vectorless RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --surface: #FFFFFF;
+      --canvas: #ECEFE9;
+      --ink: #141916;
+      --muted: #4B5750;
+      --accent: #0F6258;
+      --accent-dark: #0A463F;
+      --accent-soft: #E8F3F1;
+      --border: rgba(20, 25, 22, 0.12);
+      --border-strong: rgba(20, 25, 22, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--canvas); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; }
+
+    .masthead { border-bottom: 1px solid var(--border); background: var(--surface); padding: 14px 24px; position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1260px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .brand { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .series-nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    .series-nav a { font-family: var(--font-mono); font-size: 11px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+    .series-nav a:hover { border-color: var(--ink); color: var(--ink); }
+    .series-nav a.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .layout { max-width: 1260px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 860px); gap: 56px; align-items: start; }
+    aside.toc { position: sticky; top: 84px; border-right: 1px solid var(--border); padding-right: 20px; }
+    .toc-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .toc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .toc li a { font-size: 13px; color: var(--muted); display: block; padding-left: 10px; border-left: 2px solid transparent; }
+    .toc li a:hover { color: var(--ink); border-left-color: var(--accent); }
+    .toc-meta { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+    .kicker { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 12px; font-weight: 600; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 3.9rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 18px; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 66ch; margin-bottom: 32px; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; line-height: 1.15; margin-bottom: 14px; }
+    h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
+    p { margin-bottom: 16px; max-width: 72ch; }
+
+    .diagram-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
+    .diagram-caption { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 14px; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .card-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 0; }
+
+    .lab { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; margin: 24px 0; }
+    .lab-title { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .q-btn { display: block; width: 100%; text-align: left; padding: 11px 14px; margin-bottom: 8px; border: 1px solid var(--border-strong); background: var(--bg); border-radius: 4px; cursor: pointer; font-family: var(--font-body); font-size: 14px; color: var(--ink); }
+    .q-btn:hover { border-color: var(--accent); }
+    .q-btn.active { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .route-out { margin-top: 12px; border: 1.5px solid var(--accent); background: var(--surface); border-radius: 4px; padding: 16px 18px; font-size: 14px; }
+    .route-badge { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 3px; background: var(--accent); color: #FFFFFF; margin-bottom: 8px; text-transform: uppercase; }
+
+    .prompt-box { background: var(--ink); color: #EDF2EE; padding: 20px 22px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; line-height: 1.65; margin: 18px 0; }
+    .prompt-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.14); gap: 10px; }
+    .prompt-head span { color: #7FD1C4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+    .copy-btn { font-family: var(--font-mono); font-size: 11px; padding: 4px 10px; border: 1px solid rgba(255,255,255,0.35); background: transparent; color: #EDF2EE; border-radius: 3px; cursor: pointer; }
+    .copy-btn:hover { border-color: #7FD1C4; color: #7FD1C4; }
+    .prompt-body { white-space: pre-wrap; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); gap: 16px; flex-wrap: wrap; }
+    .pager a { border: 1px solid var(--border-strong); border-radius: 4px; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; background: var(--surface); }
+    .pager a:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; gap: 32px; }
+      aside.toc { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 20px; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">Vectorless RAG <span>Mastery</span> · 06 / 07</div>
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href="01_vectorless_foundations_and_why_vectors_fail.html">01 Foundations</a>
+        <a href="02_tree_builder_and_json_index_anatomy.html">02 Tree Builder</a>
+        <a href="03_llm_tree_search_and_reasoning_loop.html">03 Tree Search</a>
+        <a href="04_storage_scaling_and_tree_operations.html">04 Storage &amp; Scale</a>
+        <a href="05_tradeoffs_and_decision_matrix.html">05 Trade-offs</a>
+        <a href="06_hybrid_rag_and_langgraph_orchestration.html" class="active">06 Hybrid &amp; Stack</a>
+        <a href="07_mastery_quiz_and_cheatsheet.html">07 Quiz &amp; Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-label">On this page</div>
+      <ul>
+        <li><a href="#complementary">Scale + Reasoning = Hybrid</a></li>
+        <li><a href="#three-patterns">3 Production Hybrid Patterns</a></li>
+        <li><a href="#router-lab">Interactive Router Simulator</a></li>
+        <li><a href="#blueprints">Copy-Paste Agent Blueprints</a></li>
+      </ul>
+      <div class="toc-meta">
+        Part 6 of 7<br />
+        Integration: LangGraph<br />
+        Models: gpt-6-luna / Free OR<br />
+        Ready-to-Run Prompts
+      </div>
+    </aside>
+
+    <main>
+      <div class="kicker">Module 06 · Production Hybrid Architecture</div>
+      <h1>Hybrid RAG &amp; The <em>Connected</em> Agent Stack</h1>
+      <p class="lead">Traditional Vector RAG and Vectorless RAG are not rivals — they are two gears in the same machine. <strong>Vector = Scale &amp; Speed. Vectorless = Structure &amp; Reasoning.</strong> Serious production systems combine both inside LangGraph.</p>
+
+      <section id="complementary">
+        <h2>How Real Production Teams Wire Both Together</h2>
+        <div class="diagram-box">
+          <div class="diagram-caption">Production Hybrid Architecture · Orchestrated with LangGraph + LangChain</div>
+          <svg viewBox="0 0 820 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Production Hybrid RAG diagram combining intent router, vector RAG, vectorless tree search, and HITL">
+            <rect x="12" y="102" width="110" height="58" rx="6" fill="#FFFFFF" stroke="#141916" stroke-width="1.3"/>
+            <text x="67" y="128" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#141916">User Query</text>
+            <text x="67" y="145" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">doctor / student</text>
+
+            <line x1="122" y1="131" x2="152" y2="131" stroke="#141916" stroke-width="1.5"/>
+            <polygon points="152,127 160,131 152,135" fill="#141916"/>
+
+            <rect x="160" y="88" width="142" height="86" rx="6" fill="#0F6258"/>
+            <text x="231" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#E8F3F1">LANGGRAPH NODE</text>
+            <text x="231" y="135" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Intent Router</text>
+            <text x="231" y="153" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#E8F3F1">fast vs. reasoning</text>
+
+            <!-- Top Path: Vector RAG -->
+            <path d="M 302 110 L 340 110 L 340 52 L 368 52" fill="none" stroke="#141916" stroke-width="1.4"/>
+            <polygon points="368,48 376,52 368,56" fill="#141916"/>
+            <rect x="376" y="16" width="215" height="72" rx="6" fill="#ECEFE9" stroke="#141916" stroke-width="1.2"/>
+            <text x="392" y="38" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#4B5750">TRACK A · VECTOR / BM25</text>
+            <text x="392" y="59" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#141916">Fast Factoids &amp; Doc Funnel</text>
+            <text x="392" y="75" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#4B5750">narrows 50k docs → top 3</text>
+
+            <!-- Bottom Path: Vectorless RAG -->
+            <path d="M 302 152 L 340 152 L 340 198 L 368 198" fill="none" stroke="#0F6258" stroke-width="2"/>
+            <polygon points="368,194 376,198 368,202" fill="#0F6258"/>
+            <rect x="376" y="156" width="215" height="84" rx="6" fill="#E8F3F1" stroke="#0F6258" stroke-width="1.8"/>
+            <text x="392" y="179" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F6258">TRACK B · VECTORLESS TREE</text>
+            <text x="392" y="200" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#141916">Deep Section Reasoning</text>
+            <text x="392" y="217" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0A463F">sufficiency loop + citations</text>
+            <text x="392" y="231" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0A463F">max hops: 2–3</text>
+
+            <!-- Funnel Arrow from Vector to Vectorless -->
+            <line x1="483" y1="88" x2="483" y2="148" stroke="#0F6258" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <polygon points="478,148 483,156 488,148" fill="#0F6258"/>
+            <text x="492" y="125" font-family="JetBrains Mono, monospace" font-size="9" fill="#0F6258">candidate doc_ids</text>
+
+            <!-- Merge to Synthesizer + HITL -->
+            <path d="M 591 52 L 622 52 L 622 118 L 642 118" fill="none" stroke="#141916" stroke-width="1.4"/>
+            <path d="M 591 198 L 622 198 L 622 142 L 642 142" fill="none" stroke="#0F6258" stroke-width="1.8"/>
+            <polygon points="642,126 650,130 642,134" fill="#0F6258"/>
+
+            <rect x="650" y="82" width="158" height="96" rx="6" fill="#FFFFFF" stroke="#141916" stroke-width="1.5"/>
+            <text x="729" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#0F6258">VERIFY + HITL</text>
+            <text x="729" y="127" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#141916">Cited Answer</text>
+            <text x="729" y="145" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.2" fill="#4B5750">pause for MD / Dean</text>
+            <text x="729" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.2" fill="#4B5750">if high-stakes gap</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="three-patterns">
+        <h2>The 3 Proven Hybrid Patterns</h2>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-tag">Pattern 1 · Intent Router</div>
+            <h3>Fast Lane vs. Deep Lane</h3>
+            <p>LangGraph classifies incoming questions. Simple lookups (“Clinic hours?”) take the cheap Vector lane. Compliance, multi-rule, or exception questions take the Vectorless Tree lane.</p>
+          </div>
+          <div class="card highlight">
+            <div class="card-tag">Pattern 2 · Two-Stage Funnel</div>
+            <h3>Vector Narrows → Tree Reasons</h3>
+            <p>Across 5,000 hospital/university docs, Vector RAG finds the 3 most plausible manuals in 30ms. Then Vectorless Tree Search navigates inside those exact 3 JSON trees for lossless section accuracy.</p>
+          </div>
+          <div class="card">
+            <div class="card-tag">Pattern 3 · Parallel Ensemble</div>
+            <h3>Exact Terms + Full Structure</h3>
+            <p>Run BM25/Vector (catches exact drug codes like <code>ICD-10 J18.9</code> or late errata) <em>in parallel</em> with Vectorless Tree Search (catches full policy rules &amp; exceptions). Fuse both in LangGraph state!</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="router-lab">
+        <h2>Interactive Simulator: Test the Hybrid Query Router</h2>
+        <p>Click any real healthcare or education query below to inspect which track the LangGraph router picks and <em>why</em>.</p>
+
+        <div class="lab">
+          <div class="lab-title">Click a Query to Route It Live</div>
+          <div id="router-btns"></div>
+          <div class="route-out" id="router-out"></div>
+        </div>
+      </section>
+
+      <section id="blueprints">
+        <h2>Copy-Paste Blueprints for Your Coding Agent</h2>
+        <p>Remember: you don't need to hand-type code! Copy either specification straight into your coding agent to build a complete, auditable system.</p>
+
+        <div class="prompt-box">
+          <div class="prompt-head">
+            <span>Blueprint A · Healthcare Clinical Protocol Auditor</span>
+            <button type="button" class="copy-btn" data-copy="bp-health">Copy Prompt</button>
+          </div>
+          <div class="prompt-body" id="bp-health">Build a Vectorless RAG system called "Clinical Protocol Auditor" using LangChain + LangGraph + Python.
+
+Architecture requirements:
+1. Offline Tree Builder: Accept structured clinical PDFs (sepsis, antibiotic formulary, discharge SOPs). Detect Table of Contents or infer section boundaries if missing. Produce a hierarchical JSON Tree Index with node_id, title, start_index, end_index, summary, and child nodes. Save thin trees separately from full section text in SQLite/JSON storage (swappable to Postgres JSONB/S3).
+2. Online LangGraph Workflow (StateGraph):
+   - State tracks: query, doc_id, visited_node_ids, hop_count (max 3), reasoning_trace, retrieved_sections, sufficient, final_answer, citations.
+   - Node 1 (tree_search): Give the model ONLY the thin JSON tree + query. Return structured JSON { thinking, node_list } via gpt-6-luna (or a free OpenRouter model fallback when OPENROUTER_API_KEY is set).
+   - Node 2 (fetch_sections): Load intact full text for selected node_ids and append to retrieved_sections.
+   - Node 3 (check_sufficiency): Verify if cross-referenced appendices/exceptions are missing. If missing AND hop_count &lt; 3, loop back to tree_search excluding visited_node_ids; otherwise proceed.
+   - Node 4 (generate_cited_answer): Answer STRICTLY from retrieved_sections with (Section Title, p. X) on every claim. Return explicit "ESCALATE TO PHARMACIST/MD" flag if evidence is incomplete (LangGraph interrupt breakpoint for HITL).
+3. Measurable Output: Include a tiny CLI/UI showing the exact navigation path, reasoning trace, total hops, latency ms, and page citations.</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-head">
+            <span>Blueprint B · University Syllabus &amp; Accreditation Navigator (Hybrid)</span>
+            <button type="button" class="copy-btn" data-copy="bp-edu">Copy Prompt</button>
+          </div>
+          <div class="prompt-body" id="bp-edu">Build a Hybrid RAG system called "Campus Policy &amp; Syllabus Navigator" using LangChain + LangGraph.
+
+Architecture requirements:
+1. Dual Index:
+   - Vector/BM25 index for quick campus FAQs, IT tickets, and announcement snippets.
+   - Vectorless JSON Tree Index (with Two-Level Catalog) for long structured PDFs: course syllabi, accreditation handbooks, exam deferral policies, and scholarship manuals.
+2. LangGraph Intent Router:
+   - Classify each student/advisor query as "fast_factoid" (route to Vector/BM25) or "policy_reasoning" (route to Two-Level Catalog -> Vectorless Tree Search with max 2 hops).
+   - If a query asks to compare two policies across handbooks, run Tree Search across both selected doc_ids and synthesize side by side.
+3. Model setup: Use gpt-6-luna by default (with optional free OpenRouter model switch via .env for zero-cost testing). Enable prompt caching structure by placing the static thin JSON tree at the top of the prompt.
+4. UI/Output: Display the route taken ("Fast Vector" vs "Tree Reasoning"), visited section IDs, exact page citations, and a downloadable audit JSON log.</div>
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="05_tradeoffs_and_decision_matrix.html">← 05 Trade-offs</a>
+        <a href="07_mastery_quiz_and_cheatsheet.html">Next: 07 Mastery Quiz &amp; Cheat Sheet →</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const routes = [
+      { q: '“What time does the outpatient pharmacy close on Saturdays?”', track: 'TRACK A · VECTOR / BM25 (FAST LANE)', why: 'Short, single-factoid lookup over clinic FAQ pages. Latency target &lt;100ms, pennies per 1,000 queries. Tree reasoning would waste seconds and tokens.' },
+      { q: '“Can we switch a penicillin-anaphylactic sepsis patient on CRRT from Cefepime?”', track: 'TRACK B · VECTORLESS TREE + HITL', why: 'High-stakes multi-condition rule spanning baseline regimen (Sec 2.1), allergy override (Sec 2.2), and CRRT table (App. B). Needs intact sections, 2-hop check, and verifiable page citations.' },
+      { q: '“Across all 400 hospital policies, where do we define backup power rules for NICU ventilators?”', track: 'PATTERN 2 · TWO-STAGE FUNNEL (VECTOR → TREE)', why: 'Too many docs for one prompt! Vector + metadata filters 400 manuals down to the top 2–3 (Facilities SOP, NICU Emergency Manual), then Vectorless Tree Search reads the exact chapters intact.' },
+      { q: '“Compare attendance exemptions between the 2026 Nursing Handbook and the University Exam Policy.”', track: 'TRACK B · MULTI-DOC VECTORLESS TREE', why: 'Classic cross-document, cross-section comparison. Load both thin JSON trees (via Two-Level Catalog), extract complete exemption sections from each, and synthesize side-by-side citations.' },
+      { q: '“Find every mention of ICD-10 code J18.9 across our discharge templates plus our pneumonia guidelines.”', track: 'PATTERN 3 · PARALLEL ENSEMBLE (BM25 + TREE)', why: 'BM25 guarantees exact lexical hits on “J18.9” while Vectorless Tree Search pulls the intact clinical guideline rules so nothing gets cut in half.' }
+    ];
+
+    function renderRouter(idx = 0) {
+      document.getElementById('router-btns').innerHTML = routes.map((r, i) =>
+        `<button type="button" class="q-btn ${i === idx ? 'active' : ''}" data-ri="${i}">${r.q}</button>`
+      ).join('');
+      const cur = routes[idx];
+      document.getElementById('router-out').innerHTML = `
+        <div class="route-badge">${cur.track}</div>
+        <p style="margin-bottom:0;"><strong>Router Reasoning:</strong> ${cur.why}</p>
+      `;
+      document.querySelectorAll('.q-btn').forEach(b => b.addEventListener('click', () => renderRouter(Number(b.dataset.ri))));
+    }
+    renderRouter(0);
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          const old = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = old, 1400);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
